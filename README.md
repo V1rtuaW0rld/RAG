@@ -35,7 +35,7 @@ Ce template est **"Batteries Included"** (Clé en main). Il est déjà pré-conf
 Pour ajouter un nouveau site RAG à cette architecture, suivez ces étapes :
 
 ### 🧠 Côté Langflow
-1. **Dupliquer le flux** : Dans l'interface Langflow (port 7860), dupliquez un flux existant (ex: le modèle LPP).
+1. **Dupliquer le flux** : Dans l'interface Langflow (port 7860), dupliquez un flux existant (ex: le modèle LePetitPrince).
 2. **Récupérer l'ID** : Notez le nouvel ID du flux (visible dans l'URL du navigateur).
 3. **Ollama** : Vérifiez que l'adresse Ollama est correcte pour votre environnement.
 4. **OpenSearch** : Dans le composant OpenSearch, définissez le nom de votre nouvel index (ex: `mon-nouveau-site`).
