@@ -137,9 +137,6 @@ def run_app():
             API_URL = API_URL.replace("localhost", "langflow:7860")
         if "127.0.0.1" in API_URL:
             API_URL = API_URL.replace("127.0.0.1", "langflow:7860")
-        if "rag.virtuaworld.org" in API_URL:
-            # On force le passage par l'URL interne HTTP (plus sûr en inter-conteneur)
-            API_URL = API_URL.replace("https://rag.virtuaworld.org", "http://langflow:7860")
             
     LOADING_MSG = config.get("loading_message", "Recherche en cours...")
 

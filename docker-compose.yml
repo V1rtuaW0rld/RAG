@@ -1,8 +1,8 @@
 x-common-env: &common-env
   RUNNING_IN_DOCKER: "1"
-  OLLAMA_BASE_URL: "http://192.168.0.1:11434"
+  OLLAMA_BASE_URL: "http://host.docker.internal:11434"
   OPENSEARCH_URL: "http://opensearch:9200"
-  LANGFLOW_API_KEY: "votre_cle_api_ici"
+  LANGFLOW_API_KEY: "YOUR_LANGFLOW_API_KEY_HERE"
 
 services:
   # 🔎 Base de données Vectorielle (OpenSearch)
@@ -40,7 +40,7 @@ services:
     ports:
       - "7860:7860"
     environment:
-      - LANGFLOW_SECRET_KEY=rag-industrial-secret-key-2026
+      - LANGFLOW_SECRET_KEY=rag-industrial-secret-key-template
       - LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true
       - LANGFLOW_DATABASE_URL=sqlite:////var/lib/langflow/langflow.db
       - LANGFLOW_HOST=0.0.0.0
@@ -100,83 +100,12 @@ services:
     networks:
       - rag-net
 
-  # 🖋️ Site Yousign
-  rag-yousign:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: rag-yousign
-    environment:
-      <<: *common-env
-      SITE: yousign
-    ports:
-      - "8502:8501"
-    volumes:
-      - ./Sites:/app/Sites
-      - ./docs:/app/docs
-      - ./embed_models.py:/app/embed_models.py
-      - ./ingest_opensearch.py:/app/ingest_opensearch.py
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    depends_on:
-      - opensearch
-      - langflow
-    networks:
-      - rag-net
-
-  # 📁 Site Alfresco
-  rag-alfresco:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: rag-alfresco
-    environment:
-      <<: *common-env
-      SITE: alfresco
-    ports:
-      - "8503:8501"
-    volumes:
-      - ./Sites:/app/Sites
-      - ./docs:/app/docs
-      - ./embed_models.py:/app/embed_models.py
-      - ./ingest_opensearch.py:/app/ingest_opensearch.py
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    depends_on:
-      - opensearch
-      - langflow
-    networks:
-      - rag-net
-
-  # 🏨 Site Ritz
-  rag-ritz:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: rag-ritz
-    environment:
-      <<: *common-env
-      SITE: ritz
-    ports:
-      - "8504:8501"
-    volumes:
-      - ./Sites:/app/Sites
-      - ./docs:/app/docs
-      - ./embed_models.py:/app/embed_models.py
-      - ./ingest_opensearch.py:/app/ingest_opensearch.py
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    depends_on:
-      - opensearch
-      - langflow
-    networks:
-      - rag-net
-
 volumes:
   opensearch-data1:
     external: true
     name: rag_opensearch-data1
   langflow-data:
+
 
 networks:
   rag-net:
