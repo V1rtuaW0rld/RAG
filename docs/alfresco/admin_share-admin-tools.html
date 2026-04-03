@@ -1,0 +1,190 @@
+<html><head><title>
+      Alfresco Docs - Share Admin Tools
+    </title></head><body><article>
+<p>Share Admin Tools help you to manage your administration operations.</p>
+<p>Administrators can use the Share Admin Tools to create and manage users and groups directly in Share, set application preferences, manage categories and tags, and browse the system information in the node browser.</p>
+<blockquote>
+<p><strong>Note:</strong> You can find additional admin tools in the <a href="/content-services/5.2/admin/admin-console/">Repository Administration Console</a>.</p>
+</blockquote>
+<p>Admin Tools is visible on the toolbar if you are an Administrator or a user who is a member of the <code>ALFRESCO_ADMINISTRATORS</code> or <code>ALFRESCO_MODEL_ADMINISTRATORS</code> groups. If you are a member of <code>SITES_ADMINISTRATORS</code>, you’ll have an additional Sites Manager option on the toolbar instead of Admin Tools.</p>
+<h2 class="is-collected" data-originalid="overview"><a class="is-hidden" data-header="H2" id="overview"></a>Overview<a class="button" href="#overview"></a></h2>
+<p>You can see the <strong>Admin Tools</strong> option on the menu bar if you are an administrator user or a user who is a member of the <code>ALFRESCO_ADMINISTRATORS</code> group. Use the links to see more information about each tool.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>.</p>
+<p>The tools are listed on the left-side of the page. The first set of tools are for general Alfresco Content Services administration:</p>
+<ul>
+<li><strong>Application</strong>: <a href="#managing-alfresco-share-features">Managing Alfresco Share features</a></li>
+<li><strong>Category Manager</strong>: <a href="#managing-categories">Managing categories</a></li>
+<li><strong>Module Browser</strong>: <a href="/content-services/5.2/install/#viewing-module-packages">Viewing module packages</a></li>
+<li><strong>Node Browser</strong>: <a href="/content-services/5.2/admin/troubleshoot/#using-the-node-browser-in-share-admin-tools">Using the Node Browser in Share Admin Tools</a></li>
+<li><strong>Tag Manager</strong>: <a href="#tag-manager">Tag Manager</a></li>
+<li><strong>Model Manager</strong>: <a href="/content-services/5.2/tutorial/model/#content-modeling-with-model-manager">Content modeling with Model Manager</a></li>
+<li>
+<p><strong>Sites Manager</strong>: <a href="#sites-manager">Sites Manager</a>
+The remaining tools are grouped into the following categories:</p>
+</li>
+<li><strong>Repository</strong>
+<ul>
+<li><strong>Replication Jobs</strong>: <a href="/content-services/5.2/admin/replication/#managing-replication-jobs">Managing replication jobs</a></li>
+</ul>
+</li>
+<li><strong>Users and Groups</strong>
+<ul>
+<li><strong>Groups</strong>: <a href="/content-services/5.2/admin/users-groups/#managing-groups">Managing groups</a></li>
+<li><strong>Users</strong>: <a href="/content-services/5.2/admin/users-groups/#managing-users">Managing users</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>Select an Admin Tool from the left side to see the page for each tool.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="managing-alfresco-share-features"><a class="is-hidden" data-header="H2" id="managing-alfresco-share-features"></a>Managing Alfresco Share features<a class="button" href="#managing-alfresco-share-features"></a></h2>
+<p>Use the Admin Tools to manages features of Alfresco Share such as look and feel, tagging, categories, and sites.</p>
+<ul>
+<li><strong><a href="#changing-the-alfresco-share-theme">Changing the Alfresco Share theme</a></strong><br/>
+The look and feel of the user interface is set by a theme. The Application tool lets you select a color scheme for the user interface.</li>
+<li><strong><a href="#changing-the-alfresco-share-logo">Changing the Alfresco Share logo</a></strong><br/>
+You can change the Alfresco logo to another image file.</li>
+<li><strong><a href="/content-services/5.2/admin/templates/">Using templates</a></strong><br/>
+With templated nodes and space templates you can store content and folder templates in repositories that users can then use to create content.</li>
+<li><strong><a href="#tag-manager">Tag manager</a></strong><br/>
+Tags can be added to content within the Document Library. Use the Tag Manager page to view, edit, and delete all the tags that have been created by users.</li>
+<li><strong><a href="#category-manager">Category Manager</a></strong><br/>
+Use the Category Manager to add, edit, and delete content categories.</li>
+<li><strong><a href="#sites-manager">Sites Manager</a></strong><br/>
+The Sites Manager is used for maintaining sites. You have control over the visibility of all sites as well as deleting sites or making yourself a site manager.</li>
+</ul>
+<h3 class="is-collected" data-originalid="changing-the-alfresco-share-theme"><a class="is-hidden" data-header="H3" id="changing-the-alfresco-share-theme"></a>Changing the Alfresco Share theme<a class="button" href="#changing-the-alfresco-share-theme"></a></h3>
+<p>The look and feel of the user interface is set by a theme. The Application tool lets you select a color scheme for the user interface.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click Application.</p>
+</li>
+<li>
+<p>On the Options page, select a theme from the list.</p>
+<p>Choose one of the available themes:</p>
+<ul>
+<li><strong>Green Theme</strong></li>
+<li><strong>Blue Theme</strong></li>
+<li><strong>Light Theme</strong></li>
+<li><strong>Yellow Theme</strong></li>
+<li><strong>Google Docs Theme</strong></li>
+<li><strong>High Contrast Theme</strong></li>
+</ul>
+</li>
+<li>
+<p>Click <strong>Apply</strong>.</p>
+<p>The new theme applies the CSS and image assets across all pages.</p>
+</li>
+</ol>
+<p>The page refreshes to display with the selected theme. The changed theme affects all users from the next time they sign in and persists across sessions.</p>
+<p>A new installation uses the default theme.</p>
+<blockquote>
+<p><strong>Note:</strong> Site managers can customize the theme for an individual site. If a site theme has been changed, this will override any theme setting made in the <strong>Admin Tools</strong>.</p>
+</blockquote>
+<h3 class="is-collected" data-originalid="changing-the-alfresco-share-logo"><a class="is-hidden" data-header="H3" id="changing-the-alfresco-share-logo"></a>Changing the Alfresco Share logo<a class="button" href="#changing-the-alfresco-share-logo"></a></h3>
+<p>You can change the Alfresco logo to another image file.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Application</strong>.</p>
+</li>
+<li>
+<p>On the Options page, click <strong>Upload</strong>.</p>
+<p>You’ll see the Upload File window.</p>
+</li>
+<li>
+<p>Click <strong>Select files to upload</strong>.</p>
+</li>
+<li>
+<p>Choose a file and click <strong>Open</strong>.</p>
+<p>You can choose to upload any image you like but there are some recommendations for suitable sizes for the image. The maximum recommended image height for your image file is 48 pixels.</p>
+<p>The file you chose shows in the Upload File window. If it’s not the right file, click <strong>Remove</strong> to select another file.</p>
+</li>
+<li>
+<p>Click <strong>Upload File(s)</strong>.</p>
+</li>
+<li>
+<p>When you see that the file is successfully uploaded, click <strong>OK</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Apply</strong>.</p>
+<p>The newly uploaded file now becomes the logo.</p>
+</li>
+<li>
+<p>If you wish to change the logo back to the default logo, click <strong>Reset</strong> to display the original logo, and then click <strong>Apply</strong>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="tag-manager"><a class="is-hidden" data-header="H2" id="tag-manager"></a>Tag Manager<a class="button" href="#tag-manager"></a></h2>
+<p>Tags can be added to content within the Document Library. Use the Tag Manager page to view, edit, and delete all the tags that have been created by users.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Tag Manager</strong>.</p>
+<p>The Tag Manager page shows a list of the tags that have been created, the name of the user who created or modified the tag, and the date on which the change was made.</p>
+<p>If there are no tags in the system, you see the message: <strong>No tags found</strong>.</p>
+<p>When you hover over the right hand <strong>Actions</strong> column, you see the available action icons for: <strong>Edit tag</strong> () and <strong>Delete tag</strong> ().</p>
+<ol>
+<li>
+<p>To edit a tag, click the <strong>Edit tag</strong> icon, edit the tag name in the <strong>Rename Tag</strong> field, and then click <strong>OK</strong>.</p>
+</li>
+<li>
+<p>To delete a tag, click the <strong>Delete tag</strong> icon, and then click <strong>Delete</strong> to confirm that you wish to delete the tag.</p>
+<p>The tag is deleted from the system and removed from any content where it was previously tagged.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Click the tag name to see a list of the repository content that uses this tag.</p>
+</li>
+<li>
+<p>Click the user name to see the profile of the user who last modified the tag.</p>
+</li>
+</ol>
+<p>See <a href="/content-services/5.2/using/content/manage/#tagging-and-categorizing-content">Tagging and categorizing content</a> for more about using tags.</p>
+<h2 class="is-collected" data-originalid="category-manager"><a class="is-hidden" data-header="H2" id="category-manager"></a>Category Manager<a class="button" href="#category-manager"></a></h2>
+<p>Use the Category Manager to add, edit, and delete content categories.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Category Manager</strong>.</p>
+<p>The Category Manager page shows a tree structure of the categories created in the system. The top level is called <strong>Category Root</strong> and by default, the following sub-categories are listed:</p>
+<ul>
+<li><strong>Languages</strong></li>
+<li><strong>Regions</strong></li>
+<li><strong>Software Document Classification</strong></li>
+<li><strong>Tags</strong>
+You can categorize files using parent categories and their child categories.</li>
+</ul>
+</li>
+<li>
+<p>Click the category icons () to expand the list of categories.</p>
+<p>When you hover over the category name, you see the available action icons for: <strong>Edit category</strong> (), <strong>Add category</strong> (), and <strong>Delete category</strong> ().</p>
+</li>
+<li>
+<p>To edit a category, click the <strong>Edit Category</strong> icon, edit the category name inline, and then click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>To add a category, click the <strong>Add Category</strong> icon, enter a name in the <strong>Category name</strong> field, and then click <strong>OK</strong>.</p>
+<p>When using Solr, there maybe a delay before the new category appears in a search query until after Solr has been reindexed. Categories are eventually consistent. Categories are available for use across all sites and by all users.</p>
+</li>
+<li>
+<p>To delete a category, click the <strong>Delete Category</strong> icon, and then click <strong>Delete</strong> to confirm that you wish to delete the category.</p>
+<p>The category is deleted from the system. Any content is removed from that category label.</p>
+</li>
+</ol>
+<p>See <a href="/content-services/5.2/using/content/manage/#tagging-and-categorizing-content">Tagging and categorizing content</a> for more about using categories.</p>
+<h2 class="is-collected" data-originalid="sites-manager"><a class="is-hidden" data-header="H2" id="sites-manager"></a>Sites Manager<a class="button" href="#sites-manager"></a></h2>
+<p>The Sites Manager is used for maintaining sites. You have control over the visibility of all sites as well as deleting sites or making yourself a site manager.</p>
+<blockquote>
+<p><strong>Note:</strong> Sites Manager is available to users in the <code>ALFRESCO_ADMINISTRATORS</code> and <code>SITES_ADMINISTRATORS</code> permissions groups. If you are in the <code>ALFRESCO_ADMINISTRATORS</code> group, you can access the Site Manager through the <strong>Admin Tools</strong> on the toolbar. If you are a member of <code>SITE_ADMINISTRATORS</code> group, you’ll have an additional <strong>Sites Manager</strong> option on the toolbar.</p>
+</blockquote>
+<p>The Sites Manager displays the names and status of created sites, regardless of their visibility setting. You can use the <strong>Visibility</strong> menu to change the visibility of any site, for example, change the site visibility to either <strong>Public</strong>, <strong>Moderated</strong>, or <strong>Private</strong>. Any visibility change you make to a site is made immediately.</p>
+<p>With the <strong>Actions</strong> menu, there are two options:</p>
+<ul>
+<li><strong>Delete Site</strong></li>
+<li><strong>Become Site Manager</strong></li>
+</ul>
+<p>You can delete any of the sites in the Site Manager list by selecting <strong>Delete Site</strong> from the <strong>Actions</strong> menu. This action deletes all site details and content.</p>
+<p>The I’m a Site Manager column shows the sites where you have the Site Manager permission. If you aren’t already a manager of a site, then select <strong>Become Site Manager</strong> from the <strong>Actions</strong> menu.</p>
+</article></body></html>

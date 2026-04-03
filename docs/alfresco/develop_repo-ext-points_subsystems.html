@@ -1,0 +1,320 @@
+<html><head><title>
+      Alfresco Docs - Subsystems Extension Point
+    </title></head><body><article>
+<p>Subsystems are configurable modules responsible for a piece of functionality in Content Services. It is 
+possible to implement an extension as a custom subsystem.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Description</p>
+<p>Subsystems are configurable modules responsible for a piece of functionality in Content Services. The 
+functionality is often optional such as the IMAP server or can have several different implementations, such as 
+authentication.</p>
+<p>A subsystem can be thought of as a mini-server that runs embedded within the main Content Services server. 
+A subsystem has the following characteristics:</p>
+<ul>
+<li>It can be started, stopped, and configured independently of the Content Services server during runtime</li>
+<li>It has its own isolated Spring application context and configuration</li>
+</ul>
+<p>Subsystems are independent processes that can be brought up and down. This design lets an administrator of the system 
+change a single configuration without having to bring down the entire Content Services system. The advantages 
+are reliability and availability.</p>
+<p>Examples of subsystems include:</p>
+<ul>
+<li><strong>Audit</strong>: Configuration of audit parameters</li>
+<li><strong>Authentication</strong>: Contains different authentication subsystems such as LDAP</li>
+<li><strong>E-mail</strong>: SMTP support for sending e-mails</li>
+<li><strong>File servers</strong>: CIFS, FTP</li>
+<li><strong>Google Docs</strong>: Google Docs integration</li>
+<li><strong>IMAP</strong>: Internal IMAP server</li>
+<li><strong>Open Office transformations</strong>: Helps converting office documents to text</li>
+<li><strong>Search</strong>: Search system integration, Lucene, Solr, None</li>
+<li><strong>Synchronization</strong>: LDAP synchronization settings</li>
+<li><strong>Sys admin</strong>: It allows real-time control across some general repository parameters</li>
+<li><strong>Third-party</strong>: Owns the SWFTools and ImageMagick content transformers</li>
+</ul>
+<p>Implementing an extension as a subsystem allows a more fully decoupled customization. It is, for example, possible to 
+disable the customization at run time.</p>
+<p>The first thing we need to do before starting the implementation of our custom subsystem is to decide what category and 
+type we want to use:</p>
+<ul>
+<li><strong>Category</strong> - this is a broad description of the subsystem, such as Search or Authentication</li>
+<li><strong>Type</strong> - this is a particular flavor (that is, implementation) of the subsystem category, such as Solr and Lucene or LDAP and Kerberos</li>
+</ul>
+<p>Implementing a type of a subsystem category is pretty much the same thing as implementing a platform customization, 
+the customization is just deployed a bit differently then we are used to. Note also that subsystems are platform (repository) specific 
+and a Share customization cannot be implemented as a subsystem.</p>
+<p>For demonstration purposes we will assume that we have started to implement integrations with different Semantic content 
+products, and the first one is a Cloud based Named Entities service. This service can be used to send in a text and get 
+back named entities such as people, companies, and countries.</p>
+<p>The category for this custom subsystem will be called Semantic and the type for the first implementation will be called 
+Named Entities.</p>
+<p>The first thing we should always do when implementing a subsystem is to <strong>implement the platform extension</strong> 
+(that should be deployed as a subsystem) in the normal way and deploy as a Simple JAR extension. 
+When the extension works fine deployed as a JAR module we can continue and turn it into a subsystem deployment.</p>
+<p>In our case we got the following simple class representing our semantic named entities service:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DummyNamedEntitiesServiceImpl</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">NamedEntitiesService</span> </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> Log LOG = LogFactory.getLog(DummyNamedEntitiesServiceImpl.class);
+
+    /**
+     * Properties used to connect to the remote named entities semantic cloud service.
+     * Not used in <span class="hljs-keyword">this</span> dummy implementation.
+     */
+    <span class="hljs-keyword">private</span> String remoteServiceHostname;
+    <span class="hljs-keyword">private</span> String remoteServiceAipKey;
+    <span class="hljs-keyword">private</span> String remoteServicePort;
+
+    /**
+     * Service registry <span class="hljs-keyword">for</span> access to Alfresco <span class="hljs-keyword">public</span> API
+     */
+    <span class="hljs-keyword">private</span> ServiceRegistry serviceRegistry;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRemoteServiceHostname</span><span class="hljs-params">(String remoteServiceHostname)</span> </span>{
+        <span class="hljs-keyword">this</span>.remoteServiceHostname = remoteServiceHostname;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRemoteServiceAipKey</span><span class="hljs-params">(String remoteServiceAipKey)</span> </span>{
+        <span class="hljs-keyword">this</span>.remoteServiceAipKey = remoteServiceAipKey;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRemoteServicePort</span><span class="hljs-params">(String remoteServicePort)</span> </span>{
+        <span class="hljs-keyword">this</span>.remoteServicePort = remoteServicePort;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+        <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">extractNamedEntities</span><span class="hljs-params">(NodeRef nodeRef)</span> </span>{
+        <span class="hljs-keyword">if</span> (serviceRegistry.getNodeService().exists(nodeRef)) {
+            LOG.info(<span class="hljs-string">"Extracting named entities for node [nodeRef="</span> + nodeRef + <span class="hljs-string">"]"</span>);
+
+            <span class="hljs-comment">// Dummy implementation that does nothing</span>
+            <span class="hljs-comment">// In a real implementation we would:</span>
+            <span class="hljs-comment">// 1) extract the text for the node via for example NodeService and ContentService</span>
+            <span class="hljs-comment">// 2) call the remote service with the text to get the named entities</span>
+            <span class="hljs-comment">// 3) add a custom NamedEntities aspect to the node with the extracted entities, such as person, company, country etc.</span>
+        } <span class="hljs-keyword">else</span> {
+            LOG.error(<span class="hljs-string">"Node does not exist [nodeRef="</span> + nodeRef + <span class="hljs-string">"]"</span>);
+        }
+    }
+
+}
+</code></pre>
+<p>So this class doesn’t actually do anything, it is just a dummy implementation as this extension point is about subsystem 
+implementations and deployments, not about doing an integration with a semantic service in the Cloud. The class is 
+registered in the usual place, such as <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code>, 
+the bean definition looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"namedEntitiesService"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.semantic.namedentities.DummyNamedEntitiesServiceImpl"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServiceHostname"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.hostname}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServicePort"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.port}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServiceAipKey"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.api.key}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>We inject the properties that are needed to connect to the remote Cloud service and we inject the Service Registry 
+so we can get to the Content Services public API. This service would now be available to any other bean in 
+the Spring context. However, when we turn this extension into being deployed as a subsystem the <code>namedEntitiesService</code> 
+bean will no longer be available outside of the subsystem Spring context. This is important, and we need to provide 
+another way of accessing the service that the subsystem provides, such as via a web script.</p>
+<p>The repository web script descriptor looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Extract Named Entities<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>This Web Script is used to call the Named Entities Service to extract named entities from a text<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/tutorial/extractentities?nodeId={nodeId}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>And it is implemented with a Java controller as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NamedEntitiesWebScript</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span> </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String NODEID_PARAM_NAME = <span class="hljs-string">"nodeId"</span>;
+
+    <span class="hljs-comment">/**
+     * Service registry for access to Alfresco public API
+     */</span>
+    <span class="hljs-keyword">private</span> ServiceRegistry serviceRegistry;
+
+    <span class="hljs-comment">/**
+     * Named entities service to call to extract entities for text
+     */</span>
+    <span class="hljs-keyword">private</span> NamedEntitiesService namedEntitiesService;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+        <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setNamedEntitiesService</span><span class="hljs-params">(NamedEntitiesService namedEntitiesService)</span> </span>{
+        <span class="hljs-keyword">this</span>.namedEntitiesService = namedEntitiesService;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> Map&lt;String, Object&gt; <span class="hljs-title">executeImpl</span><span class="hljs-params">(WebScriptRequest webScriptRequest, Status status)</span> </span>{
+        Map&lt;String, Object&gt; model = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+
+        String nodeId = webScriptRequest.getParameter(NODEID_PARAM_NAME);
+
+        <span class="hljs-keyword">if</span> (StringUtils.isBlank(nodeId)) {
+            status.setCode(<span class="hljs-number">400</span>, <span class="hljs-string">"Failed entity extraction: required node ID data has not been provided"</span>);
+            status.setRedirect(<span class="hljs-keyword">true</span>);
+        } <span class="hljs-keyword">else</span> {
+            NodeRef nodeRef = <span class="hljs-keyword">new</span> NodeRef(StoreRef.STORE_REF_WORKSPACE_SPACESSTORE + <span class="hljs-string">"/"</span> + nodeId);
+            <span class="hljs-keyword">if</span> (!serviceRegistry.getNodeService().exists(nodeRef)) {
+                status.setCode(<span class="hljs-number">404</span>, <span class="hljs-string">"Failed entity extraction: no node found for node reference:"</span> + nodeRef);
+                status.setRedirect(<span class="hljs-keyword">true</span>);
+            } <span class="hljs-keyword">else</span> {
+                namedEntitiesService.extractNamedEntities(nodeRef);
+
+                model.put(<span class="hljs-string">"message"</span>, <span class="hljs-string">"Successfully completed named entities extraction"</span>);
+                model.put(<span class="hljs-string">"nodeId"</span>, nodeId);
+            }
+        }
+
+        <span class="hljs-keyword">return</span> model;
+    }
+}
+</code></pre>
+<p>The web script controller is registered with the following Spring bean definition:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.namedentities.get"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.semantic.namedentities.NamedEntitiesWebScript"</span>
+       <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"namedEntitiesService"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"namedEntitiesService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>We inject the <code>namedEntitiesService</code> into the web script controller so it can be called. The web script is invoked via 
+a simple HTTP URL (e.g. <code>http://localhost:8080/alfresco/service/tutorial/extractentities?nodeId=34e4a654-b45e-4be1-80db-25da1e4c82a7</code>), 
+which is the way that we can access the services of this subsystem without direct access to the Spring context. 
+The subsystem implementation will be decoupled from the rest of the Spring context.</p>
+<p>Now that we have a standard working platform (that is, repository) extension we can turn it into a subsystem implementation 
+and deployment.</p>
+<p>To start our subsystem implementation create a new category called <strong>Semantic</strong>. We do this by creating a directory under 
+the <code>/alfresco/subsystems</code> directory. Then we create the type directory <strong>namedEntities</strong> as a subdirectory to Semantic 
+so we end up with the <code>/alfresco/subsystems/Semantic/namedEntities</code> directory path. In the namedEntities directory we 
+create the following two files:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">namedentities-semantic.properties
+namedentities-semantic-context.xml
+</code></pre>
+<p>The properties file will contain the configuration that our extension needs and the context file will register all the 
+Spring beans that are needed for the complete subsystem implementation. For these files to be picked up they need to end 
+in .<code>properties</code> and <code>-context.xml</code>. So we could have used completely different file-names here if we wanted to, as 
+long as they have the correct suffix. In the properties file we add the following properties:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">namedentities.remote.service.hostname=host1.acme.com
+namedentities.remote.service.port=80
+namedentities.remote.service.api.key=HHS44HGS22672BDSSSS444SSSS
+</code></pre>
+<p>In this case these properties point to a fictional Cloud service that provide named entities extraction. We should 
+include all properties needed by the platform extension. In this case the properties are there for demonstration purposes, 
+they will actually not be used to connect to a remote service, just demonstrate how to inject properties into the extension code.</p>
+<p>After this it is time to <strong>move our Spring beans</strong> from the <code>service-context.xml</code> file into the <code>namedentities-semantic-context.xml</code> 
+Spring context file. We are basically moving our beans out of the general Spring context into a specific subsystem Spring context, 
+where they can access the Spring context (such as <code>serviceRegistry</code>) but not the other way around.</p>
+<p>Now, to kick off the Spring context for the subsystem category and type add the following Spring bean to the <code>service-context.xml</code> 
+Spring context file (note that we add this bean to the Spring context known to the Content Services server, so 
+it can start the subsystem):</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"namedEntitiesService.subsystem.type"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.management.subsystems.ChildApplicationContextFactory"</span>
+       <span class="hljs-attr">parent</span>=<span class="hljs-string">"abstractPropertyBackedBean"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"category"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Semantic<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"typeName"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>namedEntities<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"instancePath"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>namedEntities<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"autoStart"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>There are three different kinds of subsystem Spring context factories, including the one used above:</p>
+<ul>
+<li><code>ChildApplicationContextFactory</code> - single extension instance deployment, can be stopped, reconfigured and started at runtime via JMX</li>
+<li><code>SwitchableApplicationContextFactory</code> - allows swapping of subsystem type implementations (that is, Lucene vs Solr)</li>
+<li><code>DefaultChildApplicationContextManager</code> - Chain or pick subsystem type (that is, Authentication chain)</li>
+</ul>
+<p>Start Content Services with this subsystem implementation, and you should see the following in the log when it is mounted:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2016-02-15 15:45:56,901 INFO [management.subsystems.ChildApplicationContextFactory] [localhost-startStop-1] Starting 'Semantic' subsystem, ID: [Semantic, namedEntities] 
+2016-02-15 15:45:56,925 INFO [management.subsystems.ChildApplicationContextFactory] [localhost-startStop-1] Startup of 'Semantic' subsystem, ID: [Semantic, namedEntities] complete 
+</code></pre>
+<p>We can manage it from JConsole:</p>
+<p></p>
+<p>From JConsole we can re-configure, start, and stop our new custom subsystem.</p>
+<p>However, if we actually call the web script it will not work. This is because the web script descriptor is registered 
+with the web script container and when it is looking for any controller belonging to the web script it does not see the 
+subsystem context with the controller bean definition. So when the web script is called the log will show an error where 
+<code>nodeId</code> is unknown, basically the web script container has gone directly to the web script template and bypassed the 
+controller.</p>
+<p>The way we can fix this is to move the web script controller Spring bean definition back into the <code>service-context.xml</code> 
+file so it is known to Content Services and the web script container. But then we got the problem that the 
+controller Spring bean will not load as it knows nothing about the subsystem <code>namedEntitiesService</code> bean. So, is there a 
+way to expose a Spring bean in a subsystem context so it can be used in the main parent Spring context? Yes there is, we 
+can use a proxy approach, define the following bean in the <code>service-context.xml</code> file:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"namedEntitiesService.proxy"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.management.subsystems.SubsystemProxyFactory"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sourceApplicationContextFactory"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"namedEntitiesService.subsystem.type"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sourceBeanName"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>namedEntitiesService<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"interfaces"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.semantic.namedentities.NamedEntitiesService<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>This <code>namedEntitiesService.proxy</code> bean definition creates a proxy for the <code>namedEntitiesService</code> bean in the 
+subsystem context. We can then change the web script controller bean definition to use it (also in <code>service-context.xml</code>):</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.namedentities.get"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.semantic.namedentities.NamedEntitiesWebScript"</span>
+       <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"namedEntitiesService"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"namedEntitiesService.proxy"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The subsystem Spring context file <code>namedentities-semantic-context.xml</code> now only contains the following bean definition:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"namedEntitiesService"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.semantic.namedentities.DummyNamedEntitiesServiceImpl"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServiceHostname"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.hostname}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServicePort"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.port}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"remoteServiceAipKey"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${namedentities.remote.service.api.key}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Using this proxy approach also has the benefit that if the subsystem is stopped it will be automatically started if we 
+call any method in the <code>NamedEntitiesService</code> interface.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension/subsystems/{category}/{type}</code> - extension properties and Spring Beans</li>
+<li>The Java class implementation does not lend itself very well to be directly deployed directly to the application server. Use a repository AMP SDK project instead, see below.</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/subsystems/{category}/{type}</code> - extension component properties and Spring Beans</li>
+<li><code>aio/platform-jar/src/main/java/{custom package path}</code> - extension implementation classes</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/config/subsystems/">Configure subsystems</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-subsystem-repo" target="_blank">A sample implementation of a custom subsystem</a></li>
+</ul>
+</article></body></html>

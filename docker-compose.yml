@@ -1,0 +1,183 @@
+x-common-env: &common-env
+  RUNNING_IN_DOCKER: "1"
+  OLLAMA_BASE_URL: "http://192.168.0.1:11434"
+  OPENSEARCH_URL: "http://opensearch:9200"
+  LANGFLOW_API_KEY: "votre_cle_api_ici"
+
+services:
+  # 🔎 Base de données Vectorielle (OpenSearch)
+  opensearch:
+    image: opensearchproject/opensearch:2.11.1
+    container_name: opensearch
+    environment:
+      - cluster.name=opensearch-cluster
+      - node.name=opensearch
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+      - DISABLE_SECURITY_PLUGIN=true
+      - cluster.routing.allocation.disk.threshold_enabled=false
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-data1:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
+    networks:
+      - rag-net
+
+  # 🌊 Orchestrateur de Flow (Langflow)
+  langflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.langflow
+    container_name: langflow
+    ports:
+      - "7860:7860"
+    environment:
+      - LANGFLOW_SECRET_KEY=rag-industrial-secret-key-2026
+      - LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true
+      - LANGFLOW_DATABASE_URL=sqlite:////var/lib/langflow/langflow.db
+      - LANGFLOW_HOST=0.0.0.0
+      - LANGFLOW_PORT=7860
+    volumes:
+      - ./langflow_data:/var/lib/langflow
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - rag-net
+
+  # 🚀 Site Master (Admin)
+  rag-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-master
+    environment:
+      <<: *common-env
+      SITE: master
+    ports:
+      - "8500:8501"
+    volumes:
+      - ./Sites:/app/Sites
+      - ./docs:/app/docs
+      - ./embed_models.py:/app/embed_models.py
+      - ./ingest_opensearch.py:/app/ingest_opensearch.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - opensearch
+      - langflow
+    networks:
+      - rag-net
+
+  # 🦊 Site LPP (Le Petit Prince)
+  rag-lpp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-lpp
+    environment:
+      <<: *common-env
+      SITE: lpp
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./Sites:/app/Sites
+      - ./docs:/app/docs
+      - ./embed_models.py:/app/embed_models.py
+      - ./ingest_opensearch.py:/app/ingest_opensearch.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - opensearch
+      - langflow
+    networks:
+      - rag-net
+
+  # 🖋️ Site Yousign
+  rag-yousign:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-yousign
+    environment:
+      <<: *common-env
+      SITE: yousign
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./Sites:/app/Sites
+      - ./docs:/app/docs
+      - ./embed_models.py:/app/embed_models.py
+      - ./ingest_opensearch.py:/app/ingest_opensearch.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - opensearch
+      - langflow
+    networks:
+      - rag-net
+
+  # 📁 Site Alfresco
+  rag-alfresco:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-alfresco
+    environment:
+      <<: *common-env
+      SITE: alfresco
+    ports:
+      - "8503:8501"
+    volumes:
+      - ./Sites:/app/Sites
+      - ./docs:/app/docs
+      - ./embed_models.py:/app/embed_models.py
+      - ./ingest_opensearch.py:/app/ingest_opensearch.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - opensearch
+      - langflow
+    networks:
+      - rag-net
+
+  # 🏨 Site Ritz
+  rag-ritz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-ritz
+    environment:
+      <<: *common-env
+      SITE: ritz
+    ports:
+      - "8504:8501"
+    volumes:
+      - ./Sites:/app/Sites
+      - ./docs:/app/docs
+      - ./embed_models.py:/app/embed_models.py
+      - ./ingest_opensearch.py:/app/ingest_opensearch.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - opensearch
+      - langflow
+    networks:
+      - rag-net
+
+volumes:
+  opensearch-data1:
+    external: true
+    name: rag_opensearch-data1
+  langflow-data:
+
+networks:
+  rag-net:
+    driver: bridge

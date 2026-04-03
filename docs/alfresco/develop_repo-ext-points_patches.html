@@ -1,0 +1,166 @@
+<html><head><title>
+      Alfresco Docs - Patches Extension Point
+    </title></head><body><article>
+<p>A patch is a piece of Java code that executes once when Content Services starts. Custom patches can be implemented.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>A patch executes a piece of Java code when Content Services starts up, and logs the result in the 
+<code>ALF_APPLIED_PATCHES</code> database table. A patch is only executed once and can be targeted at a certain Content Services 
+version range. Patches are used a lot by Content Services internally to do things like database schema updates 
+and content bootstrapping.</p>
+<p>Developing a patch involves a number of steps of which the first one is to implement the Java class that does the actual 
+work during the bootstrapping of the repository. As an example, a patch that creates a folder under the <code>Company Home</code> 
+folder is examined:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ContentCreationPatch</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">AbstractPatch</span> </span>{
+   <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Log logger = LogFactory.getLog(ContentCreationPatch.class);
+   <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String PATCH_ID = "org.alfresco.tutorial.patch.contentCreationPatch";
+   <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String MSG_SUCCESS = PATCH_ID + ".result";
+   <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String MSG_ERROR = PATCH_ID + ".error";
+   
+   /**
+     * The Alfresco Service Registry that gives access to all <span class="hljs-keyword">public</span> content services in Alfresco.
+     */
+   <span class="hljs-keyword">private</span> ServiceRegistry serviceRegistry;
+   
+   <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+      <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+   }
+   
+   <span class="hljs-meta">@Override</span>
+   <span class="hljs-function"><span class="hljs-keyword">protected</span> String <span class="hljs-title">applyInternal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception </span>{
+      logger.info(<span class="hljs-string">"Starting execution of patch: "</span> + I18NUtil.getMessage(PATCH_ID));
+      
+      <span class="hljs-comment">// Get the store reference for the Repository store that contains live content</span>
+      StoreRef store = StoreRef.STORE_REF_WORKSPACE_SPACESSTORE;
+      
+      <span class="hljs-comment">// Get root node for store</span>
+      NodeRef rootRef = serviceRegistry.getNodeService().getRootNode(store);
+      
+      <span class="hljs-comment">// Do the patch work</span>
+      createFolder(getCompanyHomeNodeRef(rootRef));
+      
+      logger.info(<span class="hljs-string">"Finished execution of patch: "</span> + I18NUtil.getMessage(PATCH_ID));
+      
+      <span class="hljs-keyword">return</span> I18NUtil.getMessage(MSG_SUCCESS);
+    }
+</code></pre>
+<p>All patches should extend the <code>org.alfresco.repo.admin.patch.AbstractPatch</code> base class, which among other things has 
+functionality to register the patch with the server so it is executed. When the patch is executed it will be run in a 
+new transaction and any content created will have the System User as creator.</p>
+<p>It is good practice to define a patch ID that distinguishes it from other patches, such as out-of-the-box patches and 
+patches installed by other extension modules. So in this case <code>org.alfresco.tutorial.patch.contentCreationPatch</code> is 
+used as the patch ID.</p>
+<p>As with all other Java extensions the <code>ServiceRegistry</code> is used to get to the Java APIs, such as the <code>NodeService</code>. 
+This patch gets the root node for the live content store (that is <code>workspace://SpacesStore</code>) and then calls a method 
+to get the Company Home node reference:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> NodeRef <span class="hljs-title">getCompanyHomeNodeRef</span><span class="hljs-params">(NodeRef rootNodeRef)</span> </span>{
+    String companyHomeXPath = <span class="hljs-string">"/app:company_home"</span>;
+
+    List&lt;NodeRef&gt; refs = searchService.selectNodes(rootNodeRef, companyHomeXPath, <span class="hljs-keyword">null</span>,
+      serviceRegistry.getNamespaceService(), <span class="hljs-keyword">false</span>);
+    <span class="hljs-keyword">if</span> (refs.size() != <span class="hljs-number">1</span>) {
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> AlfrescoRuntimeException(I18NUtil.getMessage(MSG_ERROR,
+         <span class="hljs-string">"Company home could not be found, XPATH query "</span> + companyHomeXPath +
+         <span class="hljs-string">" returned "</span> + refs.size() + <span class="hljs-string">" nodes."</span>));
+    }
+
+    <span class="hljs-keyword">return</span> refs.get(<span class="hljs-number">0</span>);
+}
+</code></pre>
+<p>When the <code>Company Home</code> node reference is looked up, an XPATH expression is used. This is because the Apache Solr search 
+functionality might not be fully initialized during bootstrapping so an XPATH based search is used instead, which does 
+not use the Lucene index. Once you have obtained the node reference for <code>Company Home</code> the folder is created with the <code>NodeService</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">createFolder</span><span class="hljs-params">(NodeRef rootRef)</span> </span>{
+    String folderName = <span class="hljs-string">"FolderCreatedByPatch"</span>;
+    NodeRef parentFolderNodeRef = rootRef;
+
+    <span class="hljs-comment">// Create Node</span>
+    QName associationType = ContentModel.ASSOC_CONTAINS;
+    QName associationQName = QName.createQName(NamespaceService.CONTENT_MODEL_1_0_URI,
+            QName.createValidLocalName(folderName));
+    QName nodeType = ContentModel.TYPE_FOLDER;
+    Map&lt;QName, Serializable&gt; nodeProperties = <span class="hljs-keyword">new</span> HashMap&lt;QName, Serializable&gt;();
+    nodeProperties.put(ContentModel.PROP_NAME, folderName);
+    ChildAssociationRef parentChildAssocRef = nodeService.createNode(
+            parentFolderNodeRef, associationType, associationQName, nodeType, nodeProperties);
+
+    NodeRef newFolderNodeRef = parentChildAssocRef.getChildRef();
+
+    <span class="hljs-comment">// Add an aspect to the node</span>
+    Map&lt;QName, Serializable&gt; aspectProperties = <span class="hljs-keyword">new</span> HashMap&lt;QName, Serializable&gt;();
+    aspectProperties.put(ContentModel.PROP_TITLE, <span class="hljs-string">"My Patch Folder"</span>);
+    aspectProperties.put(ContentModel.PROP_DESCRIPTION, <span class="hljs-string">"This is a folder that has been created by a patch"</span>);
+    nodeService.addAspect(newFolderNodeRef, ContentModel.ASPECT_TITLED, aspectProperties);
+}
+</code></pre>
+<p>When the patch class is completed a Spring bean needs to be defined for it. The bean needs to indicate to the server the 
+version of Content Services for which it should be run. In the <code>bootstrap-context.xml</code> file define a bean as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"patch.contentCreationPatch"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.patch.ContentCreationPatch"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.patch.contentCreationPatch<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.patch.contentCreationPatch.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>10000<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The bean needs to extend the <code>basePatch</code> bean so the patch gets automatically registered with the server. Patches will 
+be applied to the store only once. This patch should always be run once for every new installation, regardless of 
+Content Services version, so setting the <code>fixesToSchema</code> value to <code>${version.schema}</code>. Note that patches are 
+sorted according to <code>targetSchema</code>, and lowest will be executed first.</p>
+<p>The last thing to do is define the i18n properties for the patch, this is done as follows in a property file:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">org.alfresco.tutorial.patch.contentCreationPatch=Create Content
+org.alfresco.tutorial.patch.contentCreationPatch.description=Creating a folder under Company Home
+org.alfresco.tutorial.patch.contentCreationPatch.result=Created a folder under Company Home
+org.alfresco.tutorial.patch.contentCreationPatch.error=Could not create folder under Company Home: {0}
+</code></pre>
+<p>When this patch is executed you will see something like the following in the log file if everything went OK:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2016-02-07 17:31:47,700 INFO [admin.patch.PatchExecuter] [localhost-startStop-1] Checking for patches to apply ... 
+2016-02-07 17:31:48,207 INFO [admin.patch.PatchExecuter] [localhost-startStop-1] Applying patch 'org.alfresco.tutorial.patch.contentCreationPatch' (Creating a folder under Company Home). 
+2016-02-07 17:31:48,550 INFO [admin.patch.PatchExecuter] [localhost-startStop-1] 
+=== Applied patch === 
+ID: org.alfresco.tutorial.patch.contentCreationPatch RESULT: 
+Created a folder under Company Home 
+=====================================
+</code></pre>
+<p>When working with patches there will be times when you will want to re-run a patch after an update to its implementation. 
+Restarting Content Services will not re-run the patch as it only runs once. You can check the status of a patch 
+with the following SQL query:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">select * from alf_applied_patch where id='org.alfresco.tutorial.patch.contentCreationPatch'
+</code></pre>
+<p>This will return information about if the patch was successfully applied, when it was run, to what 
+Content Services version it was applied. If the patch failed then an error message is available. 
+To reset this database record issue the following update:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">update alf_applied_patch set was_executed = 0, succeeded = 0 where id='org.alfresco.tutorial.patch.contentCreationPatch'
+</code></pre>
+<p>The patch will now be executed again if Content Services is restarted. However, note that you would have to 
+delete any content this patch has created before doing this update, otherwise the patch will fail as the content 
+already exists.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<p>As patches are implemented in Java it is better to use an SDK project for deployment than deploying directly to an application server.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/java/{custom package path}</code> - Java patch implementation classes</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/bootstrap-context.xml</code> - Spring beans</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li>See the <a href="/content-services/5.2/develop/repo-ext-points/bootstrap-content/">Bootstrap content</a> extension point for out-of-the-box patch implementations that import content.</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-patch-repo" target="_blank">Sample patch implementation</a></li>
+</ul>
+</article></body></html>

@@ -1,0 +1,45 @@
+<html><head><title>Request an Image Identity Verification</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Request an Image Identity Verification</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>Learn how to initiate a new Image Identity Verification using the API.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>To initiate a new Image Identity Verification, send the file containing the ID document using <a href="/reference/post-verifications-identity_documents" target="_self">the following endpoint</a>:</p>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/verifications/identity_documents</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/verifications/identity_documents'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'first_name="John"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'last_name="Doe"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'file=@"/path/to/the/document/id_document.jpeg"'</span> </div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+    <span class="cm-property">"workspace_id"</span>: <span class="cm-string">"090b4f7e-25e8-423d-9387-741f6188ba7a"</span>,
+    <span class="cm-property">"created_at"</span>: <span class="cm-string">"2025-03-24T13:32:26+00:00"</span>,
+    <span class="cm-property">"updated_at"</span>: <span class="cm-string">"2025-03-24T13:32:26+00:00"</span>,
+    <span class="cm-property">"status"</span>: <span class="cm-string">"pending"</span>,
+    <span class="cm-property">"status_codes"</span>: [],
+    <span class="cm-property">"data_anonymized"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"data"</span>: {
+        <span class="cm-property">"extracted_from_document"</span>: {
+            <span class="cm-property">"first_name"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"birth_name"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"last_name"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"born_on"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"birth_location"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"gender"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"full_address"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"type"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"issuing_country_code"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"issued_on"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"expired_on"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"document_number"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"mrz"</span>: {
+                <span class="cm-property">"line1"</span>: <span class="cm-atom">null</span>,
+                <span class="cm-property">"line2"</span>: <span class="cm-atom">null</span>,
+                <span class="cm-property">"line3"</span>: <span class="cm-atom">null</span>
+            }
+        }
+    }
+}</div></code></pre></div></div>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Query Param</p></th><th><p>Type</p></th><th><p>Description</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">file</span></code></p></td><td><p>file</p></td><td><p>The file containing the image of the ID document (ID cards, passports, residence permits, old Italian ID cards). This file may include both the front (recto) and back (verso) of the document. If it contains only one side, you should provide the other side in the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">additional_file</span></code> parameter.<br/>
+Accepted formats: PNG, JPEG, JPG, PDF.<br/>
+Max size: 10 MB. Max resolution: 20 mpx.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">additional_file</span></code></p></td><td><p>file</p></td><td><p>The optional file containing the opposite side of the ID document. This is required only if the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">file</span></code> parameter contains only one side of the ID document.<br/>
+Accepted formats: PNG, JPEG, JPG, PDF.<br/>
+Max size: 10 MB. Max resolution: 20 mpx.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">type</span></code></p></td><td><p>string</p></td><td><p>Defines the type of ID document you want to verify. You can use this parameter to restrict the initial list of supported document types (ID cards, passports, residence permits, old Italian ID cards).</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">first_name</span></code></p></td><td><p>string</p></td><td><p>The first name of the ID document holder.<br/>
+The first name provided must match exactly as it appears on the document, as a consistency check will be performed.<br/>
+If multiple given names are listed on the document, you must provide only the first one.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">last_name</span></code></p></td><td><p>string</p></td><td><p>The last name of the ID document holder.<br/>
+The last name provided must match exactly as it appears on the document, as a consistency check will be performed. If both a birth name and a usage name are listed on the document, you must provide the birth name.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">workspace_id</span></code></p></td><td><p>string</p></td><td><p>Scopes the verification to a specific workspace. Defaults to the main workspace if not specified.</p></td></tr></tbody></table></div></div>
+<p>In the response, you'll find the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">id</span></code>. This value is required to <a href="/docs/retrieve-identity-document-verification-results" target="_self">retrieve the verification results</a>.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 2 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

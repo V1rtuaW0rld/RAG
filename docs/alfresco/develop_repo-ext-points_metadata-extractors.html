@@ -1,0 +1,306 @@
+<html><head><title>
+      Alfresco Docs - Metadata Extractors Extension Point
+    </title></head><body><article>
+<p>Content Services performs metadata extraction on content automatically, however, you may wish to create 
+custom metadata extractors to handle custom file properties and custom content models.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Every time a file is uploaded to the repository the file’s MIME type is automatically detected. Based on the MIME type a 
+related Metadata Extractor is invoked on the file. It will extract common properties from the file, such as author, 
+and set the corresponding content model property accordingly. Each Metadata Extractor has a mapping between the 
+properties it can extract and the content model properties. Metadata extraction is primarily based on the 
+<a href="https://tika.apache.org/" target="_blank">Apache Tika</a> library. This means that whatever <a href="https://tika.apache.org/1.11/formats.html" target="_blank">file formats</a> 
+Tika can extract metadata from, Content Services can also handle. To give you an idea of what file formats 
+Content Services can extract metadata from, here is a list of the most common formats:</p>
+<ul>
+<li>PDF</li>
+<li>MS Office</li>
+<li>Open Office</li>
+<li>MP3, MP4, QuickTime</li>
+<li>JPEG, TIFF, PNG</li>
+<li>DWG</li>
+<li>HTML</li>
+<li>XML</li>
+<li>Email</li>
+</ul>
+<p>The properties that are extracted are limited to the out-of-the-box content model, which is very generic. Here are 
+some example of extracted property name and what content model property it maps to:</p>
+<ul>
+<li>author -&gt; <code>cm:author</code></li>
+<li>title -&gt; <code>cm:title</code></li>
+<li>subject -&gt; <code>cm:description</code></li>
+<li>created -&gt; <code>cm:created</code></li>
+<li>description -&gt; <em>NOT MAPPED</em> - you could map it in a custom configuration</li>
+<li>comments -&gt; <em>NOT MAPPED</em> - you could map it in a custom configuration</li>
+<li><em>If it is an image file:</em></li>
+<li>EXIF metadata -&gt; <code>exif:exif</code> (pixel dimensions, manufacturer, model, software, date-time etc.)</li>
+<li>Geo metadata -&gt; <code>cm:geographic</code> (longitude &amp; latitude)</li>
+<li><em>If it is an audio file</em> -&gt; <code>audio:audio</code> (album, artist, composer, engineer, genre etc.)</li>
+<li><em>If it is an email file</em> -&gt; <code>cm:emailed</code> (from, to, subject, sent date)</li>
+</ul>
+<p>One thing to note though, even if an extractor can extract any of the system controlled properties, such as created date, 
+it will not be used. Created date, creator, modified date, and modifier is always controlled by the Content Services 
+system, unless you are using the Bulk Import tool, in which case last modified date can be preserved.</p>
+<p>A common requirement is to be able to change the mapping of out-of-the-box properties, such as having the <code>subject</code> 
+property mapped to <code>cm:title</code> instead of <code>cm:description</code>. This is quite easy to achieve, just override the out-of-the-box 
+bean and re-configure the mapping. The out-of-the-box Spring bean definitions for Metadata Extractors can be found in the 
+<code>content-services-context.xml</code> file, which is located <a href="https://github.com/Alfresco/community-edition/tree/master/projects/repository/config/alfresco" target="_blank">here</a>. 
+Search for “Content Metadata Extractors” in the file and then you will find an ordered list of extractor definitions.</p>
+<p>When overriding a Metadata Extractor configuration you have the option to inherit the default properties mapping or 
+define a new one from scratch. For example, to change the <code>subject</code> property so it is mapped to content model property 
+<code>cm:title</code> for PDF files re-define the <code>extracter.PDFBox</code> Spring bean as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"extracter.PDFBox"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.metadata.PdfBoxMetadataExtracter"</span>        
+    <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseMetadataExtracter"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"documentSelector"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"pdfBoxEmbededDocumentSelector"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"inheritDefaultMapping"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"mappingProperties"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"namespace.prefix.cm"</span>&gt;</span>http://www.alfresco.org/model/content/1.0<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"author"</span>&gt;</span>cm:author<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"subject"</span>&gt;</span>cm:title<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"Keywords"</span>&gt;</span>cm:description<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>In this case you also map the <code>author</code> property. This is because when you set the <code>inheritDefaultMapping</code> property to 
+<code>false</code> all the default property mappings are not used. Another property called <code>Keywords</code> have also been mapped to the 
+<code>cm:description</code> property. Note that all the namespaces that the content model properties belong to have to be specified 
+as in the above example with <code>namespace.prefix.cm</code>. It is also very important to know that the property names are 
+case sensitive. So if the Keyword property had been written with a lower-case <code>k</code>, it would not have been picked up. 
+Sometimes it can be useful to know what metadata extractor that is actually used when you upload a document. Turning on 
+Metadata Extraction logging is a good idea to get on top of what is happening. 
+Set the following property in <code>log4j.properties</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">log4j.logger.org.alfresco.repo.content.metadata=DEBUG
+</code></pre>
+<p>With logging turned on the following information will be logged when uploading a PDF:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"> 2015-12-07 13:56:51,324  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Get extractors for application/pdf
+2015-12-07 13:56:51,324  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Finding extractors for application/pdf
+2015-12-07 13:56:51,326  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find supported:   extracter.TikaAuto
+2015-12-07 13:56:51,326  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find supported:   extracter.PDFBox
+2015-12-07 13:56:51,326  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.Poi
+2015-12-07 13:56:51,326  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.Office
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.Mail
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.Html
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.OpenDocument
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.DWG
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.RFC822
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.MP3
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.Audio
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: extracter.OpenOffice
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find unsupported: org.alfresco.tutorial.metadataextracter.xml.AcmeDocXMLMetadataExtracter
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Find returning:   [org.alfresco.repo.content.metadata.TikaAutoMetadataExtracter@763b7315, org.alfresco.repo.content.metadata.PdfBoxMetadataExtracter@6acadc76]
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Get supported:   extracter.TikaAuto
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Get supported:   extracter.PDFBox
+2015-12-07 13:56:51,327  DEBUG [content.metadata.MetadataExtracterRegistry] [http-bio-8080-exec-14] Get returning:   extracter.PDFBox
+</code></pre>
+<p>You can clearly see that the PDFBox extractor is invoked so you know you have customized the correct one. What about the 
+properties? It is likely that you will struggle to figure out what properties are extracted and their names. You can 
+have this logged with the following log file configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">log4j.logger.org.alfresco.repo.content.metadata.AbstractMappingMetadataExtracter=DEBUG
+</code></pre>
+<p>This log configuration is set to some other log level out-of-the-box so you need to specifically re-configure it to be 
+able to see something. Now when running you will also see the extracted doc properties as in the following example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Found: {
+   pdf:PDFVersion=1.4, 
+   xmp:CreatorTool=Writer, 
+   Keywords=SomeKeyword1, SomeKeyword2, 
+   subject=SomeSubject, 
+   dc:creator=Martin Bergljung, 
+   description=SomeSubject, 
+   dcterms:created=2015-12-07T14:22:15Z, 
+   dc:format=application/pdf; version=1.4, 
+   title=SomeTitle, 
+   dc:title=SomeTitle, 
+   pdf:encrypted=false, 
+   cp:subject=SomeSubject, 
+   Content-Type=application/pdf, 
+   creator=Martin Bergljung, 
+   comments=null, 
+   meta:author=Martin Bergljung, 
+   dc:subject=SomeKeyword1, SomeKeyword2, 
+   meta:creation-date=2015-12-07T14:22:15Z, 
+   created=2015-12-07T14:22:15Z, 
+   author=Martin Bergljung, 
+   xmpTPg:NPages=1, 
+   Creation-Date=2015-12-07T14:22:15Z, 
+   meta:keyword=SomeKeyword1, SomeKeyword2, 
+   Author=Martin Bergljung, producer=LibreOffice 4.2
+}
+</code></pre>
+<p>There is also a log entry with information about what properties that were actually successfully mapped:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Mapped and Accepted: {
+   {http://www.alfresco.org/model/content/1.0}description={en_GB=SomeKeyword1, SomeKeyword2}, 
+   {http://www.alfresco.org/model/content/1.0}title={en_GB=SomeSubject}, 
+   {http://www.alfresco.org/model/content/1.0}author=Martin Bergljung}
+
+</code></pre>
+<p>Next requirement is most likely to map properties to custom content models. There is an ACME content model tutorial 
+where the base document type has an <code>acme:documentId</code> property. You might want to add a document identifier to the PDFs 
+you are uploading and have it automatically set in the ACME content model. Start by updating the extractor configuration 
+as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"extracter.PDFBox"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.metadata.PdfBoxMetadataExtracter"</span>
+       <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseMetadataExtracter"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"documentSelector"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"pdfBoxEmbededDocumentSelector"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"inheritDefaultMapping"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"mappingProperties"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"namespace.prefix.cm"</span>&gt;</span>http://www.alfresco.org/model/content/1.0<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"namespace.prefix.acme"</span>&gt;</span>http://www.acme.org/model/content/1.0<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"author"</span>&gt;</span>cm:author<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"subject"</span>&gt;</span>cm:title<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"Keywords"</span>&gt;</span>cm:description<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"DocumentId"</span>&gt;</span>acme:documentId<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Here the custom document property <code>DocumentId</code> has been added so it is mapped to the ACME content model property 
+<code>acme:documentId</code>. When doing this you also need to define the new custom namespace <code>acme</code>. For this to work you need 
+to have a rule on the folder that applies the <code>acme:document</code> type to any PDF document uploaded to the folder. This 
+type has the <code>acme:docuementId</code> property.</p>
+<p>Now, what if you would like to extract metadata from an XML file, how would you go about that? This can be achieved with 
+the <code>XmlMetadataExtracter</code>, which in-turn uses the <code>XPathMetadataExtracter</code> to navigate the XML and extract metadata. 
+Let’s say we had XML files looking like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">doc</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"doc001"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">project</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">number</span>&gt;</span>PX001<span class="hljs-tag">&lt;/<span class="hljs-name">number</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">project</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">securityClassification</span>&gt;</span>Company Confidential<span class="hljs-tag">&lt;/<span class="hljs-name">securityClassification</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">text</span>&gt;</span>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent tincidunt luctus ante, in pulvinar ante rutrum
+        quis. Etiam maximus arcu ut metus sollicitudin laoreet. Pellentesque ac purus nec massa euismod iaculis a sed
+        sapien. Integer id nisi eu tellus commodo congue. In bibendum dapibus porttitor. Aenean lobortis sodales risus
+         ....
+    <span class="hljs-tag">&lt;/<span class="hljs-name">text</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">doc</span>&gt;</span>
+</code></pre>
+<p>And whenever we upload one we want to have the <code>/doc/@id</code> attribute set as <code>acme:documentId</code>, <code>/doc/project/number</code> 
+set as <code>acme:projectNumber</code>, and <code>/doc/securityClassification</code> set as <code>acme:securityClassification</code>. This will require 
+configuration like this, note these are new bean definitions, no overrides as in previous examples:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.metadataextracter.xml.AcmeDocXPathMetadataExtracter"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.metadata.xml.XPathMetadataExtracter"</span>
+    <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseMetadataExtracter"</span>
+    <span class="hljs-attr">init-method</span>=<span class="hljs-string">"init"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"mappingProperties"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.springframework.beans.factory.config.PropertiesFactoryBean"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"location"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>
+                  classpath:alfresco/module/${project.artifactId}/metadataextraction/acme-content-model-mappings.properties
+              <span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"xpathMappingProperties"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.springframework.beans.factory.config.PropertiesFactoryBean"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"location"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>
+                  classpath:alfresco/module/${project.artifactId}/metadataextraction/acme-xml-doc-xpath-mappings.properties
+              <span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.metadataextracter.xml.selector.AcmeDocXPathSelector"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.selector.XPathContentWorkerSelector"</span>
+    <span class="hljs-attr">init-method</span>=<span class="hljs-string">"init"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"workers"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"/*"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.metadataextracter.xml.AcmeDocXPathMetadataExtracter"</span>/&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.metadataextracter.xml.AcmeDocXMLMetadataExtracter"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.metadata.xml.XmlMetadataExtracter"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseMetadataExtracter"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"overwritePolicy"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>EAGER<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span> <span class="hljs-comment">&lt;!-- Put the extracted metadata into the content model property as long as it is not null --&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"selectors"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.metadataextracter.xml.selector.AcmeDocXPathSelector"</span>/&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The <code>acme-content-model-mappings.properties</code> file contains mappings from the extracted XML doc properties to the 
+content model properties:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># Namespaces
+namespace.prefix.acme=http://www.acme.org/model/content/1.0
+
+# Mappings - metadata property -&gt; content model property
+documentId=acme:documentId
+securityClassification=acme:securityClassification
+projectNumber=acme:projectNumber
+</code></pre>
+<p>The property mapping can always be done in .properties files if we like, and we could have used a .properties file for 
+the <code>PDFBoxMetadataExtracter</code> too. The other properties file called<code> acme-xml-doc-xpath-mappings.properties</code> contains the 
+XPath expression configuration for where to find the metadata in the XML file:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># XPath Mappings - metadata property -&gt; XML Document XPATH
+documentId=/doc/@id
+securityClassification=/doc/securityClassification
+projectNumber=/doc/project/number
+</code></pre>
+<h2 class="is-collected" data-originalid="metadata-extractor-limits"><a class="is-hidden" data-header="H2" id="metadata-extractor-limits"></a>Metadata extractor limits<a class="button" href="#metadata-extractor-limits"></a></h2>
+<p>Metadata extraction limits allows configurations on <code>AbstractMappingMetadataExtracter</code> for:</p>
+<ul>
+<li>control of the maximum time allowed for an extraction</li>
+<li>control of the maximum size (MB) of any single document that the extractor will handle</li>
+<li>control of the maximum number of all the documents being processed at any point in time</li>
+</ul>
+<p>The default values for each of these properties are <code>MAX</code> value specified in the java code. These limits are configured 
+per extractor and mimetype.</p>
+<p>The limits configured for Content Services are:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Time out configured for all extractor and all mimetypes
+content.metadataExtracter.default.timeoutMs=20000
+
+Maximum size of a document to process - configured for PdfBoxMetadataExtracter , pdf files
+content.metadataExtracter.pdf.maxDocumentSizeMB=10
+
+Maximum number of concurrent extractions - configured for PdfBoxMetadataExtracter , pdf files
+content.metadataExtracter.pdf.maxConcurrentExtractionsCount=5
+</code></pre>
+<h2 class="is-collected" data-originalid="pdf-metadata-extractor-overwrite-policy"><a class="is-hidden" data-header="H2" id="pdf-metadata-extractor-overwrite-policy"></a>PDF metadata extractor overwrite policy<a class="button" href="#pdf-metadata-extractor-overwrite-policy"></a></h2>
+<p>There are four types of overwrite policies that can be used when extracting metadata:</p>
+<ul>
+<li><code>EAGER</code></li>
+<li><code>CAUTIOUS</code></li>
+<li><code>PRUDENT</code></li>
+<li><code>PRAGMATIC</code></li>
+</ul>
+<p>The following table shows which conditions must be met for overwriting the value:</p>
+<p></p>
+<p>The default overwrite policy is <code>PRAGMATIC</code>. To change the overwrite policy, set the <code>overwritePolicy</code> property. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"overwritePolicy"</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>EAGER<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span> <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+</code></pre>
+<p>To change the overwrite policy for the PDF metadata extractor, set the <code>overwritePolicy</code> property in the 
+<code>alfresco-global.properties</code>. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.metadataExtracter.pdf.overwritePolicy=EAGER
+</code></pre>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension</code> - change name of <code>custom-metadata-extractors-context.xml.sample</code> to <code>custom-metadata-extractors-context.xml</code> and define extractor beans. Change name of <code>metadata-embedding-context.xml.sample</code> to <code>metadata-embedding-context.xml</code> and make embedder bean definitions.</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - Metadata Extractor bean definitions and metadata embedder bean definitions</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/metadataextraction</code> - Properties files with mappings</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-metadata-extracter-repo" target="_blank">PDF metadata extraction sample and XML metadata extraction sample</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/config/repository/#configure-metadata-extraction">Configure Metadata Extraction</a></li>
+</ul>
+</article></body></html>

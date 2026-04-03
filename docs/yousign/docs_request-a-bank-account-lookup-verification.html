@@ -1,0 +1,51 @@
+<html><head><title>Request a Bank Account Verification</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Request a Bank Account Verification</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>On this page, you will learn how to initiate a new Bank Account Verification using the API.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>To initiate a new Bank Account Verification, you have two options :</p>
+<ol>
+<li>Send the IBAN along with the expected holder's details.</li>
+<li>Send a File containing the person's banking details : such as a RIB in France along with the expected holder's details.</li>
+</ol>
+<p>To initiate a new Bank Account Verification with an IBAN along you can use the following endpoint :</p>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/verifications/bank_account_lookups</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/verifications/bank_account_lookups'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">"Content-Type: application/json"</span> \
+<span class="cm-attribute">-d</span> <span class="cm-string">'{</span>
+<span class="cm-string">    "iban": "FR8610559870736553282944457",</span>
+<span class="cm-string">    "natural_person": {</span>
+<span class="cm-string">      "first_name": "John",</span>
+<span class="cm-string">      "last_name": "Doe"</span>
+<span class="cm-string">    }</span>
+<span class="cm-string">  }'</span> </div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"id"</span>: <span class="cm-string">"4fe46d9a-ef9c-4f1e-87c3-fb8b00b1f693"</span>,
+    <span class="cm-property">"workspace_id"</span>: <span class="cm-string">"6ed2772f-8d7e-4f67-ab2a-790a1dce2adc"</span>,
+    <span class="cm-property">"created_at"</span>: <span class="cm-string">"2025-07-25T09:41:08+00:00"</span>,
+    <span class="cm-property">"updated_at"</span>: <span class="cm-string">"2025-07-25T09:41:08+00:00"</span>,
+    <span class="cm-property">"status"</span>: <span class="cm-string">"pending"</span>,
+	  <span class="cm-property">"status_codes"</span>: [],
+		<span class="cm-property">"extracted_from_document"</span>: {
+      <span class="cm-property">"iban"</span>: <span class="cm-atom">null</span>
+    }
+}</div></code></pre></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="to-verify-an-iban-whose-holder-is-a-natural-person"></div><div class="heading-text">To verify an IBAN whose holder is a natural person</div><a aria-label="Skip link to To verify an IBAN whose holder is a natural person" class="heading-anchor-icon fa fa-regular fa-anchor" href="#to-verify-an-iban-whose-holder-is-a-natural-person"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Query Param</p></th><th><p>Type</p></th><th><p>Description</p></th></tr></thead><tbody><tr><td><p>iban</p></td><td><p>string</p></td><td><p>The International Bank Account Number (IBAN) to verify.
+It must be a valid IBAN starting with "FR". Also, the IBAN must belong to a bank account that is a member of the SEPAmail DIAMOND network. You can find the list of the members on <a href="https://www.sepamail.eu/en/sepamail-solutions/diamond-check-your-customers-and-suppliers-bank-account-details/" target="_self">this page</a>.</p></td></tr><tr><td><p>[natural_person] first_name</p></td><td><p>string</p></td><td><p>The first name of the bank account holder.</p></td></tr><tr><td><p>[natural_person] last_name</p></td><td><p>string</p></td><td><p>The last name of the bank account holder.</p></td></tr><tr><td><p>workspace_id</p></td><td><p>string</p></td><td><p>Scopes the verification to a specific workspace. Defaults to the main workspace if not specified.</p></td></tr></tbody></table></div></div>
+<p>In the response, you'll find the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">id</span></code>. This value is required to <a href="/docs/retrieve-bank-account-lookup-verification-results" target="_self">retrieve the verification results</a>.</p>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="rules-regarding-natural_person-verification"></div><div class="heading-text">Rules regarding natural_person verification</div><a aria-label="Skip link to Rules regarding natural_person verification" class="heading-anchor-icon fa fa-regular fa-anchor" href="#rules-regarding-natural_person-verification"></a></h3><p>We do not process joint accounts directly. SEPAmail Diamond manages name matching afterward. Banks operate differently for joint accounts (e.g., "Jean Dupont" or "Jean et Marine Dupont"). We recommend retrying with other name combinations if the returned score is "orange" or "red" (e.g., "Dupont Jean"). SEPAmail Diamond accepts either name for matching:</p><ul>
+<li>For "Jean et Marine Dupont," both "Jean Dupont" and "Marine Dupont" are accepted.</li>
+<li>For "Jean Dupont et Marine Renard," both "Jean Dupont" and "Marine Renard" are accepted, but "Jean Renard" is not.</li>
+<li>For compound names, hyphens are preserved, and special characters are replaced with their plain equivalents before processing with SEPAmail Diamond (e.g., "Jean-François" becomes "JEAN-FRANCOIS" and "Jean-René" becomes "JEAN-RENE").</li>
+</ul><p>Specific Cases for Special Characters:</p><ul>
+<li>Apostrophes and spaces are treated as distinct characters. For example: "d'Alembert," "Dalembert," and "D alembert" yield different scores.</li>
+<li>Other special characters (:/,-_.()+@?) are treated as spaces, resulting in the same score for "d:Alembert," "d alembert," and "d?alembert."</li>
+</ul></blockquote>
+<br/>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="to-verify-a-bank-account-via-a-file"></div><div class="heading-text">To verify a Bank Account via a File</div><a aria-label="Skip link to To verify a Bank Account via a File" class="heading-anchor-icon fa fa-regular fa-anchor" href="#to-verify-a-bank-account-via-a-file"></a></h2>
+<p>To initiate a new Bank Account Verification via a file you will need to specify a file parameter on the following <a href="/reference/initiate-a-bank-account-lookup-with-a-file" target="_self">endpoint</a> :</p>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/verifications/bank_account_lookups</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--request</span> POST \
+  <span class="cm-attribute">--url</span> https://api-sandbox.yousign.app/v3/verifications/bank_account_lookups \
+  <span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer xxx'</span> \
+  <span class="cm-attribute">--header</span> <span class="cm-string">'Content-Type: multipart/form-data'</span> \
+  <span class="cm-attribute">--form</span> <span class="cm-string">'file=@iban.pdf'</span> \
+  <span class="cm-attribute">--form</span> natural_person[first_name]<span class="cm-operator">=</span><span class="cm-string">'John'</span> \
+  <span class="cm-attribute">--form</span> natural_person[last_name]<span class="cm-operator">=</span><span class="cm-string">'Doe'</span> \
+  <span class="cm-attribute">--form</span> <span class="cm-def">workspace_id</span><span class="cm-operator">=</span><span class="cm-string">'c0840991-848c-47ed-9bfa-68c9daca4793'</span></div></code></pre></div></div></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 3 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

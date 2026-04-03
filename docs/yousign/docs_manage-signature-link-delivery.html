@@ -1,0 +1,156 @@
+<html><head><title>Manage signature link delivery</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Manage signature link delivery</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>Learn how link delivery works when you use Yousign’s hosted signing and approval interface.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>When you use Yousign’s hosted signing and approval interface, you can deliver each recipient’s link in two ways:</p>
+<ul>
+<li><strong>Let Yousign handle email delivery</strong>: we will send an email to each person recipient.</li>
+<li><strong>Handle it yourself</strong>: You retrieve the link from our API and deliver it however works best for you - through your app, your own emails, a chat message, or even embedded right in your page using an iFrame.</li>
+</ul>
+<br/>
+<blockquote class="callout callout_default" theme="💡"><span class="callout-icon">💡</span><p>Building a completely custom signing experience? If you're creating your own signing interface from scratch (rather than using our hosted interface), you won't need these links. Check out our guide on <a href="/docs/building-your-own-signing-flow" target="_self">building your own signing flow</a>.</p></blockquote>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/7d021a49bce998ad681d5ab05d0d1effae26099bd85563091e2804b928bdcefb-image.png" title="" width="60% "/></span></span>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="choose-a-link-delivery-method"></div><div class="heading-text">Choose a link delivery method</div><a aria-label="Skip link to Choose a link delivery method" class="heading-anchor-icon fa fa-regular fa-anchor" href="#choose-a-link-delivery-method"></a></h1>
+<p><strong>Go with Yousign-managed delivery if:</strong></p>
+<ul>
+<li>You want the simplest setup possible</li>
+<li>You're happy for us to handle when and how emails are sent:</li>
+</ul>
+<br/>
+<p><strong>Go with self-managed delivery if:</strong></p>
+<ul>
+<li>You want more control over the user experience.</li>
+<li>You want the signing process to feel like a natural part of your product. The Signer or Approver can click the signature link directly in your interface.</li>
+<li>You want to embed the signing page directly in your app so users never have to leave. See <a href="/docs/using-iframe" target="_self">iFrame the signature interface</a>.</li>
+</ul>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="status-semantics-for-notified"></div><div class="heading-text">Status semantics for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code></div><a aria-label="Skip link to Status semantics for ,[object Object]" class="heading-anchor-icon fa fa-regular fa-anchor" href="#status-semantics-for-notified"></a></h1>
+<p>The status <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code> means slightly different things depending on your delivery method:</p>
+<ul>
+<li><strong>Yousign-managed delivery</strong>: The recipient has status <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code> once we've sent them the email.</li>
+<li><strong>Self-managed</strong>: The recipient has status <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code> once their link is ready for you to retrieve (we haven't sent any email).</li>
+</ul>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="option-1--link-delivery-managed-by-yousign-email"></div><div class="heading-text">Option 1 — Link delivery managed by Yousign (email)</div><a aria-label="Skip link to Option 1 — Link delivery managed by Yousign (email)" class="heading-anchor-icon fa fa-regular fa-anchor" href="#option-1--link-delivery-managed-by-yousign-email"></a></h1>
+<p>When it's someone's turn to sign or approve, we'll automatically send them an email with the right link.</p>
+<ul>
+<li>Signers receive a signing link.</li>
+<li>Approvers receive an approval link.</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-to-enable-it"></div><div class="heading-text">How to enable it</div><a aria-label="Skip link to How to enable it" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-to-enable-it"></a></h3>
+<ul>
+<li>When creating your Signature Request, set <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">delivery_mode</span></code> to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">email</span></code> (you can do this at the request level or for individual signers/approvers). See <a href="/reference/post-signature_requests-1" target="_self">Initiate a new Signature Request</a> .</li>
+<li>Make sure the delivery email isn't disabled at Signer level. The email is called <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer.signature_request_signature_requested.first_notification</span></code>. See <a href="/reference/post-signature_requests-signaturerequestid-signers-1" target="_self">Create a new Signer</a>.</li>
+<li>If you use a Custom Experience, make sure the “Signature requested” and “Approval requested” emails are turned on. Even with <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">delivery_mode</span></code> set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">email</span></code>, nothing will go out if these are disabled.</li>
+</ul>
+<p>To learn more, see <a href="/docs/deactivate-email-notifications" target="_self">Deactivate email notifications</a>.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-recipient-ordering-works"></div><div class="heading-text">How recipient ordering works</div><a aria-label="Skip link to How recipient ordering works" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-recipient-ordering-works"></a></h3>
+<p>When a recipient's turn comes, we automatically send them an email with their link. The order in which recipients are notified depends on your ordering configuration.</p>
+<p>To learn more, see <a href="/docs/configure-recipient-ordering" target="_self">Configure recipient ordering</a>.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="option-2--you-handle-the-link-delivery"></div><div class="heading-text"><strong>Option 2 — You handle the link delivery</strong></div><a aria-label="Skip link to [object Object]" class="heading-anchor-icon fa fa-regular fa-anchor" href="#option-2--you-handle-the-link-delivery"></a></h1>
+<p>You are responsible for retrieving and delivering each recipient’s link.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-to-get-the-links"></div><div class="heading-text">How to get the links</div><a aria-label="Skip link to How to get the links" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-to-get-the-links"></a></h3>
+<p>You can fetch <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_link</span></code> or <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">approval_link</span></code> from these API endpoints:</p>
+<ul>
+<li><a href="/reference/post-signature_requests-signaturerequestid-activate-1" target="_self">Activate a Signature Request</a></li>
+<li><a href="/reference/get-signers-signersid-1" target="_self">Get a Signer</a></li>
+<li><a href="/reference/get-signature_requests-signaturerequestid-approvers-approverid-1" target="_self">Get an Approver</a></li>
+</ul>
+<p>Or if you prefer, you can just copy the link manually from the Yousign app.</p>
+<p><strong>Example responses:</strong></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-variable">POST</span> <span class="cm-operator">/</span><span class="cm-variable">signature_requests</span><span class="cm-operator">/</span>{<span class="cm-property">signatureRequestId</span>}<span class="cm-operator">/</span><span class="cm-variable">activate</span>
+
+<span class="cm-string">"signers"</span>: [
+  {
+    <span class="cm-property">"id"</span>: <span class="cm-string">"a3e3bf85..."</span>,
+    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>,
+    <span class="cm-property">"signature_link"</span>: <span class="cm-atom">null</span>,
+    <span class="cm-property">"signature_link_expiration_date"</span>: <span class="cm-atom">null</span>
+  }
+],
+<span class="cm-string">"approvers"</span>: [
+  {
+    <span class="cm-property">"id"</span>: <span class="cm-string">"3fa85f64..."</span>,
+    <span class="cm-property">"status"</span>: <span class="cm-string">"notified"</span>,
+    <span class="cm-property">"approval_link"</span>: <span class="cm-string">"https://yousign.app/signatures/ae1b52cf..."</span>,
+    <span class="cm-property">"approval_link_expiration_date"</span>: <span class="cm-string">"2024-01-18T22:59:00Z"</span>
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-variable">GET</span> <span class="cm-operator">/</span><span class="cm-variable">signature_requests</span><span class="cm-operator">/</span>{<span class="cm-property">signatureRequestId</span>}<span class="cm-operator">/</span><span class="cm-variable">signers</span><span class="cm-operator">/</span>{<span class="cm-property">signerId</span>}
+
+{
+  <span class="cm-property">"id"</span>: <span class="cm-string">"a3e3bf85..."</span>,
+  <span class="cm-property">"info"</span>: {
+    <span class="cm-property">"first_name"</span>: <span class="cm-string">"Kelly"</span>,
+    <span class="cm-property">"last_name"</span>: <span class="cm-string">"Smith"</span>,
+    <span class="cm-property">"email"</span>: <span class="cm-string">"kelly.smith@email.com"</span>,
+    <span class="cm-property">"phone_number"</span>: <span class="cm-atom">null</span>,
+    <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+  },
+  <span class="cm-property">"status"</span>: <span class="cm-string">"notified"</span>,
+  <span class="cm-property">"signature_link"</span>: <span class="cm-string">"https://yousign.app/signatures/ae1b52cf..."</span>,
+  <span class="cm-property">"signature_link_expiration_date"</span>: <span class="cm-string">"2024-01-18T22:59:00Z"</span>,
+  <span class="cm-property">"signature_image_preview"</span>: <span class="cm-string">"https://api.yousign.tech/signature_requests/49176816..."</span>,
+  <span class="cm-meta">...</span>
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-variable">GET</span> <span class="cm-operator">/</span><span class="cm-variable">signature_requests</span><span class="cm-operator">/</span>{<span class="cm-property">signatureRequestId</span>}<span class="cm-operator">/</span><span class="cm-variable">approvers</span><span class="cm-operator">/</span>{<span class="cm-property">approverId</span>}
+
+{
+  <span class="cm-property">"id"</span>: <span class="cm-string">"3fa85f64..."</span>,
+  <span class="cm-property">"info"</span>: {
+    <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+    <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+    <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@email.com"</span>,
+    <span class="cm-property">"phone_number"</span>: <span class="cm-atom">null</span>,
+    <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+  },
+  <span class="cm-property">"status"</span>: <span class="cm-string">"notified"</span>,
+  <span class="cm-property">"approval_link"</span>: <span class="cm-string">"https://yousign.app/signatures/c7afe88f..."</span>,
+  <span class="cm-property">"approval_link_expiration_date"</span>: <span class="cm-string">"2024-01-18T22:59:00Z"</span>,
+  <span class="cm-property">"signature_image_preview"</span>: <span class="cm-string">"https://api.yousign.tech/signature_requests/78334527..."</span>,
+  <span class="cm-meta">...</span>
+}</div></code></pre></div></div>
+<br/>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="dont-forget-to-disable-our-emails"></div><div class="heading-text">Don't forget to disable our emails!</div><a aria-label="Skip link to Don't forget to disable our emails!" class="heading-anchor-icon fa fa-regular fa-anchor" href="#dont-forget-to-disable-our-emails"></a></h3>
+<p>If you're sending the links yourself, make sure to turn off Yousign's automatic emails so people don't get confused by duplicate messages. See <a href="/docs/deactivate-email-notifications" target="_self">Deactivate email notifications</a>.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="security-and-validity-of-the-link"></div><div class="heading-text">Security and validity of the link</div><a aria-label="Skip link to Security and validity of the link" class="heading-anchor-icon fa fa-regular fa-anchor" href="#security-and-validity-of-the-link"></a></h3>
+<blockquote class="callout callout_warn" theme="⚠️"><span class="callout-icon">⚠️</span><p>The link is sensitive information and should be treated like a user credential. It grants access to the recipient’s signing/approval interface.</p></blockquote>
+<p>What you need to know:</p>
+<ul>
+<li>Links don't last forever. By default, they expire after 48 hours (our support team can adjust this to anywhere between 1-72 hours if you need).</li>
+<li>You can check when a link expires using the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_link_expiration_date</span></code> or <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">approval_link_expiration_date</span></code> field.</li>
+<li>Expiration date can be retrieved thanks to the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_link_expiration_date</span></code> / <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">approval_link_expiration_date</span></code> field in the API response.</li>
+<li>If the link has expired, simply call <a href="/reference/get-signers-signersid-1" target="_self">Get a Signer</a> or <a href="/reference/get-signature_requests-signaturerequestid-approvers-approverid-1" target="_self">Get an Approver</a>. We will generate a fresh link with a new expiration date.</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-recipient-ordering-works-1"></div><div class="heading-text">How recipient ordering works</div><a aria-label="Skip link to How recipient ordering works" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-recipient-ordering-works-1"></a></h3>
+<p>When you activate a Signature Request, all recipients whose turn has come have status <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code> and their link is available. For the others, the link is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code>.</p>
+<p>To deliver links as recipients become ready:</p>
+<ol>
+<li>Listen for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer.notified</span></code> or <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">approver.notified</span></code> webhook events.</li>
+<li>Call <a href="/reference/get-signers-signersid-1" target="_self">Get a Signer</a> or <a href="/reference/get-signature_requests-signaturerequestid-approvers-approverid-1" target="_self">Get an Approver</a> to retrieve the link.</li>
+<li>Deliver the link.</li>
+</ol>
+<p>The order in which recipients are notified depends on your ordering configuration. See <a href="/docs/configure-recipient-ordering" target="_self">Configure recipient ordering</a>.</p>
+<p><strong>Example: Three people signing in order (A → B → C)</strong></p>
+<ul>
+<li>
+<p><strong>Step 1:</strong> Activate the Signature Request</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><strong>Signer</strong></th><th><strong>Signer status</strong></th><th><strong>signature_link</strong></th></tr></thead><tbody><tr><td>A</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code></td><td><em>https://…</em></td></tr><tr><td>B</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">initiated</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr><tr><td>C</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">initiated</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr></tbody></table></div></div>
+<ul>
+<li>You deliver A’s link.</li>
+<li>A signs.</li>
+</ul>
+</li>
+<li>
+<p><strong>Step 2:</strong> B’s turn to sign</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><strong>Signer</strong></th><th><strong>Signer status</strong></th><th><strong>signature_link</strong></th></tr></thead><tbody><tr><td>A</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signed</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr><tr><td>B</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code></td><td><em>https://…</em></td></tr><tr><td>C</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">initiated</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr></tbody></table></div></div>
+<ul>
+<li>You deliver B’s link.</li>
+<li>B signs.</li>
+</ul>
+</li>
+<li>
+<p><strong>Step 3:</strong> C’s turn to sign</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><strong>Signer</strong></th><th><strong>Signer status</strong></th><th><strong>signature_link</strong></th></tr></thead><tbody><tr><td>A</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signed</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr><tr><td>B</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signed</span></code></td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></td></tr><tr><td>C</td><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">notified</span></code></td><td><em>https://…</em></td></tr></tbody></table></div></div>
+<ul>
+<li>You deliver C’s link.</li>
+<li>C signs.</li>
+</ul>
+</li>
+</ul>
+<p>To learn more, see <a href="/docs/configure-recipient-ordering" target="_self">Configure recipient ordering</a>.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 16 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

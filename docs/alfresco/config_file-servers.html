@@ -1,0 +1,613 @@
+<html><head><title>
+      Alfresco Docs - Configuring file servers
+    </title></head><body><article>
+<p>The File Server subsystem allows access to the Alfresco Content Services data stores through the SMB/CIFS and FTP protocols. This allows you to browse to the repository using Windows Explorer or by creating a Network Place.</p>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you implement an allowed authentication mechanism relative to the file server you are using. For more information on the different types of authentication subsystems and their use, see <a href="/content-services/5.2/admin/auth-sync/#authentication-subsystem-types">Authentication subsystem types</a>.</p>
+</blockquote>
+<p>As with other Alfresco Content Services subsystems, the File Server subsystem exposes all of its configuration options as properties that can be controlled through a JMX interface or the global properties file.</p>
+<ul>
+<li><strong><a href="#enabling-file-servers">Enabling file servers</a></strong><br/>
+Alfresco Content Services supports access using the CIFS and FTP protocols. Use File Servers in the Admin Console to enable, configure, and disable these services.</li>
+<li><strong><a href="#configuring-smb-cifs-server">Configuring SMB/CIFS server</a></strong><br/>
+The server includes Java socket-based implementations of the SMB/CIFS protocol that can be used on any platform.</li>
+<li><strong><a href="#configuring-the-ftp-file-server">Configuring the FTP file server</a></strong><br/>
+Use this information to configure the FTP file server.</li>
+</ul>
+<h2 class="is-collected" data-originalid="enabling-file-servers"><a class="is-hidden" data-header="H2" id="enabling-file-servers"></a>Enabling file servers<a class="button" href="#enabling-file-servers"></a></h2>
+<p>Alfresco Content Services supports access using the CIFS and FTP protocols. Use File Servers in the Admin Console to enable, configure, and disable these services.</p>
+<ol>
+<li>
+<p>Open the Admin Console.</p>
+</li>
+<li>
+<p>In the Virtual File Systems section, click <strong>File Servers</strong>.</p>
+<p>You see the File Servers page.</p>
+</li>
+<li>
+<p>Set the File Systems properties:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>File Systems property</th>
+<th>Example setting</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>File System Name</strong></td>
+<td>Alfresco</td>
+<td>The name given to the file system when using CIFS, WebDAV, or FTP.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Set the CIFS properties:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>CIFS property</th>
+<th>Example setting</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CIFS Enabled</strong></td>
+<td>Yes</td>
+<td>This enables or disables the CIFS server.</td>
+</tr>
+<tr>
+<td><strong>Server Name</strong></td>
+<td>${localname}A</td>
+<td>The CIFS server host name. This can be a maximum of 16 characters and must be unique on the network. You can use the special token ${localname} in place of the local server’s host name and generate a unique name by prepending/appending to it.</td>
+</tr>
+<tr>
+<td><strong>Host Announce</strong></td>
+<td>True</td>
+<td>Enables the announcement of the CIFS server to the local domain/workgroup so that it shows up in the Network Places/Network Neighborhood.</td>
+</tr>
+<tr>
+<td><strong>Session Timeout (seconds)</strong></td>
+<td>900</td>
+<td>The default CIFS session timeout is 15 minutes. If no I/O occurs on the session within this time then the session will be closed by the server. Windows clients send keep-alive requests, usually within 15 minutes.</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td> </td>
+<td>The domain or workgroup to which the server belongs. If not specified then the domain/workgroup of the server is used.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Set the FTP properties:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>FTP property</th>
+<th>Example setting</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FTP Enabled</strong></td>
+<td>Yes</td>
+<td>This enables or disables the FTP server.</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>2121</td>
+<td>This specifies the port on which the FTP server listens for connections.</td>
+</tr>
+<tr>
+<td><strong>Dataport From</strong></td>
+<td> </td>
+<td>This specifies the lower limit of the range of data ports.</td>
+</tr>
+<tr>
+<td><strong>Dataport To</strong></td>
+<td> </td>
+<td>This specifies the upper limit of the range of data ports.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Click <strong>Save</strong> to apply the changes you have made to the properties.</p>
+<p>If you do not want to save the changes, click <strong>Cancel</strong>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="configuring-smb-cifs-server"><a class="is-hidden" data-header="H2" id="configuring-smb-cifs-server"></a>Configuring SMB/CIFS server<a class="button" href="#configuring-smb-cifs-server"></a></h2>
+<p>The server includes Java socket-based implementations of the SMB/CIFS protocol that can be used on any platform.</p>
+<p>The server can listen for SMB traffic over the TCP protocol (native SMB) supported by Windows 2000 and later versions, and the NetBIOS over TCP (NBT) protocol, supported by all Windows versions. There is also a Windows-specific interface that uses Win32 NetBIOS API calls using JNI code. This allows the CIFS server to run alongside the native Windows file server.</p>
+<p>The default configuration uses the JNI-based code under Windows and the Java socket based code under Linux, Solaris, and Mac OS X.</p>
+<ul>
+<li><strong><a href="#cifs-file-server-properties">CIFS file server properties</a></strong><br/>
+The following properties can be configured for the SMB/CIFS server.</li>
+<li><strong><a href="#java-based-smb-properties">Java-based SMB properties</a></strong><br/>
+The following properties will only take effect on non-Windows servers, where the Java-based SMB implementation is used.</li>
+<li><strong><a href="#running-smb-cifs-from-a-normal-user-account">Running SMB/CIFS from a normal user account</a></strong><br/>
+On Unix-like systems such as Linux and Solaris, the default setup must be run using the root user account so that the CIFS server can bind to the privileged ports (TCP 139/445 UDP 137/138).</li>
+<li><strong><a href="#smb-cifs-advanced-spring-overrides">SMB/CIFS advanced Spring overrides</a></strong><br/>
+The SMB/CIFS server beans are declared in the file-servers-context.xml file. Using the subsystem extension classpath mechanism, you can place site specific customization of these default values in a Spring bean file in <extension>\subsystems\fileServers\default\default\custom-file-servers-context.xml (note that the default\default part of the path is intentional).</extension></li>
+<li><strong><a href="#additional-information-for-cifs-on-windows">Additional information for CIFS on Windows</a></strong><br/>
+Use this information to assist you when setting up CIFS servers on Windows.</li>
+</ul>
+<h3 class="is-collected" data-originalid="cifs-file-server-properties"><a class="is-hidden" data-header="H3" id="cifs-file-server-properties"></a>CIFS file server properties<a class="button" href="#cifs-file-server-properties"></a></h3>
+<p>The following properties can be configured for the SMB/CIFS server.</p>
+<ul>
+<li>
+<p><strong>cifs.enabled</strong></p>
+<p>Enables or disables the CIFS server.</p>
+</li>
+<li>
+<p><strong>cifs.serverName</strong></p>
+<p>Specifies the host name for the CIFS server. If Alfresco Content Services is installed on a Windows server, the name of the machine must not exceed 14 characters and must be unique on the network. Use the special token <code>${localname}</code> in place of the local server’s host name and you can generate a unique name by prepending/appending to it, for example, <code>${localname}A</code>. The combined <code>${localname}</code> value must not exceed 15 characters.</p>
+<p>On Windows systems, the value of this property must be different from the server’s host name, it should resolve to the same IP address as the server, and must be different from any other host name on the network.</p>
+</li>
+<li>
+<p><strong>cifs.domain</strong></p>
+<p>An optional property. When not empty, specifies the domain or workgroup to which the server belongs. This defaults to the domain/workgroup of the server, if not specified.</p>
+</li>
+<li>
+<p><strong>cifs.hostannounce</strong></p>
+<p>Enables announcement of the CIFS server to the local domain/workgroup so that it shows up in Network Places/Network Neighborhood. The default value is <code>true</code>.</p>
+</li>
+<li>
+<p><strong>cifs.sessionTimeout</strong></p>
+<p>Specifies the CIFS session timeout value in seconds. The default session timeout is 15 minutes (900 seconds). If no I/O occurs on the session within this time then the session will be closed by the server. Windows clients send keep-alive requests, usually within 15 minutes.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="java-based-smb-properties"><a class="is-hidden" data-header="H3" id="java-based-smb-properties"></a>Java-based SMB properties<a class="button" href="#java-based-smb-properties"></a></h3>
+<p>The following properties will only take effect on non-Windows servers, where the Java-based SMB implementation is used.</p>
+<ul>
+<li>
+<p><strong>cifs.broadcast</strong></p>
+<p>Specifies the broadcast mask for the network.</p>
+</li>
+<li>
+<p><strong>cifs.bindto</strong></p>
+<p>Specifies the network adapter to which to bind. If not specified, the server will bind to all available adapters/addresses.</p>
+</li>
+<li>
+<p><strong>cifs.tcpipSMB.port</strong></p>
+<p>Controls the port used to listen for the SMB over TCP/IP protocol (or native SMB), supported by Win2000 and above clients. The default port is 445.</p>
+</li>
+<li>
+<p><strong>cifs.ipv6.enabled</strong></p>
+<p>Enables the use of IP v6 in addition to IP v4 for native SMB. When <code>true</code>, the server will listen for incoming connections on IPv6 and IPv4 sockets.</p>
+</li>
+<li>
+<p><strong>cifs.netBIOSSMB.namePort</strong></p>
+<p>Controls the NetBIOS name server port on which to listen. The default is 137.</p>
+</li>
+<li>
+<p><strong>cifs.netBIOSSMB.datagramPort</strong></p>
+<p>Controls the NetBIOS datagram port. The default is 138.</p>
+</li>
+<li>
+<p><strong>cifs.netBIOSSMB.sessionPort</strong></p>
+<p>Controls the NetBIOS session port on which to listen for incoming session requests. The default is 139.</p>
+</li>
+<li>
+<p><strong>cifs.WINS.autoDetectEnabled</strong></p>
+<p>When <code>true</code> causes the <code>cifs.WINS.primary</code> and <code>cifs.WINS.secondary</code> properties to be ignored.</p>
+</li>
+<li>
+<p><strong>cifs.WINS.primary</strong></p>
+<p>Specifies a primary WINS server with which to register the server name.</p>
+</li>
+<li>
+<p><strong>cifs.WINS.secondary</strong></p>
+<p>Specifies a secondary WINS server with which to register the server name.</p>
+</li>
+<li>
+<p><strong>cifs.disableNIO</strong></p>
+<p>Disables the new NIO-based CIFS server code and reverts to using the older socket based code.</p>
+</li>
+<li>
+<p><strong>cifs.sessionDebug</strong></p>
+<p>Specifies the CIFS session debug flags. This also enables the <code>org.alfresco.fileserver=debug</code> logging level. The comma delimeted list of levels include:</p>
+<pre><div class="copy-pane"></div><code class="hljs sql">NETBIOS, STATE, RXDATA, TXDATA, DUMPDATA, NEGOTIATE, TREE, SEARCH, INFO, FILE, FILEIO, TRANSACT
+ECHO, ERROR, IPC, <span class="hljs-keyword">LOCK</span>, PKTTYPE, DCERPC, STATECACHE, TIMING, NOTIFY, STREAMS, SOCKET, PKTPOOL
+PKTSTATS, THREADPOOL, <span class="hljs-keyword">BENCHMARK</span>
+</code></pre>
+<p>For example, <code>cifs.sessionDebug=INFO</code>.</p>
+</li>
+<li>
+<p><strong>cifs.pseudoFiles.enabled</strong></p>
+<p>Controls whether URL shortcuts or desktop actions are displayed on CIFS. The default value is true.</p>
+</li>
+<li>
+<p><strong>cifs.pseudoFiles.shareURL.enabled</strong></p>
+<p>Controls whether the URL shortcut for Alfresco Share is shown. The default value is true.</p>
+</li>
+<li>
+<p><strong>cifs.pseudoFiles.shareURL.fileName</strong></p>
+<p>Specifies the name of the CIFS URL for Alfresco Share.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="running-smb-cifs-from-a-normal-user-account"><a class="is-hidden" data-header="H3" id="running-smb-cifs-from-a-normal-user-account"></a>Running SMB/CIFS from a normal user account<a class="button" href="#running-smb-cifs-from-a-normal-user-account"></a></h3>
+<p>On Unix-like systems such as Linux and Solaris, the default setup must be run using the root user account so that the CIFS server can bind to the privileged ports (TCP 139/445 UDP 137/138).</p>
+<p>The CIFS server can be configured to run using non-privileged ports and then use firewall rules to forward requests from the privileged ports to the non-privileged ports.</p>
+<ol>
+<li>
+<p>If you are running on Mac OS X 10.10 (Yosemite) or later, set up the <code>pf</code> firewall to forward to the non-privileged TCP 1139/1445 ports. You will need admin rights to perform these actions:</p>
+<ol>
+<li>
+<p>In the /etc directory, locate the <code>pf.conf</code> file and the <code>pf.anchors</code> folder.</p>
+<p>Take a copy of the <code>pf.conf</code> file and rename it as <code>pf-alfresco-cifs.conf</code>.</p>
+</li>
+<li>
+<p>Add the following code to the <code>pf-alfresco-cifs.conf</code> file:</p>
+<pre><div class="copy-pane"></div><code class="hljs sql">rdr-anchor “alfresco-forwarding"
+<span class="hljs-keyword">load</span> anchor <span class="hljs-string">"alfresco-forwarding"</span> <span class="hljs-keyword">from</span> <span class="hljs-string">"/etc/pf.anchors/alfresco.cifs.forwarding"</span>
+</code></pre>
+</li>
+<li>
+<p>Create a new file in the /etc/pf.anchors folder called <code>alfresco.cifs.forwarding</code> and add the following code:</p>
+<pre><div class="copy-pane"></div><code class="hljs yaml"><span class="hljs-string">rdr</span> <span class="hljs-string">pass</span> <span class="hljs-string">on</span> <span class="hljs-string">en0</span> <span class="hljs-string">inet</span> <span class="hljs-string">proto</span> <span class="hljs-string">tcp</span> <span class="hljs-string">from</span> <span class="hljs-string">any</span> <span class="hljs-string">to</span> <span class="hljs-string">any</span> <span class="hljs-string">port</span> <span class="hljs-number">445</span> <span class="hljs-string">-&gt;</span> <span class="hljs-number">127.0</span><span class="hljs-number">.0</span><span class="hljs-number">.1</span> <span class="hljs-string">port</span> <span class="hljs-number">1445</span> 
+<span class="hljs-string">rdr</span> <span class="hljs-string">pass</span> <span class="hljs-string">on</span> <span class="hljs-string">en0</span> <span class="hljs-string">inet</span> <span class="hljs-string">proto</span> <span class="hljs-string">tcp</span> <span class="hljs-string">from</span> <span class="hljs-string">any</span> <span class="hljs-string">to</span> <span class="hljs-string">any</span> <span class="hljs-string">port</span> <span class="hljs-number">139</span> <span class="hljs-string">-&gt;</span> <span class="hljs-number">127.0</span><span class="hljs-number">.0</span><span class="hljs-number">.1</span> <span class="hljs-string">port</span> <span class="hljs-number">1139</span>
+</code></pre>
+</li>
+<li>
+<p>Add the following code to the end of the <code>pf.conf</code> file:</p>
+<pre><div class="copy-pane"></div><code class="hljs sql">rdr-anchor “alfresco-forwarding"
+<span class="hljs-keyword">load</span> anchor <span class="hljs-string">"alfresco-forwarding"</span> <span class="hljs-keyword">from</span> <span class="hljs-string">"/etc/pf.anchors/alfresco.cifs.forwarding"</span>
+</code></pre>
+</li>
+<li>
+<p>Enable port forwarding using this command:</p>
+<pre><div class="copy-pane"></div><code class="hljs nginx"><span class="hljs-attribute">pfctl</span> -ef /etc/pf-alfresco-cifs.conf
+</code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>For other platforms, configure the CIFS server to use non-privileged ports, use the following property settings:</p>
+<pre><div class="copy-pane"></div><code class="hljs">cifs.tcpipSMB.port=1445
+cifs.netBIOSSMB.namePort=1137
+cifs.netBIOSSMB.datagramPort=1138
+cifs.netBIOSSMB.sessionPort=1139
+</code></pre>
+<p>Other port numbers can be used but must be above 1024 to be in the non-privileged range.</p>
+<p>Set up the firewall rules to forward requests:</p>
+<ul>
+<li>TCP ports 139/445 to TCP 1139/1445</li>
+<li>UDP ports 137/138 to UDP 1137/1138</li>
+</ul>
+</li>
+<li>
+<p>On Mac OS X 10.9 and earlier, use these commands:</p>
+<pre><div class="copy-pane"></div><code class="hljs sql">sysctl -w net.inet.ip.fw.enable=1
+sysctl -w net.inet.ip.forwarding=1
+sysctl -w net.inet.ip.fw.verbose=1
+sysctl -w net.inet.ip.fw.debug=0
+ipfw <span class="hljs-keyword">flush</span>
+ipfw <span class="hljs-keyword">add</span> <span class="hljs-number">100</span> <span class="hljs-keyword">allow</span> ip <span class="hljs-keyword">from</span> <span class="hljs-keyword">any</span> <span class="hljs-keyword">to</span> <span class="hljs-keyword">any</span> via lo0
+<span class="hljs-comment"># Forward native SMB and NetBIOS sessions to non-privileged ports</span>
+ipfw <span class="hljs-keyword">add</span> <span class="hljs-number">200</span> fwd &lt;<span class="hljs-keyword">local</span>-ip&gt;,<span class="hljs-number">1445</span> tcp <span class="hljs-keyword">from</span> <span class="hljs-keyword">any</span> <span class="hljs-keyword">to</span> me dst-port <span class="hljs-number">445</span>
+ipfw <span class="hljs-keyword">add</span> <span class="hljs-number">300</span> fwd &lt;<span class="hljs-keyword">local</span>-ip&gt;,<span class="hljs-number">1139</span> tcp <span class="hljs-keyword">from</span> <span class="hljs-keyword">any</span> <span class="hljs-keyword">to</span> me dst-port <span class="hljs-number">139</span>
+<span class="hljs-comment"># Forward NetBIOS datagrams to non-privileged ports (does not currently work)</span>
+ipfw <span class="hljs-keyword">add</span> <span class="hljs-number">400</span> fwd &lt;<span class="hljs-keyword">local</span>-ip&gt;,<span class="hljs-number">1137</span> udp <span class="hljs-keyword">from</span> <span class="hljs-keyword">any</span> <span class="hljs-keyword">to</span> me dst-port <span class="hljs-number">137</span>
+ipfw <span class="hljs-keyword">add</span> <span class="hljs-number">500</span> fwd &lt;<span class="hljs-keyword">local</span>-ip&gt;,<span class="hljs-number">1138</span> udp <span class="hljs-keyword">from</span> <span class="hljs-keyword">any</span> <span class="hljs-keyword">to</span> me dst-port <span class="hljs-number">138</span>
+</code></pre>
+<p>Replace <code>&lt;local-ip&gt;</code> with the IP address of the server that Alfresco Content Services is running on.</p>
+</li>
+<li>
+<p>On Linux, you can use the following commands to get started, but be aware these commands will delete all existing firewall and NAT rules and could be a security risk:</p>
+<pre><div class="copy-pane"></div><code class="hljs yaml"><span class="hljs-string">echo</span> <span class="hljs-number">1</span> <span class="hljs-string">&gt;</span> <span class="hljs-string">/proc/sys/net/ipv4/ip_forward</span>
+<span class="hljs-string">modprobe</span> <span class="hljs-string">iptable_nat</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-F</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-t</span> <span class="hljs-string">nat</span> <span class="hljs-string">-F</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-P</span> <span class="hljs-string">INPUT</span> <span class="hljs-string">ACCEPT</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-P</span> <span class="hljs-string">FORWARD</span> <span class="hljs-string">ACCEPT</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-P</span> <span class="hljs-string">OUTPUT</span> <span class="hljs-string">ACCEPT</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-t</span> <span class="hljs-string">nat</span> <span class="hljs-string">-A</span> <span class="hljs-string">PREROUTING</span> <span class="hljs-string">-p</span> <span class="hljs-string">tcp</span> <span class="hljs-string">--dport</span> <span class="hljs-number">445</span> <span class="hljs-string">-j</span> <span class="hljs-string">REDIRECT</span> <span class="hljs-string">--to-ports</span> <span class="hljs-number">1445</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-t</span> <span class="hljs-string">nat</span> <span class="hljs-string">-A</span> <span class="hljs-string">PREROUTING</span> <span class="hljs-string">-p</span> <span class="hljs-string">tcp</span> <span class="hljs-string">--dport</span> <span class="hljs-number">139</span> <span class="hljs-string">-j</span> <span class="hljs-string">REDIRECT</span> <span class="hljs-string">--to-ports</span> <span class="hljs-number">1139</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-t</span> <span class="hljs-string">nat</span> <span class="hljs-string">-A</span> <span class="hljs-string">PREROUTING</span> <span class="hljs-string">-p</span> <span class="hljs-string">udp</span> <span class="hljs-string">--dport</span> <span class="hljs-number">137</span> <span class="hljs-string">-j</span> <span class="hljs-string">REDIRECT</span> <span class="hljs-string">--to-ports</span> <span class="hljs-number">1137</span>
+<span class="hljs-string">iptables</span> <span class="hljs-string">-t</span> <span class="hljs-string">nat</span> <span class="hljs-string">-A</span> <span class="hljs-string">PREROUTING</span> <span class="hljs-string">-p</span> <span class="hljs-string">udp</span> <span class="hljs-string">--dport</span> <span class="hljs-number">138</span> <span class="hljs-string">-j</span> <span class="hljs-string">REDIRECT</span> <span class="hljs-string">--to-ports</span> <span class="hljs-number">1138</span>
+</code></pre>
+<p>The UDP forwarding does not work, which affects the NetBIOS name lookups. A workaround is either to add a DNS entry matching the CIFS server name and/or add a static WINS mapping, or add an entry to the clients LMHOSTS file.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="smb-cifs-advanced-spring-overrides"><a class="is-hidden" data-header="H3" id="smb-cifs-advanced-spring-overrides"></a>SMB/CIFS advanced Spring overrides<a class="button" href="#smb-cifs-advanced-spring-overrides"></a></h3>
+<p>The SMB/CIFS server beans are declared in the file-servers-context.xml file. Using the subsystem extension classpath mechanism, you can place site specific customization of these default values in a Spring bean file in <code>&lt;extension&gt;\subsystems\fileServers\default\default\custom-file-servers-context.xml</code> (note that the <code>default\default</code> part of the path is intentional).</p>
+<p>The main bean that drives the CIFS server configuration is called <code>cifsServerConfig</code>. This has several properties that can be populated with child beans that control various optional SMB implementations.</p>
+<ul>
+<li>
+<p><strong>tcpipSMB</strong></p>
+<p>Controls the Java-based SMB over TCP/IP implementation, which is compatible with Windows 2000 clients and later.</p>
+</li>
+<li>
+<p><strong>netBIOSSMB</strong></p>
+<p>Controls the Java-based NetBIOS over TCP/IP implementation, which is compatible with all Windows clients.</p>
+</li>
+<li>
+<p><strong>win32NetBIOS</strong></p>
+<p>Controls the JNI-based NetBIOS over TCP/IP implementation, which is only enabled for Alfresco servers running on Windows.</p>
+</li>
+</ul>
+<p>When one of the specified properties is not set, it deactivates support for the corresponding protocol implementation. The <code>tcpipSMB</code> and <code>netBIOSSMB</code> beans have a platforms property that allows their configuration to be targeted to Alfresco Content Services servers running on specific platforms. The property is formatted as a comma-separated list of platform identifiers. Valid platform identifiers are <code>linux</code>, <code>solaris</code>, <code>macosx</code>, and <code>aix</code>.</p>
+<ol>
+<li>
+<p>The <code>serverComment</code> of the <code>cifsServerConfig</code> bean controls the comment that is displayed in various information windows.</p>
+</li>
+<li>
+<p>Use the following steps for troubleshooting CIFS.</p>
+<ol>
+<li>
+<p>The <code>sessionDebugFlags</code> property of the <code>cifsServerConfig</code> bean enables debug output levels for CIFS server debugging. The value should be in the form of a comma-separated list of the flag names.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NetBIOS</code></td>
+<td>NetBIOS layer</td>
+</tr>
+<tr>
+<td><code>State</code></td>
+<td>Session state changes</td>
+</tr>
+<tr>
+<td><code>Tree</code></td>
+<td>File system connection/disconnection</td>
+</tr>
+<tr>
+<td><code>Search</code></td>
+<td>Folder searches</td>
+</tr>
+<tr>
+<td><code>Info</code></td>
+<td>File information requests</td>
+</tr>
+<tr>
+<td><code>File</code></td>
+<td>File open/close</td>
+</tr>
+<tr>
+<td><code>FileIO</code></td>
+<td>File read/write</td>
+</tr>
+<tr>
+<td><code>Tran</code></td>
+<td>Transaction requests</td>
+</tr>
+<tr>
+<td><code>Echo</code></td>
+<td>Echo requests</td>
+</tr>
+<tr>
+<td><code>Errors</code></td>
+<td>Responses returning an error status</td>
+</tr>
+<tr>
+<td><code>IPC</code></td>
+<td>IPC$ named pipe</td>
+</tr>
+<tr>
+<td><code>Lock</code></td>
+<td>File byte range lock/unlock</td>
+</tr>
+<tr>
+<td><code>Pkttype</code></td>
+<td>Received packet type</td>
+</tr>
+<tr>
+<td><code>Dcerpc</code></td>
+<td>DCE/RPC requests</td>
+</tr>
+<tr>
+<td><code>Statecache</code></td>
+<td>File state caching</td>
+</tr>
+<tr>
+<td><code>Notify</code></td>
+<td>Change notifications</td>
+</tr>
+<tr>
+<td><code>Streams</code></td>
+<td>NTFS streams</td>
+</tr>
+<tr>
+<td><code>Socket</code></td>
+<td>NetBIOS/native SMB socket connections</td>
+</tr>
+<tr>
+<td><code>PktPool</code></td>
+<td>Memory pool allocations/de-allocations</td>
+</tr>
+<tr>
+<td><code>PktStats</code></td>
+<td>Memory pool statistics dumped at server shutdown</td>
+</tr>
+<tr>
+<td><code>ThreadPool</code></td>
+<td>Thread pool</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>The log4j.properties file must also have SMB/CIFS protocol debug output enabled using:</p>
+<pre><div class="copy-pane"></div><code class="hljs swift">log4j.logger.org.alfresco.smb.<span class="hljs-keyword">protocol</span>=debug
+</code></pre>
+</li>
+<li>
+<p>The following logging level must also be enabled to log debug output from the core file server code:</p>
+<pre><div class="copy-pane"></div><code class="hljs">log4j.logger.org.alfresco.fileserver=debug
+</code></pre>
+</li>
+</ol>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="additional-information-for-cifs-on-windows"><a class="is-hidden" data-header="H3" id="additional-information-for-cifs-on-windows"></a>Additional information for CIFS on Windows<a class="button" href="#additional-information-for-cifs-on-windows"></a></h3>
+<p>Use this information to assist you when setting up CIFS servers on Windows.</p>
+<p>CIFS on Windows works only with NetBIOS.</p>
+<p>The process CIFS uses on a supported Windows installation is:</p>
+<ul>
+<li>The client sends a request to the CIFS server.</li>
+<li>If the client wants to access a path that starts with the Windows server name, then the CIFS request will be handled by Windows CIFS.</li>
+<li>If the path starts with the CIFS server name, then the CIFS request will be handled by CIFS.</li>
+</ul>
+<p>The dispatching is made at the Windows-level by the NetBIOS Windows DLLs, however this dispatching is not available with native CIFS (port 445).</p>
+<p>If you leave port 445 open, requests aimed at CIFS are routed to Windows CIFS and will fail. A CIFS client does not know in advance if a CIFS server listens on NetBIOS ports (137, 138, 139) or native CIFS port (445). It typically sends two connections requests: one to the NetBIOS ports and one to the native CIFS port. The faster request wins and, as native CIFS is typically faster, the connection is likely to fail.</p>
+<blockquote>
+<p><strong>Note:</strong> The Java CIFS code supported on Linux is not supported on Windows.</p>
+</blockquote>
+<p>The drawback of using CIFS on a Windows server is performance degradation.</p>
+<p>The supported process of using CIFS on Windows forces the clients to use NetBIOS to talk to Alfresco Content Services. NetBIOS is a protocol that is much less efficient and more chatty than the more recent native CIFS (port 445) protocol. A CIFS setup on Windows will suffer performance issues when compared to a Linux/Unix system due to this chattiness.</p>
+<h2 class="is-collected" data-originalid="configuring-the-ftp-file-server"><a class="is-hidden" data-header="H2" id="configuring-the-ftp-file-server"></a>Configuring the FTP file server<a class="button" href="#configuring-the-ftp-file-server"></a></h2>
+<p>Use this information to configure the FTP file server.</p>
+<p>For more information about configuring the FTP file server using the Admin Console, see <a href="#enabling-file-servers">Enabling file servers</a>.</p>
+<ul>
+<li><strong><a href="#ftp-file-server-properties">FTP file server properties</a></strong><br/>
+The following properties can be configured for the FTP server.</li>
+<li><strong><a href="#ftp-advanced-spring-overrides">FTP advanced Spring overrides</a></strong><br/>
+The FTP server beans are declared in the file-servers-context.xml file.</li>
+</ul>
+<h3 class="is-collected" data-originalid="ftp-file-server-properties"><a class="is-hidden" data-header="H3" id="ftp-file-server-properties"></a>FTP file server properties<a class="button" href="#ftp-file-server-properties"></a></h3>
+<p>The following properties can be configured for the FTP server.</p>
+<ul>
+<li>
+<p><strong>ftp.enabled</strong></p>
+<p>Enables or disables the FTP server.</p>
+</li>
+<li>
+<p><strong>ftp.port</strong></p>
+<p>Specifies the port that the FTP server listens for incoming connections on. Defaults to port 21. On some platforms ports below 1024 require the server to be run under a privileged account.</p>
+</li>
+<li>
+<p><strong>ftp.bindto</strong></p>
+<p>Specifies the network adapter to bind with. If the network adapter is not specified, the server will bind to all the available adapters/addresses.</p>
+</li>
+<li>
+<p><strong>ftp.sessionDebug</strong></p>
+<p>Enable debug output by setting the <code>SSL</code> debug flag using <code>ftp.sessionDebug=SSL</code>, and also by enabling the <code>log4j.logger.org.alfresco.fileserver=debug</code> log4j output.</p>
+</li>
+<li>
+<p><strong>ftp.dataPortFrom</strong></p>
+<p>Limits the data ports to a specific range of ports. This property sets the lower limit.</p>
+</li>
+<li>
+<p><strong>ftp.dataPortTo</strong></p>
+<p>Limits the data ports to a specific range of ports. This property sets the upper limit.</p>
+</li>
+<li>
+<p><strong>ftp.keyStore</strong></p>
+<p>Specifies the path to the keystore file for FTPS support.</p>
+</li>
+<li>
+<p><strong>ftp.keyStoreType</strong></p>
+<p>Specifies the file type of the keystore file. The default is JKS.</p>
+</li>
+<li>
+<p><strong>ftp.keyStorePassphrase</strong></p>
+<p>Specifies the passphrase for the keystore file.</p>
+</li>
+<li>
+<p><strong>ftp.trustStore</strong></p>
+<p>Specifies the path to the truststore file for FTPS support.</p>
+</li>
+<li>
+<p><strong>ftp.trustStoreType</strong></p>
+<p>Specifies the file type of the truststore file. The default is JKS.</p>
+</li>
+<li>
+<p><strong>ftp.trustStorePassphrase</strong></p>
+<p>Specifies the passphrase for the truststore file.</p>
+</li>
+<li>
+<p><strong>ftp.requireSecureSession</strong></p>
+<p>Specifies whether only secure FTPS sessions will be allowed to log in to the FTP server. To force all connections to use FTPS, set <code>ftp.requireSecureSession=true</code>.</p>
+</li>
+<li>
+<p><strong>ftp.sslEngineDebug</strong></p>
+<p>Specifies the FTP session debug flags, which enables additional debug output from the Java SSLEngine class. The list of values can be STATE, RXDATA, TXDATA, DUMPDATA, SEARCH, INFO, FILE, FILEIO, ERROR, PKTTYPE, TIMING, DATAPORT, DIRECTORY, SSL.</p>
+</li>
+</ul>
+<p>If you have IPv6 enabled on your system, Alfresco Content Services automatically uses IPv6.</p>
+<p>The FTPS support runs over the same socket as normal connections; the connection is switched into SSL mode at the request of the client, usually before the user name and password is sent. The client can switch the socket back to plain text mode using the <code>CCC</code> command.</p>
+<p>The <code>ftp.keyStore</code>, <code>ftp.trustStore</code>, and respective <code>ftp.keyStorePassphrase</code> and <code>ftp.trustStorePassphrase</code> values must all be specified to enable FTPS support. Only explicit FTP over SSL/TLS mode is supported. Encrypted data sessions are not supported.</p>
+<p>To setup the keystore and truststore files, follow the instructions from the Java6 JSSE Reference Guide. This will provide the values required for the <code>ftp.keyStore</code>, <code>ftp.trustStore</code>, <code>ftp.keyStorePassphrase</code> and <code>ftp.trustStorePassphrase</code> values.</p>
+<h3 class="is-collected" data-originalid="ftp-advanced-spring-overrides"><a class="is-hidden" data-header="H3" id="ftp-advanced-spring-overrides"></a>FTP advanced Spring overrides<a class="button" href="#ftp-advanced-spring-overrides"></a></h3>
+<p>The FTP server beans are declared in the <code>file-servers-context.xml</code> file.</p>
+<p>Using the subsystem extension classpath mechanism, site specific customization of these default values can be placed in a Spring bean file. Create a file called custom-file-servers-context.xml and place it in a folder with the path <code>&lt;extension&gt;\subsystems\fileServers\default\default\custom-file-servers-context.xml</code> (note that the <code>default\default</code> part of the path is intentional).</p>
+<p>The following properties can be overridden on the <code>ftpServerConfig</code> bean.</p>
+<ul>
+<li>
+<p><strong>bindTo</strong></p>
+<p>Specifies the address the FTP server binds to, if not specified the server will bind to all available addresses.</p>
+</li>
+</ul>
+<ol>
+<li>
+<p>The <code>debugFlags</code> property enables debug output levels for FTP server debugging. The value should be a comma-separated list of flag names from the following table:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th><strong>Flag</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>State</code></td>
+<td>Session state changes</td>
+</tr>
+<tr>
+<td><code>Search</code></td>
+<td>Folder searches</td>
+</tr>
+<tr>
+<td><code>Info</code></td>
+<td>File information requests</td>
+</tr>
+<tr>
+<td><code>File</code></td>
+<td>File open/close</td>
+</tr>
+<tr>
+<td><code>FileIO</code></td>
+<td>File read/write</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Errors</td>
+</tr>
+<tr>
+<td><code>Pkttype</code></td>
+<td>Received packet type</td>
+</tr>
+<tr>
+<td><code>Timing</code></td>
+<td>Time packet processing</td>
+</tr>
+<tr>
+<td><code>Dataport</code></td>
+<td>Data port</td>
+</tr>
+<tr>
+<td><code>Directory</code></td>
+<td>Directory commands</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Configure logging levels for the FTP server in <code>$ALF_HOME/tomcat/webapps/alfresco/WEB-INF/classes/log4j.properties</code> using:</p>
+<pre><div class="copy-pane"></div><code class="hljs swift">log4j.logger.org.alfresco.ftp.<span class="hljs-keyword">protocol</span>=debug
+log4j.logger.org.alfresco.ftp.server=debug
+</code></pre>
+</li>
+</ol>
+</article></body></html>

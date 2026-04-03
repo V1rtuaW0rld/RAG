@@ -1,0 +1,27 @@
+<html><head><title>Image Identity Verification</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Image Identity Verification</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>Learn how to verify a person’s identity document through the API with our Image Identity Verification service.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>The Image Identity Verification service allows you to confirm a person’s identity by analyzing the image file of their ID document.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="supported-documents"></div><div class="heading-text">Supported Documents</div><a aria-label="Skip link to Supported Documents" class="heading-anchor-icon fa fa-regular fa-anchor" href="#supported-documents"></a></h3>
+<p>We support the verification of the following documents:</p>
+<ul>
+<li>ID cards</li>
+<li>Passports</li>
+<li>Residence permits</li>
+<li><a href="https://en.wikipedia.org/wiki/Carta_nazionale_dei_servizi" target="_self">Italian national service cards</a></li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong>
+Driver’s licenses are temporarily not accepted for Image Identity Verification. We are actively working on a more robust solution to restore support.</p>
+</blockquote>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="verification-process"></div><div class="heading-text">Verification Process</div><a aria-label="Skip link to Verification Process" class="heading-anchor-icon fa fa-regular fa-anchor" href="#verification-process"></a></h3>
+<p>The verification process is straightforward and consists of the following steps:</p>
+<ol>
+<li><strong><a href="/docs/request-an-identity-document-verification" target="_self">Submit the file via the API</a>:</strong> Upload the ID document image.</li>
+<li><strong><a href="/docs/retrieve-identity-document-verification-results" target="_self">Receive the verification results</a>:</strong> Obtain the results via a webhook or by calling a dedicated endpoint.</li>
+</ol>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="verification-checks"></div><div class="heading-text">Verification Checks</div><a aria-label="Skip link to Verification Checks" class="heading-anchor-icon fa fa-regular fa-anchor" href="#verification-checks"></a></h3>
+<p>Our verification process includes multiple layers of checks:</p>
+<ul>
+<li><strong>Quality:</strong> Ensures document readability (e.g., brightness, contrast).</li>
+<li><strong>Document Type:</strong> Verifies the document matches the requested type (e.g., ID card, passport).</li>
+<li><strong>Data Consistency:</strong> Validates that the information extracted matches the declared information.</li>
+<li><strong>Authenticity:</strong> Performs advanced checks like MRZ validation, expiration date verification, and visual security analysis.</li>
+</ul></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 2 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

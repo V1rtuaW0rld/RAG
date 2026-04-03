@@ -1,0 +1,15 @@
+# Utilise l'image officielle Langflow comme base
+FROM langflowai/langflow:latest
+
+# On passe en root pour pouvoir changer les permissions
+USER root
+
+# Copie du script d'entrée personnalisé
+COPY entrypoint-langflow.sh /entrypoint-langflow.sh
+RUN chmod +x /entrypoint-langflow.sh
+
+# Rétablit l'utilisateur par défaut après le script ?
+# Non, on garde root pour que l'entrypoint puisse faire le chmod au démarrage
+# (C'est courant pour les images de BDD)
+
+ENTRYPOINT ["/entrypoint-langflow.sh"]

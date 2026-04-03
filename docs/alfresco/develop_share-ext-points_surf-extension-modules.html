@@ -1,0 +1,389 @@
+<html><head><title>
+      Alfresco Docs - Surf Extension Modules Extension Point
+    </title></head><body><article>
+<p>Surf Extension Modules are the main tool to use when adding, updating, or hiding content in the Share User Interface (UI). 
+They can be deployed and un-deployed during runtime. A module is defined in XML and stored in the <code>site-data/extensions</code> directory.</p>
+<p>Architecture Information: <a href="/content-services/6.0/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Working with Surf extension modules assume a certain knowledge of the Surf UI development framework. Make sure that you 
+have read through the <a href="/content-services/6.0/develop/software-architecture/#surf-framework">Surf framework</a> 
+information in the software architecture section.</p>
+<p>This section covers the following:</p>
+<ul>
+<li>Introduction to Surf Extension Modules</li>
+<li>Module deployment</li>
+<li>Module dependencies</li>
+<li>Module configuration</li>
+</ul>
+<p>Surf extension modules are the preferred way of customizing many of the Alfresco Share user interface features.</p>
+<p>If you look in the <code>tomcat/webapps/share/WEB-INF/classes/alfresco</code> directory of your Content Services installation, 
+then you’ll notice a number of files ending with <code>-config.xml</code>, such as for example <code>share-config.xml</code>. These files contain 
+configuration that is loaded into a Spring bean when Content Services starts and is accessed by Share code to 
+dictate many different aspects of its behavior.</p>
+<p>To customize this configuration you would <strong>not</strong> normally change these files directly, but instead make your changes 
+in the <code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code> file, which overrides the default configuration 
+in the exploded Share webapp. Changes to <code>web-extension/share-config-custom.xml</code> can be done at runtime and take effect 
+after a Share Web Script Refresh. However, there is no way from the UI to disable or enable configuration, you need file 
+system access. There is also no easy and straight forward way to split up the configuration in different units, name 
+them, and version them.</p>
+<p>Further on, with the <code>web-extension/share-config-custom.xml</code> file it is not possible to work with Surf pages and components. 
+You can for example not add a component to a page, update a component, or hide a component.</p>
+<p>This is where <em>Spring Surf Extension Modules</em> comes into the picture, they enable dynamic control of the Share 
+configuration at runtime from the user interface. Extension Modules also give you full control over a Surf Page in 
+that you can add, update, and remove components that it is made up of. These modules can be deployed and un-deployed 
+without restarting the server. Note however that installing a new module requires a server restart.</p>
+<p>Extension modules makes it more straight forward to organize, name, version, and manage your configuration. Instead of 
+having everything in one long <code>share-config-custom.xml</code> file, configuration can now be named and kept in different modules 
+so it is easy for an Administrator to deploy and un-deploy different configuration settings at runtime.</p>
+<p>Each module is processed for every request that comes into the Share web application to determine what configuration that 
+should be applied. If a module should only be processed for certain requests, then 
+<a href="/content-services/6.0/develop/share-ext-points/evaluators/">evaluators</a> can be used to determine when a 
+module should be processed. This is an improvement to how the <code>share-config-custom.xml</code> configuration works, which is 
+applied to all requests and you cannot add any evaluators.</p>
+<p>Extension modules are defined in XML files that are stored under the <code>tomcat/shared/classes/alfresco/web-extension/site-data/extensions</code> directory.</p>
+<p>Now, look at how to use an extension module to implement a Share customization. The following sample customization hides 
+the External User Invite functionality in a site. The following picture illustrates the component to hide in the Invite Users page:</p>
+<p></p>
+<p>To hide this component, find out the <code>region-id</code>, <code>source-id</code>, and <code>scope</code> so it can be used when defining the 
+extension module. You can find this information by using a tool called SurfBug 
+(<a href="/content-services/6.0/develop/tools/">more info on how to enable this tool</a>#surfbug). When this 
+tool is enabled, after refreshing the page, red lines will show up and mark the different components on the page:</p>
+<p></p>
+<p>Clicking the component area brings up an information window with all the Surf data that we need:</p>
+<p></p>
+<p>When we know the Surf component information it is easy to define an extension module that target the 
+<strong>…Add External Users</strong> component:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Hide Add External Users<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">components</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>addemail<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>invite<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>template<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">sub-components</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sub-component</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"default"</span>&gt;</span>
+                            <span class="hljs-tag">&lt;<span class="hljs-name">evaluations</span>&gt;</span>
+                                <span class="hljs-tag">&lt;<span class="hljs-name">evaluation</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"disable-add-external-users"</span>&gt;</span>
+                                    <span class="hljs-tag">&lt;<span class="hljs-name">render</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">render</span>&gt;</span>
+                                <span class="hljs-tag">&lt;/<span class="hljs-name">evaluation</span>&gt;</span>
+                            <span class="hljs-tag">&lt;/<span class="hljs-name">evaluations</span>&gt;</span>
+                        <span class="hljs-tag">&lt;/<span class="hljs-name">sub-component</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">sub-components</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">components</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">modules</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>    
+</code></pre>
+<p>For more information about this module configuration see 
+<a href="/content-services/6.0/tutorial/share/pages/#removecontent">controlling rendering of components</a>.</p>
+<p>Besides manipulating the components of a Web Page you can also do the following with Surf Extension Modules:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Override Document Library<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">configurations</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">create-content</span>&gt;</span>
+                         <span class="hljs-tag">&lt;<span class="hljs-name">content</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"plain-text"</span> <span class="hljs-attr">mimetype</span>=<span class="hljs-string">"text/plain"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Create an Acme Document"</span> <span class="hljs-attr">itemid</span>=<span class="hljs-string">"acme:doc"</span>/&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">create-content</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>Here we are including a Document Library configuration in the same way we would do it in the 
+<code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code> file (this specific configuration adds a new 
+menu item called <strong>Create an Acme Document</strong> under the <strong>Create…</strong> button in the toolbar in the Document Library). 
+The next example shows how you can override a Web Script implementation:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Override Document Library<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">customizations</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">customization</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">targetPackageRoot</span>&gt;</span>org.alfresco.components.documentlibrary<span class="hljs-tag">&lt;/<span class="hljs-name">targetPackageRoot</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">sourcePackageRoot</span>&gt;</span>org.alfresco.training.components.documentlibrary.customization<span class="hljs-tag">&lt;/<span class="hljs-name">sourcePackageRoot</span>&gt;</span>
+</code></pre>
+<p>So in this case we are saying that the Surf Web Script implementations located in the <code>org.alfresco.components.documentlibrary</code> 
+package, which is a standard Web Script location, will be overridden by custom Web Script files located in the 
+<code>org.alfresco.training.components.documentlibrary.customization</code> package. Finally it is also possible to bring in 
+extra web resource via an extension module:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Override Document Library<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">customizations</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">customization</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">targetPackageRoot</span>&gt;</span>org.acme<span class="hljs-tag">&lt;/<span class="hljs-name">targetPackageRoot</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">css</span>&gt;</span>/res/demo/dependencies/styles.css<span class="hljs-tag">&lt;/<span class="hljs-name">css</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">js</span>&gt;</span>/res/demo/dependencies/script.js<span class="hljs-tag">&lt;/<span class="hljs-name">js</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+</code></pre>
+<p>The following table compares <code>share-config-custom.xml</code> with Surf Extension modules:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>share-config-custom.xml?</th>
+<th>Surf Extension Module?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Override default configuration in <code>tomcat/webapps/share/WEB-INF/classes/*-config.xml</code> files</td>
+<td>YES</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Add, Update, and Hide components on a Surf Page</td>
+<td>NO</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Override Spring Surf Web Scripts</td>
+<td>NO</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Load Web Resources (CSS, JS)</td>
+<td>YES</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Deploy and Un-Deploy configuration from UI</td>
+<td>NO</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Group configuration into named packages</td>
+<td>NO</td>
+<td>YES</td>
+</tr>
+<tr>
+<td>Keep different versions of a configuration package</td>
+<td>NO</td>
+<td>YES</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="is-collected" data-originalid="moduledeployandevaluators"><a class="is-hidden" data-header="H2" id="moduledeployandevaluators"></a>Module deployment and evaluators<a class="button" href="#moduledeployandevaluators"></a></h2>
+<p>You can deploy Surf Extension Modules and change their behavior using evaluators.</p>
+<p>Surf Extension Modules can be deployed using the facility provided at <code>http://localhost:8080/share/page/modules/deploy</code>. 
+Available modules are listed and can be deployed by selecting the module, clicking <strong>Add</strong>, and then clicking <strong>Apply Changes</strong>.</p>
+<p>Once a deployed module is selected, an evaluator can be selected, and its properties set, using the same interface, as 
+shown in the following screen capture:</p>
+<p></p>
+<p>The mechanism shown allows the default module operation to be overridden.</p>
+<p>The functionality of a deployed module might not be applicable to every request, so it is possible to associate an 
+evaluator with a module. The evaluator runs to evaluate whether or not the request is applicable to the module. 
+Surf will automatically apply the default evaluator on each request. When you deploy the module you have the option of 
+using the default evaluator, or selecting another, which might be a custom written evaluator.</p>
+<p>The default module evaluator is configured in the Spring application context with the <code>id</code> <code>default.extensibility.evaluator</code>. 
+This maps to the class <code>org.springframework.extensions.surf.extensibility.impl.ApproveAllModulesEvaluator</code> which will 
+always evaluate to true.</p>
+<p>Another evaluator available as standard has the bean <code>id</code> of <code>config.approval.evaluator</code>. If you select this as the 
+evaluator when deploying a module you will see that it asks for a single property with the key <code>apply</code> which determines 
+whether or not the target module gets applied. If you set the value of <code>apply</code> to <code>true</code> then the module will always be 
+applied, if you set it to anything else then the Module will never be applied.</p>
+<blockquote>
+<p><strong>Note:</strong> If you make changes to the evaluator and its properties on the Module Deployment page in Share, it is important to click <strong>Update</strong> to update the module configuration and then <strong>Apply Changes</strong> to persist these changes.</p>
+</blockquote>
+<p>It is important to note that many evaluators are never configured from this user interface. Instead they are included 
+in the component definition, with no human interaction needed. The evaluator will instead use data from the repository, 
+or somewhere else, to determine if the component should be rendered or not.</p>
+<p>Here is an example of a search instructions component that is added to the search page. It has an evaluator defined, 
+so when the module is deployed via the UI there is no need to configure an evaluator manually:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Custom Search Instructions<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">components</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>search<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>search<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">sub-components</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sub-component</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"custom-search-instructions"</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"25"</span>&gt;</span>
+                            <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/alfresco/training/search/instructions<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                            <span class="hljs-tag">&lt;<span class="hljs-name">evaluations</span>&gt;</span>
+                                <span class="hljs-tag">&lt;<span class="hljs-name">evaluation</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"HideIfDisplaySearchInstructionsIsFalse"</span>&gt;</span>
+                                    <span class="hljs-tag">&lt;<span class="hljs-name">evaluators</span>&gt;</span>
+                                        <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"org.alfresco.training.hideSearchInstructions"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+                                    <span class="hljs-tag">&lt;/<span class="hljs-name">evaluators</span>&gt;</span>
+                                    <span class="hljs-tag">&lt;<span class="hljs-name">render</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">render</span>&gt;</span>
+                                <span class="hljs-tag">&lt;/<span class="hljs-name">evaluation</span>&gt;</span>
+                            <span class="hljs-tag">&lt;/<span class="hljs-name">evaluations</span>&gt;</span>
+                        <span class="hljs-tag">&lt;/<span class="hljs-name">sub-component</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">sub-components</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">components</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">modules</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="auto-deploying-modules"><a class="is-hidden" data-header="H3" id="auto-deploying-modules"></a>Auto-deploying modules<a class="button" href="#auto-deploying-modules"></a></h3>
+<p>Surf Extension Modules can be deployed automatically.</p>
+<p>While it is possible to deploy Surf Extension Modules manually using the user interface, it is 
+also possible to have them deployed automatically after they have been installed and the server is started. Automatic 
+deployment can happen in two ways, either all modules are deployed automatically, or they are deployed automatically if 
+the module requests it. This can be summarized as:</p>
+<ol>
+<li>All modules are automatically deployed</li>
+<li>All modules are manually deployed</li>
+<li>All modules are manually deployed, except for those modules that request to be deployed automatically. <strong>This is the default configuration</strong>.</li>
+</ol>
+<p>In the file ﻿<code>tomcat/webapps/share/WEB-INF/classes/alfresco/share-config.xml</code> of a standard Alfresco install, you will 
+find the following XML:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"WebFramework"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">web-framework</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">module-deployment</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- Allow extension modules with &lt;auto-deploy&gt; set to true to be automatically deployed --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">mode</span>&gt;</span>manual<span class="hljs-tag">&lt;/<span class="hljs-name">mode</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">enable-auto-deploy-modules</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">enable-auto-deploy-modules</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">module-deployment</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">use-checksum-dependencies</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">use-checksum-dependencies</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">generate-css-data-images</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">generate-css-data-images</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">web-framework</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>   
+</code></pre>
+<p>This sets the configuration so that modules are manually deployed unless they request to be automatically deployed.</p>
+<p>A Surf Extension Module can configure itself to deploy automatically by using the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>   
+</code></pre>
+<p>This would be located in the module’s configuration, for example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">﻿<span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>New Content Module<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+                     <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>   
+			<span class="hljs-tag">&lt;<span class="hljs-name">components</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>footer<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>global<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>global<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">sub-components</span>&gt;</span>
+						<span class="hljs-tag">&lt;<span class="hljs-name">sub-component</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"New_Content"</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"25"</span>&gt;</span>
+							<span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/tutorials/new-content<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+						<span class="hljs-tag">&lt;/<span class="hljs-name">sub-component</span>&gt;</span>
+					<span class="hljs-tag">&lt;/<span class="hljs-name">sub-components</span>&gt;</span>
+				<span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+			<span class="hljs-tag">&lt;/<span class="hljs-name">components</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+...  
+</code></pre>
+<h2 class="is-collected" data-originalid="module-dependencies"><a class="is-hidden" data-header="H2" id="module-dependencies"></a>Module dependencies<a class="button" href="#module-dependencies"></a></h2>
+<p>Dependencies such as additional CSS and JavaScript code can be included in a Surf Extension Module.</p>
+<p>Surf Extension Modules can include dependencies such as CSS and JavaScript files. This content is then linked to from 
+the <code>&lt;head&gt;</code> element of the targeted web script.</p>
+<p>An example is given here:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Add dependencies<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">customizations</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">customization</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">targetPackageRoot</span>&gt;</span>org.acme<span class="hljs-tag">&lt;/<span class="hljs-name">targetPackageRoot</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">css</span>&gt;</span>/res/demo/dependencies/styles.css<span class="hljs-tag">&lt;/<span class="hljs-name">css</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">js</span>&gt;</span>/res/demo/dependencies/script.js<span class="hljs-tag">&lt;/<span class="hljs-name">js</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">customization</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">customizations</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>          
+</code></pre>
+<p>A target package is specified and when a web script declared at that package is invoked, then the dependencies will be 
+included as imports into the <code>&lt;head&gt;&gt;</code> element of that page.</p>
+<h2 class="is-collected" data-originalid="module-dynamic-configuration"><a class="is-hidden" data-header="H2" id="module-dynamic-configuration"></a>Module dynamic configuration<a class="button" href="#module-dynamic-configuration"></a></h2>
+<p>You can dynamically configure modules.</p>
+<p>Alfresco Share uses the Surf configuration service extensively to control its behavior. This is usually achieved through 
+the files ending with the suffix <code>-config.xml</code> in the <code>webapps/share/WEB-INF/classes/alfresco</code> directory. Changes to these 
+configuration files will not be picked up until next server restart. However, it is possible to change configuration of 
+a Surf Extension Module by changing the module configuration file, and redeploying the module.</p>
+<p>The following example demonstrates a module that replaces the Document Library’s Flash enablement configuration for any 
+site with the URL <code>noflash</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Site_Conditional_Flash<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Applies config based on site id<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"site.module.evaluator"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">params</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">sites</span>&gt;</span>noflash<span class="hljs-tag">&lt;/<span class="hljs-name">sites</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">sitePresets</span>&gt;</span>.*<span class="hljs-tag">&lt;/<span class="hljs-name">sitePresets</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">params</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">configurations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span> <span class="hljs-attr">replace</span>=<span class="hljs-string">"true"</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">file-upload</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">in-memory-limit</span>&gt;</span>262144000<span class="hljs-tag">&lt;/<span class="hljs-name">in-memory-limit</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>
+               <span class="hljs-tag">&lt;/<span class="hljs-name">file-upload</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">configurations</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">modules</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>         
+      
+</code></pre>
+<p>The original configuration can be found in <code>webapps/share/WEB-INF/classes/alfresco/share-documentlibrary-config.xml</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-comment">&lt;!--
+    File upload configuration
+--&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">file-upload</span>&gt;</span>
+    <span class="hljs-comment">&lt;!--
+    Adobe Flash???
+    In certain environments, an HTTP request originating from Flash cannot be authenticated using an existing session.
+    See: http://bugs.adobe.com/jira/browse/FP-4830
+    For these cases, it is useful to disable the Flash-based uploader for Share Document Libraries.
+    --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>
+    
+    <span class="hljs-comment">&lt;!--
+    In order to support drag-and-drop file upload a browser must be able to support the HTML5 drag-and-drop events, however
+    if the browser does not support the FormData type (that allows streamed multipart file uploads) then all files need to be
+    loaded into the browser's memory before being uploaded to the server. In order to prevent potential memory related errors,
+    a limit is set for the sum of all file sizes being uploaded in a single operation (specified in bytes).
+    As of April 2011, the only known browser that requires this restriction is Firefox 3.6.
+    --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">in-memory-limit</span>&gt;</span>262144000<span class="hljs-tag">&lt;/<span class="hljs-name">in-memory-limit</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!--
+    The maximum number of bytes per file that Share will allow to be uploaded.
+    A value of 0 means that any size is allowed.
+    --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">file-upload</span>&gt;</span>
+</code></pre>
+<blockquote>
+<p><strong>Important:</strong> Note that when <strong>replacing</strong> configuration (with the <code>replace</code> attribute), it is important to preserve any of the original configuration (from the <code>-config.xml</code> file) you want to retain. In this case the memory limit and upload file size have been retained.</p>
+</blockquote>
+<p>If <code>replace</code> is not used, then the configurations are “added” sequentially. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">in-memory-limit</span>&gt;</span>262144000<span class="hljs-tag">&lt;/<span class="hljs-name">in-memory-limit</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">adobe-flash-enabled</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">in-memory-limit</span>&gt;</span>262144000<span class="hljs-tag">&lt;/<span class="hljs-name">in-memory-limit</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">maximum-file-size-limit</span>&gt;</span>
+</code></pre>
+<p>In this case the second <code>&lt;adobe-flash-enabled&gt;</code> element would be ignored as only the <strong>first</strong> occurrence would be used.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/extensions</code> (Untouched by re-deployments and upgrades)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/extensions</li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/tutorial/share/pages/">Surf page tutorials</a></li>
+<li><a href="/content-services/6.0/tutorial/share/doclib/#customizesurfwidget">Extend an out-of-the-box Surf Widget (YUI)</a></li>
+<li><a href="/content-services/6.0/tutorial/share/doclib/#addmenuitem2createmenu">Add a new menu item to “Create…” menu in DocLib</a></li>
+<li><a href="/content-services/6.0/tutorial/share/style/#customizeshareheaderstyle">Customizing the Share Header Style (Aikau)</a></li>
+<li><a href="/content-services/6.0/tutorial/share/amd/">Adding JS packages (Aikau)</a></li>
+</ul>
+</article></body></html>

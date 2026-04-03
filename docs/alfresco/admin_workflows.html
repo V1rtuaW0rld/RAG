@@ -1,0 +1,699 @@
+<html><head><title>
+      Alfresco Docs - Workflows
+    </title></head><body><article>
+<p>Alfresco Content Services comes with a set of predefined workflow definitions which can be used right out of the box. For more complex requirements, you can also create, deploy, and manage your own workflows.</p>
+<ul>
+<li><strong><a href="#what-is-a-workflow?">What is a workflow?</a></strong><br/>
+A workflow is a sequence of connected tasks applied to a document or other item of content. Each task can be performed by a person, a group, or automatically.</li>
+<li><strong><a href="#workflow-architecture">Workflow architecture</a></strong><br/>
+ Alfresco Content Services allows more than one workflow engine.</li>
+<li><strong><a href="#workflow-tools">Workflow tools</a></strong><br/>
+ There are a number of tools you will need to design, execute, and monitor your workflows. Some of these are included and some you can obtain separately.</li>
+<li><strong><a href="#process-definitions">Process definitions</a></strong><br/>
+ You create an Activiti process definition in Alfresco Content Services using the BPMN 2.0 standard.</li>
+<li><strong><a href="#task-model">Task model</a></strong><br/>
+ The task model is a description of each task in a workflow. It defines attributes associated with that task. A user interface component can use this description to automatically generate an interface suitable for displaying the task information, in addition to initializing a newly created task instance.</li>
+<li><strong><a href="#setting-up-activiti-designer">Setting up Activiti designer</a></strong><br/>
+To create process definitions using a graphical user interface you will need to set up the Activiti designer.</li>
+<li><strong><a href="#deploying-the-task-model">Deploying the task model</a></strong><br/>
+You deploy your workflow task model using the Spring “Workflow Deployer” bean. The bean can be used in conjunction with Alfresco Content Services configuration extension mechanism to deploy custom made workflows and models.</li>
+<li><strong><a href="#deploying-a-process-definition">Deploying a process definition</a></strong><br/>
+You can deploy a process definition from the Activiti workflow console or you can deploy it manually using a spring bean.</li>
+</ul>
+<h2 class="is-collected" data-originalid="what-is-a-workflow"><a class="is-hidden" data-header="H2" id="what-is-a-workflow"></a>What is a workflow?<a class="button" href="#what-is-a-workflow"></a></h2>
+<p>A workflow is a sequence of connected tasks applied to a document or other item of content. Each task can be performed by a person, a group, or automatically.</p>
+<p>A workflow is not for external integration nor collecting, disseminating, or coordinating information not directly tied to a document or other item of content in Alfresco Content Services. References in this overall documentation to terms like process, tasks, or other tooling are in the context of Alfresco Content Services and as such capabilities are considered workflow.</p>
+<p>For example, you might have a document that you needed reviewing and approving by a number of people. The sequence of connected tasks would be:</p>
+<ul>
+<li>Send an email to each reviewer asking them to review the document within a certain time</li>
+<li>Each reviewer reviews the document</li>
+<li>Each reviewer approves or rejects the document</li>
+<li>If enough reviewers approve, the task is completed successfully</li>
+</ul>
+<p>Alfresco Content Services workflows automate the process for you. Users can choose from five workflow definitions provided. You can also create your own workflow definitions for more complex workflows. The five supplied workflow definitions are:</p>
+<ul>
+<li>
+<p><strong>Adhoc</strong></p>
+<p>Enables you to assign a task to a single user</p>
+</li>
+<li>
+<p><strong>Group Review &amp; Approve</strong></p>
+<p>Enables you to set up review and approval of content, assigning the workflow task to a single group.</p>
+</li>
+<li>
+<p><strong>Parallel Review &amp; Approve</strong></p>
+<p>Enables you to set up review and approval of content, assigning the workflow task to multiple users.</p>
+</li>
+<li>
+<p><strong>Pooled Review &amp; Approve</strong></p>
+<p>Enables you to set up review and approval of content, assigning the workflow task to multiple users. One user can take ownership of the task at a time, completing it or returning it to the pool to be claimed by another user associated with the task.</p>
+</li>
+<li>
+<p><strong>Review &amp; Approve</strong></p>
+<p>Enables you to set up review and approval of content, assigning the workflow task to a single user.</p>
+</li>
+</ul>
+<p>A graphical workflow modeler is often used to create a workflow. The following diagram shows a sample workflow taken from the workflow modeler running in Eclipse. The workflow consists of three tasks, a gate, and two events; start and end.</p>
+<p></p>
+<p>The workflow engine executes BPMN 2.0 process definitions. BPMN 2.0 (Business Process Model and Notation) is an open standard developed by the Object Management Group (OMG) to provide a notation that is easily understandable by all business users: business analysts designing processes, developers implementing technology to perform those processes, and, business people managing and monitoring those processes. BPMN creates a standardized bridge for the gap between the business process design and process.</p>
+<p>Standard BPMN 2.0 process definition models can be exchanged between graphical editors, and executed on any BPMN 2.0 compliant engine. Be aware that if you use technology specific features in your definition, you will not be able to use that workflow on a different technology. For example, if you define a workflow to work with Alfresco Content Services, you will not be able to run it on a TIBCO server.</p>
+<p>The following image shows part of a BPMN 2.0 process definition:</p>
+<p></p>
+<h2 class="is-collected" data-originalid="workflow-architecture"><a class="is-hidden" data-header="H2" id="workflow-architecture"></a>Workflow architecture<a class="button" href="#workflow-architecture"></a></h2>
+<p>Alfresco Content Services allows more than one workflow engine.</p>
+<p>The following figure shows the high‐level architecture for workflow.</p>
+<p></p>
+<p>You can design workflow definitions using a graphical workflow designer that supports BPMN 2.0 or write the XML BPMN 2.0 process definition directly using an XML editor. Many workflow editors support BPMN 2.0 but might not understand some of the features of Alfresco Content Services workflow. We recommend the use of the Activiti eclipse designer plug‐in for Eclipse that is Alfresco Content Services-aware.</p>
+<p>You can deploy a workflow using the Alfresco Content Services Workflow Console, or by using a Spring Bean.</p>
+<p>Alfresco Content Services process definitions can include JavaScript, and this in turn can access content models in the repository so that you can provide your own specialized tasks for a workflow and access their properties. Process definitions have script node access which allows you to access objects in the repository, such as documents and folders. Your workflow can access and modify document objects, for example marking documents as approved, or signed off.</p>
+<p>Alfresco Content Services allows you to access your own Java Classes through the delegate handler to support automation in your workflows. The following diagram shows these features:</p>
+<p></p>
+<ul>
+<li><strong><a href="#workflow-instances">Workflow instances</a></strong><br/>
+ A workflow instance is a running instance of a workflow definition.</li>
+<li><strong><a href="#workflow-artifacts">Workflow artifacts</a></strong><br/>
+ A workflow consists a number of artifacts.</li>
+</ul>
+<h3 class="is-collected" data-originalid="workflow-instances"><a class="is-hidden" data-header="H3" id="workflow-instances"></a>Workflow instances<a class="button" href="#workflow-instances"></a></h3>
+<p>A workflow instance is a running instance of a workflow definition.</p>
+<p>Once a workflow instance has been started, it can not be changed. If you change the underlying process definition, it will be versioned. Any new workflow instance will reflect any changes to the workflow definition. Any old instances currently running will reference the old definition.</p>
+<p>Workflow instances survive server restarts, so all user tasks will still be running if you stop and restart the server. Process and task execution variables also survive server restarts.</p>
+<h3 class="is-collected" data-originalid="workflow-artifacts"><a class="is-hidden" data-header="H3" id="workflow-artifacts"></a>Workflow artifacts<a class="button" href="#workflow-artifacts"></a></h3>
+<p>A workflow consists a number of artifacts.</p>
+<p>The following diagram shows the artifacts and the relationship between them.</p>
+<p></p>
+<ul>
+<li>
+<p><strong>Process Definition</strong></p>
+<p>Activiti process definitions describe the events, activities (tasks) and gateways (choices) of a workflow. Tasks can be user tasks or script (system) tasks. User tasks are assigned to human performers (users). System tasks perform some kind of operation against the repository. Both are described and implemented in the Process Definition.</p>
+</li>
+<li>
+<p><strong>Task Model</strong></p>
+<p>The Task Model provides a description for each of the user tasks in the workflow. Each task description consists of:</p>
+<ul>
+<li>Name and Title</li>
+<li>Properties and Associations. For example, the information attached to the task
+The description is used to drive the user interface dialog for viewing and managing the Task. Alfresco provides a Data Dictionary for describing types of object to store, view and edit. This mechanism is also used to describe Workflow Tasks.</li>
+</ul>
+</li>
+<li>
+<p><strong>Share Workflow UI</strong></p>
+<p>You can customize the presentation of Tasks to the user in Alfresco Share. Customizing allows:</p>
+<ul>
+<li>Control over which Task properties are displayed</li>
+<li>Control over which Task properties are read-only and required</li>
+<li>Control over how each Task property is rendered in the forms</li>
+</ul>
+</li>
+<li>
+<p><strong>Resource Bundle (optional)</strong></p>
+<p>A workflow resource bundle provides all the human-readable messages displayed in the user interface for managing the workflow. Messages include Task titles, task property names, task choices etc. Alfresco Content Services supports full localization of Alfresco Share, including workflow. Therefore, the same Share resource bundle configuration extends to workflow too.</p>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="workflow-tools"><a class="is-hidden" data-header="H2" id="workflow-tools"></a>Workflow tools<a class="button" href="#workflow-tools"></a></h2>
+<p>There are a number of tools you will need to design, execute, and monitor your workflows. Some of these are included and some you can obtain separately.</p>
+<p>The following diagram shows the tools used in designing, executing, and monitoring an Alfresco Content Services workflow:</p>
+<p></p>
+<ul>
+<li>
+<p><strong>Activiti modeler</strong></p>
+<p>allows business and information analysts to model a BPMN 2.0 compliant business process in a web browser. This allows business processes to be shared, and no client software is needed before you can start modeling.</p>
+</li>
+<li>
+<p><strong>Activiti designer</strong></p>
+<p>is an Eclipse plugin, which enables a developer to enhance the model of the business process into a BPMN 2.0 process that can be executed on the Activiti process engine. You can also run unit tests, add Java logic, and create deployment artifacts with the Activiti Designer.</p>
+</li>
+<li><strong><a href="#the-workflow-console">The Workflow Console</a></strong><br/>
+Use the Workflow Console in the Admin Console to manage Activiti workflows, including testing of newly developed workflows. You can also debug current in-flight workflows.</li>
+<li><strong><a href="#enabling-workflow-process-engines">Enabling workflow process engines</a></strong><br/>
+Alfresco Content Services workflows run on an embedded Activiti workflow engine. Use Process Engines in the Admin Console to enable Activiti workflows and to edit properties.</li>
+<li><strong><a href="#the-activiti-workflow-console">The Activiti workflow console</a></strong><br/>
+ The ActivitiWorkflow Console is a web based user interface that allows administration of workflow artifacts.</li>
+</ul>
+<h3 class="is-collected" data-originalid="the-workflow-console"><a class="is-hidden" data-header="H3" id="the-workflow-console"></a>The Workflow Console<a class="button" href="#the-workflow-console"></a></h3>
+<p>Use the Workflow Console in the Admin Console to manage Activiti workflows, including testing of newly developed workflows. You can also debug current in-flight workflows.</p>
+<ol>
+<li>
+<p>Open the Admin Console.</p>
+</li>
+<li>
+<p>In the <strong>Consoles</strong> section, click <strong>Workflow Console</strong>. You see the <strong>Workflow Console</strong> page.</p>
+</li>
+<li>
+<p>Perform the following commands as required for managing workflows:</p>
+<ol>
+<li>
+<p>To output the contents of the file located at <definitionclasspath>, type show file <definitionclasspath>.</definitionclasspath></definitionclasspath></p>
+<p>where <definitionclasspath> is the class path to workflow definition file.</definitionclasspath></p>
+</li>
+<li>
+<p>To deploy workflow definitions to server, type deploy <workflowengine> <definitionclasspath>.</definitionclasspath></workflowengine></p>
+<p>where <workflowengine> is the name of workflow engine (Activiti) and <definitionclasspath> is the class path to workflow definition.</definitionclasspath></workflowengine></p>
+</li>
+<li>
+<p>To redeploy the last workflow definition, type redeploy.</p>
+</li>
+<li>
+<p>To list the latest deployed workflow definitions or display all workflow definitions (including previous versions) with the additional keyword <code>all</code>, type show definitions [all].</p>
+</li>
+<li>
+<p>To use the workflow definition identified by <code>&lt;workflowDefId&gt;</code>, type use definition [<workflowdefid>].</workflowdefid></p>
+<p>If you use <code>use definition []</code> instead, the currently selected workflow definition is shown.</p>
+</li>
+<li>
+<p>To undeploy the latest version of the workflow definition identified by <code>&lt;workflowDefId&gt;</code>, type undeploy definition <workflowdefid>.</workflowdefid></p>
+<p>This will also terminate and remove all in-flight workflows associated with the definition.</p>
+<p>If multiple versions of the definition exist, you will need to undeploy each version in turn to remove the definition completely or issue the <code>undeploy definition name</code> command.</p>
+</li>
+<li>
+<p>To undeploy all versions of a workflow definition, type undeploy definition name <workflowname>.</workflowname></p>
+<p>Just like <code>undeploy definition</code>, all in-flight workflows associated with each version are terminated.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Perform the following commands as required for managing variables:</p>
+<p>The following variables are defined automatically when the console starts. They may be deleted or modified.</p>
+<ul>
+<li><code>var bpm:package package 1</code> (test package of one document)</li>
+<li><code>var bpm:assignee person admin</code> (test assignee who is admin)
+        <ol>
+<li>To show all defined variables, type var.</li>
+</ol>
+</li>
+</ul>
+<ol>
+<li>
+<p>To define or update a variable, type var <varname>[*]=<varvalue>.</varvalue></varname></p>
+<p>where:</p>
+<ul>
+<li><code>&lt;varName&gt;</code> is the variable name</li>
+<li><code>[*]</code> defines a collection (if specified)</li>
+<li><code>&lt;varValue&gt;</code> is the variable value (comma-separated list of values)
+            <pre><div class="copy-pane"></div><code class="hljs swift"><span class="hljs-keyword">var</span> bpm:assignee*=admin,fred
+<span class="hljs-keyword">var</span> wf:notifyMe=<span class="hljs-literal">true</span>
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>To define or update a (<code>cm:person</code>) node ref variable, type var <varname>[*] person <varvalue>.</varvalue></varname></p>
+<p>where:</p>
+<ul>
+<li><code>&lt;varName&gt;</code> is the variable name</li>
+<li><code>[*]</code> defines a collection (if specified)</li>
+<li><code>&lt;varValue&gt;</code> is the variable value (comma-separated list of values)
+            <pre><div class="copy-pane"></div><code class="hljs swift"><span class="hljs-keyword">var</span> bpm:assignee* person admin,fred
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>To define or update a (<code>usr:authorityContainer</code>) node ref variable, type var <varname>[*] group <varvalue>.</varvalue></varname></p>
+<p>where:</p>
+<ul>
+<li><code>&lt;varName&gt;</code> is the variable name</li>
+<li><code>[*]</code> defines a collection (if specified)</li>
+<li><code>&lt;varValue&gt;</code> is the variable value (comma-separated list of values)
+            <pre><div class="copy-pane"></div><code class="hljs swift"><span class="hljs-keyword">var</span> bpm:groupAssignee group <span class="hljs-type">GROUP_Engineering</span>
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>To define or update a (<code>bpm:workflowPackage</code>) node ref variable, type var <varname> package <itemcount>.</itemcount></varname></p>
+<pre><div class="copy-pane"></div><code class="hljs kotlin"><span class="hljs-keyword">var</span> bpm:<span class="hljs-keyword">package</span> <span class="hljs-keyword">package</span> <span class="hljs-number">4</span>
+</code></pre>
+<p>A new workflow package is created containing <code>&lt;itemCount&gt;</code> content items.</p>
+</li>
+<li>
+<p>To delete an existing variable, type var <varname>=.</varname></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Perform the following commands as required for managing workflows:</p>
+<ol>
+<li>
+<p>To start a new workflow using the currently selected workflow definition, type start [&lt;varName[=varValue&gt;]]*.</p>
+<pre><div class="copy-pane"></div><code class="hljs nginx"><span class="hljs-attribute">start</span> bpm:assignee=david wf:predefined
+</code></pre>
+</li>
+<li>
+<p>To display a list of active workflows for the currently selected workflow definition, type show workflows [all].</p>
+<p>This command display a list of all workflows (latest and previous versions of process definitions) when used with the additional keyword <code>all</code>.</p>
+</li>
+<li>
+<p>To use the specified <code>&lt;workflowId&gt;</code>, type use workflow <workflowid>.</workflowid></p>
+</li>
+<li>
+<p>To describe the specified <code>&lt;workflowId&gt;</code>, type desc workflow <workflowid>.</workflowid></p>
+</li>
+<li>
+<p>To display the workflow paths for the specified <code>&lt;workflowId&gt;</code>, type show paths [<workflowid>].</workflowid></p>
+<p>If <code>&lt;workflowId&gt;</code> is omitted, the paths for the currently started workflow are shown.</p>
+</li>
+<li>
+<p>To describe the specified <code>&lt;pathId&gt;</code>, type desc path <pathid>.</pathid></p>
+<p>This command includes the list of properties associated with the path.</p>
+</li>
+<li>
+<p>To display all available transitions for the specified <code>&lt;workflowId&gt;</code>, type show transitions [<workflowid>].</workflowid></p>
+<p>If <code>&lt;workflowId&gt;</code> is omitted, the transitions for the currently started workflow are shown.</p>
+</li>
+<li>
+<p>To signal transition on specified <code>&lt;pathId&gt;</code>, type signal <pathid> [<transitionname>].</transitionname></pathid></p>
+<p>If <code>&lt;transitionName&gt;</code> is omitted, the default transition is taken.</p>
+</li>
+<li>
+<p>To fire an event of custom <code>eventtype</code> against the specified path, type event <pathid> <eventtype>.</eventtype></pathid></p>
+</li>
+<li>
+<p>To fire an event of custom <code>eventtype</code> against the specified path, type event <pathid> <eventtype>.</eventtype></pathid></p>
+</li>
+<li>
+<p>To end (cancel) the specified <code>&lt;workflowId&gt;</code>, type end workflow <workflowid>.</workflowid></p>
+</li>
+<li>
+<p>To force deletion of the specified <code>&lt;workflowId&gt;</code>, type delete workflow <workflowid>.</workflowid></p>
+</li>
+<li>
+<p>To force deletion of all in-flight workflows, type delete all workflows.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Perform the following commands as required for managing workflow timers:</p>
+<ol>
+<li>
+<p>To display a list of active timers for the currently selected workflow definition, type show timers [all].</p>
+<p>This command displays a list of all timers when used with the additional keyword <code>all</code>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Perform the following commands as required for managing tasks:</p>
+<ol>
+<li>
+<p>To list tasks assigned to the currently selected user, type show my tasks.</p>
+</li>
+<li>
+<p>To list tasks completed by the currently selected user, type show my completed.</p>
+</li>
+<li>
+<p>To list tasks in a pool for the currently selected user, type show my pooled.</p>
+</li>
+<li>
+<p>To list the tasks associated with the specified workflow <code>&lt;pathId&gt;</code>, type show tasks [<pathid>].</pathid></p>
+<p>If <code>&lt;pathId&gt;</code> is omitted, the tasks associated with the currently selected workflow path are shown.</p>
+</li>
+<li>
+<p>To describe the task identified by <code>&lt;taskId&gt;</code> user, type desc task <taskid>.</taskid></p>
+</li>
+<li>
+<p>To update the state of the specified <code>&lt;taskId&gt;</code>, type update task <taskid> [&lt;varName[=varValue&gt;]]*.</taskid></p>
+<p>Task properties are provided as name/value pairs or references to pre-defined variables.</p>
+</li>
+<li>
+<p>To end the task identified by <code>&lt;taskId&gt;</code>, type end task <taskid> [<transitionname>].</transitionname></taskid></p>
+<p>If <code>&lt;transitionName&gt;</code> is omitted, the default transition is taken.</p>
+</li>
+<li>
+<p>To query for tasks, type query task [predicate]*.</p>
+<p>If no predicates are provided, all in-progress tasks are returned (across all active workflows).</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="enabling-workflow-process-engines"><a class="is-hidden" data-header="H3" id="enabling-workflow-process-engines"></a>Enabling workflow process engines<a class="button" href="#enabling-workflow-process-engines"></a></h3>
+<p>Alfresco Content Services workflows run on an embedded Activiti workflow engine. Use Process Engines in the Admin Console to enable Activiti workflows and to edit properties.</p>
+<ol>
+<li>
+<p>Open the Admin Console.</p>
+</li>
+<li>
+<p>In the Repository Services section, click <strong>Process Engines</strong>.</p>
+<p>You see the Process Engines page.</p>
+</li>
+<li>
+<p>View the Activiti Workflow Engine properties:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Activiti Workflow Engine property</th>
+<th>Example setting</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activiti<strong>Workflow Enabled</strong></td>
+<td>enabled</td>
+<td>Displays the state of the Activiti workflow engine. This workflow engine is enabled by default. When using only new workflows, you do not need to change any of the settings on this page.</td>
+</tr>
+<tr>
+<td><strong>Process Definitions Visible</strong></td>
+<td>enabled</td>
+<td>Specifies whether the Activiti process definitions are available to users.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The other items show the Activiti engine status details:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Activiti Workflow Engine status</th>
+<th>Example setting</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Currently Running Process Instances</strong></td>
+<td>0</td>
+<td>Specifies the number of Activiti process definitions running in the system.</td>
+</tr>
+<tr>
+<td><strong>Currently Running Task Instances</strong></td>
+<td>0</td>
+<td>Specifies the number of Activiti-defined tasks running in the system.</td>
+</tr>
+<tr>
+<td><strong>Process Definitions Deployed</strong></td>
+<td>1</td>
+<td>Specifies the number of Activiti process definitions deployed.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>For creating your own, more complex workflow definitions, click the Activiti<strong>Workflow Console</strong> link.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong> to apply the changes you have made to the properties.</p>
+<p>If you do not want to save the changes, click <strong>Cancel</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="the-activiti-workflow-console"><a class="is-hidden" data-header="H3" id="the-activiti-workflow-console"></a>The Activiti workflow console<a class="button" href="#the-activiti-workflow-console"></a></h3>
+<p>The ActivitiWorkflow Console is a web based user interface that allows administration of workflow artifacts.</p>
+<p>With the ActivitiWorkflow Console you can:</p>
+<ul>
+<li>View process definitions</li>
+<li>Manage deployments; deploy, view versions, and delete versions</li>
+<li>Manage process instances</li>
+<li>View task variables</li>
+<li>Examine the process database</li>
+</ul>
+<p>To start the Activiti workflow console:</p>
+<ol>
+<li>Launch the <a href="/content-services/5.2/admin/admin-console/#launching-the-admin-console">Admin Console</a></li>
+<li>In the <strong>Repository Services</strong> section, click <strong>Process Engines</strong></li>
+<li>In the bottom right panel, click Activiti<strong>Workflow Console</strong></li>
+</ol>
+<h2 class="is-collected" data-originalid="process-definitions"><a class="is-hidden" data-header="H2" id="process-definitions"></a>Process definitions<a class="button" href="#process-definitions"></a></h2>
+<p>You create an Activiti process definition in Alfresco Content Services using the BPMN 2.0 standard.</p>
+<p>The following diagram shows a simple process definition and highlights the terminology used in BPMN 2.0.</p>
+<p></p>
+<p>The underlying definition is an xml file. The root element of the BPMN 2.0 schema is the definitions element, which can contain multiple process definitions. The following image show an empty process definition:</p>
+<p></p>
+<p>A definitions element contains at least xmlns and targetNamespace declarations. The targetNamespace is an arbitrary string specified by you, and is useful for categorizing process definitions. The process element has two attributes:</p>
+<ul>
+<li>
+<p><strong>id</strong></p>
+<p>is required and maps to the key property of an Activiti ProcessDefinition object. The id is used to uniquely identify this process definition, for example when configuring the user interface, or in the Activiti workflow console.</p>
+</li>
+<li>
+<p><strong>name</strong></p>
+<p>is optional and maps to the name property of a ProcessDefinition. The workflow engine itself does not use this property, but it is used in Alfresco Share for displaying the name in a user interface, so you should specify a name.</p>
+</li>
+</ul>
+<p>The BPMNDiagram element specifies the diagram interchange information for this process. The graphical design tool you use generates this information. This element will not appear when you are creating BPMN 2.0 process definition manually. The interchange information is used to re‐create the diagram both in another graphical designer and in the run‐time environment. Only one diagram is allowed per file, even though there might be more than one process definition.</p>
+<ul>
+<li><strong><a href="#events">Events</a></strong><br/>
+ An event models something that happens during the lifetime of a process. In a diagram, an event is always visualized as a circle.</li>
+<li><strong><a href="#sequence-flows">Sequence flows</a></strong><br/>
+ A sequence flow is the connector between two elements of a process.</li>
+<li><strong><a href="#tasks">Tasks</a></strong><br/>
+ The integration of Activiti in Alfresco Content Services provides three types of tasks in a process definition.</li>
+<li><strong><a href="#gateways">Gateways</a></strong><br/>
+ A gateway is used to model concurrency in a process. It is used to control the flow of execution, or in BPMN 2.0 terminology, the tokens of execution.</li>
+<li><strong><a href="#variables">Variables</a></strong><br/>
+ In a process definition each property in the workflow task model corresponds to a variable available in your workflow.</li>
+<li><strong><a href="#node-objects">Node objects</a></strong><br/>
+ In a process definition, repository node references and associations are represented as node objects in Activiti BPMN 2.0. A node object is an object‐oriented view of an item in the repository. It provides accessors for retrieving and setting properties and traversing associations, and methods for performing alfresco actions such as checkin, checkout, and transforms.</li>
+<li><strong><a href="#listeners">Listeners</a></strong><br/>
+ Listeners are an Activiti extension to BPMN 2.0 that implement hook points inside a process definition which are triggered by events during workflow execution. There are two type of listeners, task and execution.</li>
+</ul>
+<h3 class="is-collected" data-originalid="events"><a class="is-hidden" data-header="H3" id="events"></a>Events<a class="button" href="#events"></a></h3>
+<p>An event models something that happens during the lifetime of a process. In a diagram, an event is always visualized as a circle.</p>
+<p>There are several types of events defined by BPMN 2.0, of which two always exist in a definition:</p>
+<ul>
+<li>
+<p><strong>startEvent</strong></p>
+<p>indicates where a process starts. A start event is triggered by the arrival of a message or similar trigger such as the expiration of a timer.</p>
+</li>
+<li>
+<p><strong>endEvent</strong></p>
+<p>models the end process or subprocess. When process execution arrives in an end event, a result is thrown.</p>
+</li>
+</ul>
+<p>Events are described in detail in the Activiti user guide.</p>
+<h3 class="is-collected" data-originalid="sequence-flows"><a class="is-hidden" data-header="H3" id="sequence-flows"></a>Sequence flows<a class="button" href="#sequence-flows"></a></h3>
+<p>A sequence flow is the connector between two elements of a process.</p>
+<p>After an element is visited during process execution, all outgoing sequence flows will be followed. So by default two outgoing sequence flows will create two separate, parallel paths of execution. This behavior can be modified. Sequence flows are described in detail in the Activiti user guide.</p>
+<h3 class="is-collected" data-originalid="tasks"><a class="is-hidden" data-header="H3" id="tasks"></a>Tasks<a class="button" href="#tasks"></a></h3>
+<p>The integration of Activiti in Alfresco Content Services provides three types of tasks in a process definition.</p>
+<ul>
+<li>
+<p><strong>userTask</strong></p>
+<p>describes work to be done by a human actor. When process execution arrives at a user task, a new task is created in the task list of the user or group assigned to that task.</p>
+</li>
+<li>
+<p><strong>scriptTask</strong></p>
+<p>describes an automatic activity. When a process execution arrives at the script task, the corresponding script is executed.</p>
+</li>
+<li>
+<p><strong>mailTask</strong></p>
+<p>is similar to a script task, but is specifically set up to send an email.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="gateways"><a class="is-hidden" data-header="H3" id="gateways"></a>Gateways<a class="button" href="#gateways"></a></h3>
+<p>A gateway is used to model concurrency in a process. It is used to control the flow of execution, or in BPMN 2.0 terminology, the tokens of execution.</p>
+<p>A gateway is capable of consuming or generating tokens. It is graphically visualized as a diamond shape, with an icon inside. The icon describes the type of gateway. Gateways are described in detail in the Activiti user guide.</p>
+<ul>
+<li><strong><a href="#parallel-gateways">Parallel gateways</a></strong><br/>
+ A parallel gateway, models a fork into multiple paths of execution, or a join of multiple incoming paths of execution.</li>
+<li><strong><a href="#exclusive-gateways">Exclusive gateways</a></strong><br/>
+ An exclusive gateway, or XOR gateway is used to model a decision in a process definition.</li>
+</ul>
+<h3 class="is-collected" data-originalid="parallel-gateways"><a class="is-hidden" data-header="H3" id="parallel-gateways"></a>Parallel gateways<a class="button" href="#parallel-gateways"></a></h3>
+<p>A parallel gateway, models a fork into multiple paths of execution, or a join of multiple incoming paths of execution.</p>
+<ul>
+<li>
+<p><strong>fork</strong></p>
+<p>all outgoing sequence flows are followed in parallel, creating one concurrent execution for each sequence flow.</p>
+</li>
+<li>
+<p><strong>join</strong></p>
+<p>all concurrent executions arriving at the parallel gateway wait at the gateway until execution has completed for each of the incoming sequence flows. The process then continues.</p>
+</li>
+</ul>
+<p>A parallel gateway can have both fork and join behavior, if there are multiple incoming and outgoing sequence flows for the same parallel gateway. In this case, the gateway will first join all the incoming sequence flows, before splitting into multiple concurrent paths of execution.</p>
+<p>A parallel gateway does not evaluate conditions. If conditions are defined on the sequence flow connected with the parallel gateway, they are ignored.</p>
+<p>The following diagram shows a definition with two parallel gateways.</p>
+<p></p>
+<p>The first gateway forks the flow of execution, generating two tokens for two review tasks. When these two tasks are completed, the second parallel gateway joins the two execution. Since there is only one outgoing sequence flow, no concurrent paths of execution will be created, and only the quality assurance task will be active.</p>
+<p>Note that a parallel gateway does not need to be ‘balanced’. You do not need to specify a matching number of incoming/outgoing sequence flows for corresponding parallel gateways.</p>
+<h3 class="is-collected" data-originalid="exclusive-gateways"><a class="is-hidden" data-header="H3" id="exclusive-gateways"></a>Exclusive gateways<a class="button" href="#exclusive-gateways"></a></h3>
+<p>An exclusive gateway, or XOR gateway is used to model a decision in a process definition.</p>
+<p>When the execution of a workflow arrives at this gateway, all outgoing sequence flows are evaluated in the order in which they are defined. The sequence flow whose condition evaluates to true, is selected for propagating the token flow.</p>
+<p>Note that the semantics of an outgoing sequence flow:</p>
+<ul>
+<li>In general in BPMN 2.0, all sequence flows whose conditions evaluate to true are selected to continue in a parallel way. When using an exclusive gateway, only one sequence flow is selected.</li>
+<li>When multiple sequence flows have conditions which evaluate to true, only the first one defined is selected to continue the process.</li>
+<li>If no sequence flow can be selected, an exception will be thrown. To ensure a sequence flow will always be selected, have no condition on one of your flows. No condition will always evaluate to true.</li>
+</ul>
+<p>The following diagram shows an exclusive gateway that will choose one sequence flow based on the value of a property, in this example, the invoice amount. Only two flows have conditions on them going to CFO Approval and Finance Director Approval. The last sequence flow has no condition, and will be selected by default if the other conditional flows evaluate to false.</p>
+<p></p>
+<h3 class="is-collected" data-originalid="variables"><a class="is-hidden" data-header="H3" id="variables"></a>Variables<a class="button" href="#variables"></a></h3>
+<p>In a process definition each property in the workflow task model corresponds to a variable available in your workflow.</p>
+<p>For example, the Alfresco Content Services supplied BPM task model defines the property <strong>bpm:assignee</strong>. To reference this property in your process definition you would specify the string <strong>bpm_assignee</strong>. Note that the colon character is replaced by an underscore.</p>
+<p>Variables in workflows exist at two levels; the process execution level and the task level. If you set the value of a variable in a task, the new value is not available at the process level. If you want to use a variable across tasks, or between a task and conditional flow, you need to copy the variable to the process execution level. Process level variables are available to tasks and sequence flows.</p>
+<h3 class="is-collected" data-originalid="node-objects"><a class="is-hidden" data-header="H3" id="node-objects"></a>Node objects<a class="button" href="#node-objects"></a></h3>
+<p>In a process definition, repository node references and associations are represented as node objects in Activiti BPMN 2.0. A node object is an object‐oriented view of an item in the repository. It provides accessors for retrieving and setting properties and traversing associations, and methods for performing alfresco actions such as checkin, checkout, and transforms.</p>
+<p>The following variables are set by the start task in your process definition, and are accessible after the start task completes:</p>
+<ul>
+<li>
+<p><strong>bpm_workflowDescription</strong></p>
+<p>Description for this in‐flight workflow.</p>
+</li>
+<li>
+<p><strong>bpm_workflowDueDate</strong></p>
+<p>Due date for the workflow.</p>
+</li>
+<li>
+<p><strong>bpm_workflowPriority</strong></p>
+<p>Priority for the workflow.</p>
+</li>
+<li>
+<p><strong>bpm_package</strong></p>
+<p>A Repository Node with aspect <strong>bpm:workflowPackage</strong> representing the Workflow package containing content being routed through the workflow.</p>
+</li>
+<li>
+<p><strong>bpm_context</strong></p>
+<p>A Repository Node of type <strong>cm:folder</strong> representing the folder in which the workflow was started.</p>
+</li>
+</ul>
+<p>There are some special node objects available in the process definition, that are not part of the task model:</p>
+<ul>
+<li>
+<p><strong>initiator</strong></p>
+<p>A Repository Node of type <strong>cm:person</strong> representing the person who initiated the workflow.</p>
+</li>
+<li>
+<p><strong>initiatorhome</strong></p>
+<p>A Repository Node of type <strong>cm:space</strong> representing the home folder of the person who initiated the workflow.</p>
+</li>
+<li>
+<p><strong>companyhome</strong></p>
+<p>A Repository Node of type <strong>cm:space</strong> representing the company home root folder.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="listeners"><a class="is-hidden" data-header="H3" id="listeners"></a>Listeners<a class="button" href="#listeners"></a></h3>
+<p>Listeners are an Activiti extension to BPMN 2.0 that implement hook points inside a process definition which are triggered by events during workflow execution. There are two type of listeners, task and execution.</p>
+<p>Execution listeners can be configured on the process itself, as well as activities and transitions. Task listeners can only be configured on user tasks.</p>
+<p>Listeners enable you to run your own code in the workflow. This can be Javascript or a call to a Java class. The following diagram shows the events in a process definition where you can configure a listener.</p>
+<p></p>
+<p>Listeners are described in detail in the Activiti user guide.</p>
+<ul>
+<li><strong><a href="#task-listeners">Task listeners</a></strong><br/>
+ A task listener must be added to a process definition within a user task. Note that the listener is a child of the BPMN 2.0 <strong>extensionElements</strong> element and is in the activiti namespace since a task listener is an Activiti BPMN 2.0 extension.</li>
+<li><strong><a href="#execution-listeners">Execution listeners</a></strong><br/>
+ Execution listeners are invoked at point in the process outside of user tasks.</li>
+</ul>
+<h3 class="is-collected" data-originalid="task-listeners"><a class="is-hidden" data-header="H3" id="task-listeners"></a>Task listeners<a class="button" href="#task-listeners"></a></h3>
+<p>A task listener must be added to a process definition within a user task. Note that the listener is a child of the BPMN 2.0 <strong>extensionElements</strong> element and is in the activiti namespace since a task listener is an Activiti BPMN 2.0 extension.</p>
+<p>The following diagram shows an XML fragment from a process definition that contains Alfresco Content Services-specific task listener.</p>
+<p></p>
+<p>Listeners are described in detail in the Activiti user guide.</p>
+<h3 class="is-collected" data-originalid="execution-listeners"><a class="is-hidden" data-header="H3" id="execution-listeners"></a>Execution listeners<a class="button" href="#execution-listeners"></a></h3>
+<p>Execution listeners are invoked at point in the process outside of user tasks.</p>
+<p>There are three events available:</p>
+<ul>
+<li>
+<p><strong>start</strong></p>
+<p>invoked at the beginning of process execution, before the start event.</p>
+</li>
+<li>
+<p><strong>end</strong></p>
+<p>invoked at the end of the process execution, after the end event.</p>
+</li>
+<li>
+<p><strong>take</strong></p>
+<p>invoked when a sequence flow is invoked.</p>
+</li>
+</ul>
+<p>The code shows an example of an execution listener to be invoked at the beginning of the process execution.</p>
+<p></p>
+<p>Listeners are described in detail in the Activiti user guide.</p>
+<h2 class="is-collected" data-originalid="task-model"><a class="is-hidden" data-header="H2" id="task-model"></a>Task model<a class="button" href="#task-model"></a></h2>
+<p>The task model is a description of each task in a workflow. It defines attributes associated with that task. A user interface component can use this description to automatically generate an interface suitable for displaying the task information, in addition to initializing a newly created task instance.</p>
+<p>The client configuration allows for customization of the UI component that is used for presenting workflow‐related information to the user and taking inputs from the user. Alfresco Content Services uses resource bundles to select the text that displays. Resource bundles allow language-specific strings to be used to display information about a workflow or task. The following diagram shows the relationship between the process definition and the task model on the server, and the client configurations and resource bundle in the client.</p>
+<p></p>
+<p>When creating workflows you will need to create the process definition using the graphical designer, create a task model to define your specific metadata items required on a task, and optionally look at customizing the user interface to support the custom task model that you have defined. Using a resource bundle is optional.</p>
+<p>Alfresco Content Services ships with two default workflow models that support the default set of process definitions.</p>
+<ul>
+<li>
+<p><strong>bpmModel.xml</strong></p>
+<p>is the basic workflow content model</p>
+</li>
+<li>
+<p><strong>workflowModel.xml</strong></p>
+<p>contains more detailed tasks and specializes the basic tasks from the BPM model</p>
+</li>
+</ul>
+<p></p>
+<p>The task model is important when considering user interfaces, as the properties from task types are the only properties which can be shown to the user. The following diagram shows how a review task, which is of type <strong>wf:activitiReviewTask</strong> maps to the user interface. The property list in the background is taken from the Activiti workflow explorer.</p>
+<p></p>
+<ul>
+<li><strong><a href="#specifying-the-task-type">Specifying the task type</a></strong><br/>
+Each task in a process definition must correspond to a type in the task model. These tasks have properties which the workflow and user interface can use to present and gather information from the user, change the behavior of the workflow, and monitor the workflow. Tasks interact with the form system to display the forms that the user sees in Alfresco Share.</li>
+</ul>
+<h3 class="is-collected" data-originalid="specifying-the-task-type"><a class="is-hidden" data-header="H3" id="specifying-the-task-type"></a>Specifying the task type<a class="button" href="#specifying-the-task-type"></a></h3>
+<p>Each task in a process definition must correspond to a type in the task model. These tasks have properties which the workflow and user interface can use to present and gather information from the user, change the behavior of the workflow, and monitor the workflow. Tasks interact with the form system to display the forms that the user sees in Alfresco Share.</p>
+<p>You specify the task type using the <strong>formKey</strong> attribute on a userTask element. If you are developing your BPMN from scratch you can specify this in your XML. If you are using the Activiti designer you can specify it under the main configuration for a task.</p>
+<p></p>
+<h2 class="is-collected" data-originalid="setting-up-activiti-designer"><a class="is-hidden" data-header="H2" id="setting-up-activiti-designer"></a>Setting up Activiti designer<a class="button" href="#setting-up-activiti-designer"></a></h2>
+<p>To create process definitions using a graphical user interface you will need to set up the Activiti designer.</p>
+<ul>
+<li><strong><a href="#installing-eclipse">Installing Eclipse</a></strong><br/>
+If you do not already have an instance of Eclipse running on your workstation, you will need to install one.</li>
+<li><strong><a href="#installing-activiti-designer">Installing Activiti designer</a></strong><br/>
+Activiti supplies an Eclipse plugin, the Activiti designer, that can be used to graphically model, test and deploy BPMN 2.0 processes.</li>
+</ul>
+<h3 class="is-collected" data-originalid="installing-eclipse"><a class="is-hidden" data-header="H3" id="installing-eclipse"></a>Installing Eclipse<a class="button" href="#installing-eclipse"></a></h3>
+<p>If you do not already have an instance of Eclipse running on your workstation, you will need to install one.</p>
+<ol>
+<li>
+<p>Download the latest version of Eclipse for your platform from <a href="http://www.eclipse.org/downloads">http://www.eclipse.org/downloads</a>.</p>
+</li>
+<li>
+<p>Follow the installation instructions on linked to on the download page.</p>
+</li>
+<li>
+<p>To run Eclipse, follow the advice in the release notes, readme_eclipse.html.</p>
+</li>
+</ol>
+<p>You now have a running eclipse instance in which you can install the Activiti designer plugin.</p>
+<h3 class="is-collected" data-originalid="installing-activiti-designer"><a class="is-hidden" data-header="H3" id="installing-activiti-designer"></a>Installing Activiti designer<a class="button" href="#installing-activiti-designer"></a></h3>
+<p>Activiti supplies an Eclipse plugin, the Activiti designer, that can be used to graphically model, test and deploy BPMN 2.0 processes.</p>
+<p>Follow these steps to install the plugin.</p>
+<ol>
+<li>
+<p>Start Eclipse.</p>
+</li>
+<li>
+<p>In the eclipse menu bar, click <strong>Help</strong> &gt; <strong>Install New Software</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Add</strong>.</p>
+<p>The Add Repository dialog is displayed.</p>
+</li>
+<li>
+<p>Fill in the name field with ActivitiBPMN 2.0 designer, and fill in the location field with the following URL:</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-symbol">https:</span>/<span class="hljs-regexp">/www.activiti.org/designer</span><span class="hljs-regexp">/update/</span>
+</code></pre>
+</li>
+<li>
+<p>Click <strong>OK</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Next</strong> and accept any license agreement check boxes, and then click <strong>Finish</strong>.</p>
+<p>Eclipse will install the latest version of the Activiti designer eclipse plugin.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="deploying-the-task-model"><a class="is-hidden" data-header="H2" id="deploying-the-task-model"></a>Deploying the task model<a class="button" href="#deploying-the-task-model"></a></h2>
+<p>You deploy your workflow task model using the Spring “Workflow Deployer” bean. The bean can be used in conjunction with Alfresco Content Services configuration extension mechanism to deploy custom made workflows and models.</p>
+<p>In the following example configuration we are deploying a process definition adHocModel.bpmn2.0.xml) and a workflow content model adHocModel.bpmn2.0.xml. In both properties, the “location” is the classpath location of the XML file.</p>
+<pre><div class="copy-pane"></div><code class="hljs xml">
+   <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"myworkflows.workflowBootstrap"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"workflowDeployer"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"models"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">--</span> <span class="hljs-attr">Task</span> <span class="hljs-attr">Model</span> <span class="hljs-attr">associated</span> <span class="hljs-attr">with</span> <span class="hljs-attr">above</span> <span class="hljs-attr">process</span> <span class="hljs-attr">definition</span> <span class="hljs-attr">--</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/workflow/adhocModel.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"workflowDefinitions"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>      
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"engineId"</span>&gt;</span>activiti<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>     
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/extension/adHocModel.bpmn2.0.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>     
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"mimetype"</span>&gt;</span>text/xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>     
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"redeploy"</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span> 
+</code></pre>
+<h2 class="is-collected" data-originalid="deploying-a-process-definition"><a class="is-hidden" data-header="H2" id="deploying-a-process-definition"></a>Deploying a process definition<a class="button" href="#deploying-a-process-definition"></a></h2>
+<p>You can deploy a process definition from the Activiti workflow console or you can deploy it manually using a spring bean.</p>
+<p>If you use manual deployment, the Alfresco Content Services server must be shut down. Process definitions will be deployed when Alfresco Content Services starts.</p>
+</article></body></html>

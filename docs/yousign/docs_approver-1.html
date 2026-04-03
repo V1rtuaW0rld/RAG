@@ -1,0 +1,33 @@
+<html><head><title>Approver</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Approver</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>Learn how to add Approvers to your Signature Request and manage them.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="what-is-an-approver"></div><div class="heading-text">What is an Approver?</div><a aria-label="Skip link to What is an Approver?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#what-is-an-approver"></a></h1>
+<p>An Approver reviews the Signature Request setup (recipients, documents, and fields) and either greenlights or rejects it. An Approver does not edit or sign the documents.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="add-an-approver-to-a-signature-request"></div><div class="heading-text">Add an Approver to a Signature Request</div><a aria-label="Skip link to Add an Approver to a Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#add-an-approver-to-a-signature-request"></a></h1>
+<ul>
+<li><strong>Endpoint</strong>: <a href="/reference/post-signature_requests-signaturerequestid-approvers-1" target="_self">Create a new Approver</a></li>
+<li><strong>URL</strong>: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">POST /signature_requests/{signatureRequestId}/approvers</span></code></li>
+<li><strong>Description</strong>: Adds an Approver to a given Signature Request.</li>
+</ul>
+<p>An Approver can be any person implied in the validation process of a Signature Request. Therefore, it can be added in several ways:</p>
+<ul>
+<li><strong>From scratch</strong>, by adding their first name, last name and email.</li>
+<li>As an <strong>existing User</strong> through its unique identifier.</li>
+<li>As an <strong>existing Contact</strong> through its unique identifier.</li>
+<li>As an <strong>existing Signer</strong> through its unique identifier. If a person is intended to approve and sign a Signature Request, it must be added as a Signer AND an Approver.</li>
+</ul>
+<blockquote class="callout callout_warn" theme="🚧"><span class="callout-icon">🚧</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="limitations"></div><div class="heading-text">Limitations</div><a aria-label="Skip link to Limitations" class="heading-anchor-icon fa fa-regular fa-anchor" href="#limitations"></a></h3><ul>
+<li>A maximum of <strong>10</strong> approvers can be added per Signature Request.</li>
+</ul></blockquote>
+<p>All the endpoints available to manage Approvers can be found in our <a href="/reference/approver-2" target="_self">API Reference</a>.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="what-happens-if-an-approver-rejects-a-signature-request"></div><div class="heading-text">What happens if an Approver rejects a Signature Request?</div><a aria-label="Skip link to What happens if an Approver rejects a Signature Request?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#what-happens-if-an-approver-rejects-a-signature-request"></a></h1>
+<p>When an Approver refuses to approve a Signature Request, they can provide a reason for the rejection.</p>
+<p>This rejection reason can be accessed in several ways:</p>
+<ul>
+<li><strong>Via webhooks</strong>, through the following events: <a href="/reference/approver-rejected" target="_self"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">approver.rejected</span></code></a> and <a href="/reference/signature_request-rejected" target="_self"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_request.rejected</span></code></a></li>
+<li><strong>Via the API</strong>, by calling the <a href="/reference/get-signature_requests-signaturerequestid-1" target="_self"><strong>Fetch a Signature Request</strong></a> endpoint</li>
+<li><strong>In the application</strong>, within the activity feed of the Signature Request</li>
+</ul>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="set-approvers-order"></div><div class="heading-text">Set Approvers order</div><a aria-label="Skip link to Set Approvers order" class="heading-anchor-icon fa fa-regular fa-anchor" href="#set-approvers-order"></a></h1>
+<p>When configuring a <strong>Signature Request</strong>, you can choose whether <strong>Approvers</strong> must complete their actions <strong>in a specific order</strong> or <strong>simultaneously</strong>.</p>
+<p>For more details, see <a href="/docs/configure-recipient-ordering" target="_self">Configure recipient ordering</a>.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 16 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

@@ -1,0 +1,37 @@
+<html><head><title>iFrame security settings</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>iFrame security settings</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>You can embed the Signing Flow of a Signature Request into your web application using an iFrame. This allows Signers to complete the process without leaving your site or application.</p>
+<ul>
+<li>In <strong>Sandbox</strong>, embedding is always allowed.</li>
+<li>In <strong>Production</strong>, you must configure security settings to control where embedding is permitted.</li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="iframing-in-sandbox"></div><div class="heading-text">iFraming in Sandbox</div><a aria-label="Skip link to iFraming in Sandbox" class="heading-anchor-icon fa fa-regular fa-anchor" href="#iframing-in-sandbox"></a></h1>
+<p>In the Sandbox environment, embedding the Signing Flow via iFrame is always permitted if the following query parameter is added: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">disable_domain_validation</span></code>.</p>
+<p>This parameter works <strong>only in the Sandbox environment</strong> and allows you to bypass all CSP (Content Security Policy) verifications so you can test your integration in no time, without restriction. When used, it returns the following header:</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-http theme-light" data-lang="http"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-error">Content-Security-Policy: frame-ancestors *;</span></div></code></pre></div></div>
+<p>This allows the Signing Flow to be embedded in any domain, regardless of the parent or embedding origin.</p>
+<p><strong>Before going live and using our Production environment, we strongly encourage you to test your iFraming rules without the<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">disable_domain_validation</span></code> parameter in Sandbox.</strong> This lets you validate your configuration and avoid surprises when going live.</p>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="iframing-in-production"></div><div class="heading-text">iFraming in Production</div><a aria-label="Skip link to iFraming in Production" class="heading-anchor-icon fa fa-regular fa-anchor" href="#iframing-in-production"></a></h1>
+<p>In Production, embedding the Signing Flow is restricted for security reasons. You must explicitly configure how and where the Signing Flow can be embedded. </p>
+<p>Go to your <a href="https://yousign.app/auth/workspace/integrations/iframing" target="_self">iFraming settings page</a> to manage your settings.<br/>
+<em>This setting page is only accessible to Owners and Admins.</em></p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/f4dffe68bec20eb7dbef581c8d9592797b0c04394ebbadaa85fef386b4c01902-image.png" title="" width="90% "/></span></span>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="available-options"></div><div class="heading-text">Available options</div><a aria-label="Skip link to Available options" class="heading-anchor-icon fa fa-regular fa-anchor" href="#available-options"></a></h2>
+<p>You must choose one of the following security modes:</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="1-not-authorized-default"></div><div class="heading-text">1. Not authorized (default)</div><a aria-label="Skip link to 1. Not authorized (default)" class="heading-anchor-icon fa fa-regular fa-anchor" href="#1-not-authorized-default"></a></h3>
+<p>The Signing Flow cannot be embedded in any website or application.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="2-authorized-domains-only"></div><div class="heading-text">2. Authorized domains only</div><a aria-label="Skip link to 2. Authorized domains only" class="heading-anchor-icon fa fa-regular fa-anchor" href="#2-authorized-domains-only"></a></h3>
+<p>The Signing Flow can only be embedded from domains you explicitly list. It is the recommended option for most use cases. It also supports <strong>nested iframes</strong>, provided all parent domains are listed.</p>
+<p>To authorize domains:</p>
+<ol>
+<li>Open the iFraming settings page.</li>
+<li>Click <strong>"Add domains"</strong>.</li>
+<li>Enter domains to authorize.</li>
+<li>Click on <strong>"Confirm"</strong> to save the domains added.</li>
+</ol>
+<p>Domains can optionally start with a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">*</span></code> to represent a wildcard subdomain</p>
+<p><strong>Examples of valid domains:</strong></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-text theme-light" data-lang="text"><div class="cm-s-neo" data-testid="SyntaxHighlighter">https://your-app.com
+https://clientportal.your-app.com
+https://*.your-app.com</div></code></pre></div></div>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="3-origin-referer-always-authorised"></div><div class="heading-text">3. Origin referer always authorised</div><a aria-label="Skip link to 3. Origin referer always authorised" class="heading-anchor-icon fa fa-regular fa-anchor" href="#3-origin-referer-always-authorised"></a></h3>
+<p>Allows embedding from any website or application as long as a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">Referer</span></code> header is present.</p>
+<p><strong>This option is not compatible with nested iframes</strong>. It should be used only if you cannot restrict iFraming to specific domains.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 27 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

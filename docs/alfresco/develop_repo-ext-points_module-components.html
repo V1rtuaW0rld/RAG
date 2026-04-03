@@ -1,0 +1,112 @@
+<html><head><title>
+      Alfresco Docs - Module Components Extension Point
+    </title></head><body><article>
+<p>A <code>ModuleComponent</code> executes code and is tied to a specific <a href="/content-services/5.2/develop/extension-packaging/">Module</a>. 
+It is packed with the rest of the module files in an AMP or JAR.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>An Content Services module, such as an AMP or a JAR, can have tightly coupled components (that is, Java classes) 
+that are part of its implementation. When a module is loaded it will also execute the code for each one of its registered 
+components. One component can depend on another component, so it is possible to set up the required execution order. 
+A component can also be associated with an Content Services version range for which it is valid, which means 
+that it will only be invoked if current Content Services version is in this version range. By default each one 
+of the components will be executed only once when the module is deployed for the first time. To implement a module 
+component you first need a <a href="https://github.com/Alfresco/alfresco-sdk/blob/master/docs/working-with-generated-projects/working-with-platform.md" target="_blank">Repository AMP</a> 
+project or a repository JAR project. Then start by implementing the component class as in the following example:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">DemoComponent</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">AbstractModuleComponent</span> </span>{
+    Log log = LogFactory.getLog(DemoComponent.class);
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">void</span> <span class="hljs-title">executeInternal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Throwable </span>{
+        System.out.println(<span class="hljs-string">"DemoComponent has been executed"</span>);
+        log.debug(<span class="hljs-string">"Test debug logging. Number of nodes in Company Home = "</span> + childNodesCount(getCompanyHome()));
+        log.info(<span class="hljs-string">"This is only for information purposed. Better remove me from the log in Production"</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">int</span> <span class="hljs-title">childNodesCount</span><span class="hljs-params">(NodeRef nodeRef)</span> </span>{
+        <span class="hljs-keyword">return</span> serviceRegistry.getNodeService().countChildAssocs(nodeRef, <span class="hljs-keyword">true</span>);
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> NodeRef <span class="hljs-title">getCompanyHome</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> serviceRegistry.getNodeLocatorService().getNode(<span class="hljs-string">"companyhome"</span>, <span class="hljs-keyword">null</span>, <span class="hljs-keyword">null</span>);
+    }
+}
+</code></pre>
+<p>All components should extend the <code>org.alfresco.repo.module.AbstractModuleComponent</code> class, it provides a lot of general 
+plumbing so you don’t have to do it. For example, it provides defaults for properties such as <code>executeOnceOnly</code> and it 
+provides a <code>serviceRegistry</code> so you can get to the public API. The main method that needs to be implemented is called 
+<code>executeInternal</code> and it should contain the work that needs to be done when this component is executed by the module. 
+There can be other methods in the component that provides services useful to other parts of the module implementation. 
+When the component implementation is done it needs to be registered with the module, this is done with a Spring bean 
+as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.exampleComponent"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.demoamp.DemoComponent"</span>
+    <span class="hljs-attr">parent</span>=<span class="hljs-string">"module.baseComponent"</span> &gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"moduleId"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${project.artifactId}"</span> /&gt;</span>  <span class="hljs-comment">&lt;!-- See module.properties --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"name"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"exampleComponent"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"A demonstration component"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sinceVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"2.0"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"appliesFromVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"2.0"</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The component Spring bean should extend (have as <code>parent</code>) the <code>module.baseComponent</code> bean, which will have the 
+<code>ServiceRegistry</code> property defined and the <code>init-method</code> defined so it will be automatically registered with the module. 
+The module that the component will be registered with is determined by the <code>moduleId</code> property, which should be set to 
+the module id for the repository AMP or repository JAR. The <code>sinceVersion</code> and <code>appliesFromVersion</code> properties can be 
+used to indicate for what Content Services versions this component should be activated.</p>
+<p>If you want a component to be executed after another component use the <code>dependsOn</code> property as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.anotherExampleComponent"</span> 
+     <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.demoamp.AnotherDemoComponent"</span> 
+     <span class="hljs-attr">parent</span>=<span class="hljs-string">"module.baseComponent"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"moduleId"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${project.artifactId}"</span> /&gt;</span>  <span class="hljs-comment">&lt;!-- See module.properties --&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"name"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"anotherExampleComponent"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"Another demonstration component"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sinceVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"2.0"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"appliesFromVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"2.0"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"dependsOn"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.exampleComponent"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>To execute the component at every server start use the following property:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"executeOnceOnly"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"false"</span> /&gt;</span>
+</code></pre>
+<p>There is a special component implementation available out-of-the-box for importing content into the repository. 
+It is called <code>ImporterModuleComponent</code> and you can use it by defining the a Spring bean like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"module.test.importerComponent"</span> 
+     <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.module.ImporterModuleComponent"</span> 
+     <span class="hljs-attr">parent</span>=<span class="hljs-string">"module.baseComponent"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"moduleId"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"my-module-id"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"name"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"MyBootstrapModule"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"My Modules initial data requirements"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sinceVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"1.0"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"appliesFromVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"1.0"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"appliesToVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"1.4"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importer"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"spacesBootstrap"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${spaces.company_home.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/myModule-123/myACP.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Note here the use also of the <code>appliesToVersion</code> property. For more information about bootstrapping content see this 
+<a href="/content-services/5.2/develop/repo-ext-points/bootstrap-content/">extension point</a>.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension/some-context.xml</code> - Define your component Spring beans here (Untouched by re-deployments and upgrades)</li>
+<li><strong>Note</strong>. when developing Java components you are better off using a proper SDK project, see next.</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/java/{custom package path}</code> - implementation of module components</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - Component Spring Bean definitions</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/repo-amp" target="_blank">A demo component implementation.</a></li>
+</ul>
+</article></body></html>

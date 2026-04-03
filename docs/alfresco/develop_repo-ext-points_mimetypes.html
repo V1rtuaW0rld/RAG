@@ -1,0 +1,77 @@
+<html><head><title>
+      Alfresco Docs - Mimetypes Extension Point
+    </title></head><body><article>
+<p>Content Services supports, and can detect, a wide range of MIME types out-of-the-box. It is also possible to 
+add support for other custom MIME types.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Content Services is able to automatically identify most file types and establish MIME type accordingly. 
+However, if you have custom file types it is possible to add support for these by adding custom MIME types. 
+You will typically also need to provide custom <a href="/content-services/5.2/develop/repo-ext-points/content-transformers-renditions/">content transformations</a> 
+and <a href="/content-services/5.2/develop/repo-ext-points/metadata-extractors/">metadata extraction</a> to fully support the content type. To find 
+out what MIME types that are currently registered and active within an Content Services installation, you can 
+use an admin Web Script. This is available at <code>http://localhost:8080/alfresco/service/mimetypes</code>. 
+This will list all the currently registered MIME types, and provide a details link for each one. Selecting the details 
+link will then show metadata extractors, and which transformations are currently supported both to and from that MIME type, 
+and by what transformer.</p>
+<p>For example, you will see something like this for the ZIP MIME type:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">**application/zip - zip**
+   **Extractors**: org.alfresco.repo.content.metadata.TikaAutoMetadataExtracter
+   **Transformable To:**
+      application/xhtml+xml = org.alfresco.repo.content.transform.ArchiveContentTransformer
+      text/html = org.alfresco.repo.content.transform.ArchiveContentTransformer
+      text/plain = org.alfresco.repo.content.transform.ArchiveContentTransformer
+      text/xml = org.alfresco.repo.content.transform.ArchiveContentTransformer
+   **Transformable From:**
+      *Cannot be generated from anything else*
+</code></pre>
+<p>So it is quite easy to find out if a MIME type is known to the Content Services system, if there are any 
+metadata extractors for it, to what formats it can be transformed, and from what formats it can be generated.</p>
+<p>Lets say you wanted to add a transformer that can transform XML documents to PDF files based on XSL-FO (XSL formatting objects). 
+Content Services does not currently know about formatting object files (.fo) so we would need to add a new MIME type 
+for this. To do this create an XML file with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">alfresco-config</span> <span class="hljs-attr">area</span>=<span class="hljs-string">"mimetype-map"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Mimetype Map"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">mimetypes</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">mimetype</span> <span class="hljs-attr">mimetype</span>=<span class="hljs-string">"text/xsl"</span> <span class="hljs-attr">display</span>=<span class="hljs-string">"XSL-FO"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>fo<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">mimetype</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">mimetypes</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">alfresco-config</span>&gt;</span>
+</code></pre>
+<p>Call the file <code>custom-mimetype-map.xml</code> and put it in <code>tomcat/shared/classes/alfresco/extension/mimetype</code>. If we access 
+the mimetype Web Script we should see the following for the newly registered MIME type:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">**text/xsl - fo**
+   **No extractors**
+   **Transformable To**:text/plain = org.alfresco.repo.content.transform.StringExtractingContentTransformer
+   **Transformable From**: Cannot be generated from anything else
+</code></pre>
+<p>The <code>.fo</code> files themselves will by default be transformable to text, which means that they will be indexed and searchable 
+without having to add a custom transformer. But to actually use the formatting objects to transform XML files into PDF 
+files you would have to add a <a href="/content-services/5.2/develop/repo-ext-points/content-transformers-renditions/">custom transformer</a>. 
+Out of the box it will use the following transformer:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">**text/xml - xml**
+   **Extractors**: org.alfresco.repo.content.metadata.TikaAutoMetadataExtracter
+   **Transformable To**:
+      application/eps = Complex via: application/pdf
+      application/pdf = org.alfresco.repo.content.transform.TextToPdfContentTransformer
+      . . .
+</code></pre>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension/mimetype</code> - add a <code>custom-mimetype-map.xml</code> file with the new MIME type definitions</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/mimetype-map-custom.xml</code> - MIME Type definitions (note. the file name has to be this)</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-mimetype-map-repo" target="_blank">Sample configuration for adding a MIME type</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/config/repository/#add-a-mime-type">Adding a custom MIME type</a></li>
+</ul>
+</article></body></html>

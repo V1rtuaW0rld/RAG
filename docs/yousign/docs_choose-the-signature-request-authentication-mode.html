@@ -1,0 +1,70 @@
+<html><head><title>Authentication mode</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Authentication mode</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="authentication-modes-available"></div><div class="heading-text">Authentication modes available</div><a aria-label="Skip link to Authentication modes available" class="heading-anchor-icon fa fa-regular fa-anchor" href="#authentication-modes-available"></a></h1>
+<p>We offer several methods to authenticate your signers, depending on the Signature Level you choose, your documents' security requirements and the availability of the Signers phone number.</p>
+<p><strong>Three methods are available</strong> when it comes to authentication:</p>
+<ul>
+<li>One-time-Password (OTP) sent by SMS</li>
+<li>One-time-Password sent by Email</li>
+<li>No One-time-Password</li>
+</ul>
+<p>The availability of these different methods <strong>depends on the Signature Level</strong>, as shown in the table below.</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Signature Level</p></th><th><p>Available authentication modes</p></th><th><p>Comment</p></th></tr></thead><tbody><tr><td><p><strong>Simple eSignature</strong></p></td><td><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">no_otp</span></code></li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_email</span></code></li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_sms</span></code></li>
+</ul></td><td><p>Signers authentication only (no identification). Ideal for most signature requests.</p><p>Those options are available:</p><ul>
+<li>One-time-Password sent by SMS</li>
+<li>One-time-Password sent by Email</li>
+<li>One-time-password by email or SMS should only be used for documents requiring a higher level of security.</li>
+</ul></td></tr><tr><td><p><strong>Advanced eSignature</strong></p></td><td><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_sms</span></code></li>
+</ul></td><td><p>Signers will be identified by an identity check (ID document).</p><p>The One-time-Password sent by SMS is mandatory.</p></td></tr><tr><td><p><strong>Qualified eSignature</strong></p></td><td><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code></li>
+</ul></td><td><p>Signers are identified by a double identity check (ID document and video face verification) or with their saved identity registered after their first identification.</p><p>Authentication with an OTP code is not relevant for this level of signature, as we perform a video verification of the face. However, this verification will require a mobile phone with a camera. Please ensure that the signer has one with them.</p></td></tr></tbody></table></div></div>
+<p>The authentication mode is set at the signers level, in the <strong>signature_authentication_mode</strong> property in the signer payload.<br/>
+It can be different for each signer.</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Mode</p></th><th><p>signature_authentication_mode</p></th><th><p>Comment</p></th></tr></thead><tbody><tr><td><p>One-time-Password sent by SMS</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_sms</span></code></p></td><td><p>Signer <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">phone_number</span></code> is required.<br/>
+Not available for Signers in China 🇨🇳</p></td></tr><tr><td><p>One-time-Password sent by Email</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_email</span></code></p></td><td><p>Signer <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">phone_number</span></code> is optional</p></td></tr><tr><td><p>No One-time-Password</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">no_otp</span></code></p></td><td><p>Signer <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">phone_number</span></code> is optional</p></td></tr></tbody></table></div></div>
+<br/>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="️-limited-list-of-authorised-countries-during-free-trial-period"></div><div class="heading-text">⚠️ Limited list of authorised countries during free trial period</div><a aria-label="Skip link to ⚠️ Limited list of authorised countries during free trial period" class="heading-anchor-icon fa fa-regular fa-anchor" href="#️-limited-list-of-authorised-countries-during-free-trial-period"></a></h3>
+<p>During the free trial period, one-time-Password sent by SMS (<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_sms</span></code>) are restricted to phone numbers from the following countries:</p>
+<p><em>Austria, Belgium, France, French Polynesia, Germany, Guadeloupe, Italy, Luxembourg, Martinique, New Caledonia, Portugal, Reunion, Spain, Switzerland, United-Kingdom.</em></p>
+<p>SMS OTP delivery to <strong>all other countries is not supported</strong> during the free trial period.</p>
+<br/>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="example-of-signer-creation-with-the-3-authentication-methods"></div><div class="heading-text">Example of Signer creation with the 3 authentication methods</div><a aria-label="Skip link to Example of Signer creation with the 3 authentication methods" class="heading-anchor-icon fa fa-regular fa-anchor" href="#example-of-signer-creation-with-the-3-authentication-methods"></a></h3>
+<p>In the following example, we have added 3 Signers, each with a different <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_authentication_mode</span></code>.</p>
+<p><a href="/reference/post-signature_requests-signaturerequestid-signers-1" target="_self"><strong>POST /signature_requests/{signatureRequestId}/signers</strong></a></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"info"</span>: {
+        <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+        <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+        <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+        <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+        <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+    },
+  	<span class="cm-property">"signature_level"</span>: <span class="cm-string">"electronic_signature"</span>,
+    <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"otp_sms"</span>
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"info"</span>: {
+        <span class="cm-property">"first_name"</span>: <span class="cm-string">"Jane"</span>,
+        <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+        <span class="cm-property">"email"</span>: <span class="cm-string">"jane.doe@example.com"</span>,
+        <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+    },
+  	<span class="cm-property">"signature_level"</span>: <span class="cm-string">"electronic_signature"</span>,
+    <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"otp_email"</span>
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"info"</span>: {
+        <span class="cm-property">"first_name"</span>: <span class="cm-string">"Jane"</span>,
+        <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+        <span class="cm-property">"email"</span>: <span class="cm-string">"jane.doe@example.com"</span>,
+        <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+        <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+    },
+  	<span class="cm-property">"signature_level"</span>: <span class="cm-string">"electronic_signature"</span>,
+    <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"no_otp"</span>
+}</div></code></pre></div></div>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="updating-the-authentication-mode"></div><div class="heading-text">Updating the authentication mode</div><a aria-label="Skip link to Updating the authentication mode" class="heading-anchor-icon fa fa-regular fa-anchor" href="#updating-the-authentication-mode"></a></h1>
+<p>Updating the authentication with <a href="/reference/patch-signature_requests-signaturerequestid-signers-signerid-1#/" target="_self"><strong>PATCH /signature_requests/{signatureRequestId}/signers</strong></a> is only available for the Simple eSignature (SES) as long as the Signer has not signed the Signature Request.</p>
+<p>Updating the authentication for AES and QES is not permitted as the AES requires an OTP by SMS, and the QES requires no OTP.</p>
+<blockquote class="callout callout_default" theme="💡"><span class="callout-icon">💡</span><p>If you change the authentication mode while the Signer is on the signature step in the signing flow, the old mode is immediately invalidated and the new mode applies.</p></blockquote></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 3 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

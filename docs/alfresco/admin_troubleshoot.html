@@ -1,0 +1,852 @@
+<html><head><title>
+      Alfresco Docs - Troubleshooting
+    </title></head><body><article>
+<p>Help for diagnosing and resolving any Alfresco Content Services issues that you might encounter.</p>
+<p>For additional help, refer to the following:</p>
+<ul>
+<li><a href="https://community.hyland.com/" target="_blank">Hyland Community</a></li>
+<li><a href="https://hub.alfresco.com/" target="_blank">Alfresco Hub</a></li>
+<li><strong>Admin Console</strong>: see <a href="/content-services/5.2/admin/admin-console/#launching-the-admin-console">Launching the Admin Console</a> for more information</li>
+<li><strong>Admin Tools</strong> in Alfresco Share to view various installation and setup information</li>
+</ul>
+<h2 class="is-collected" data-originalid="overview"><a class="is-hidden" data-header="H2" id="overview"></a>Overview<a class="button" href="#overview"></a></h2>
+<ul>
+<li><strong><a href="#setting-log-levels">Setting log levels</a></strong><br/>
+The log4j.properties file lets you configure logging levels to provide debugging information when troubleshooting. To set up logging policies, you must prepend <code>log4j.logger</code> to the class name you want to log to, and set the logging level. You can set the log level dynamically using the JMX client.</li>
+<li><strong><a href="#error-messages">Error messages</a></strong><br/>
+Use this information to help troubleshoot your installation.</li>
+<li><strong><a href="#using-the-node-browser">Using the Node Browser</a></strong><br/>
+Use Node Browser in the Admin Console or in Share Admin Tools as an debugging aid to browse the raw repository structure. This feature is intended for developers responsible for customizing the application.</li>
+<li><strong><a href="#debugging-an-installation">Debugging an installation</a></strong><br/>
+When developing add-ins, fixing bugs, or changing Alfresco Content Services from the source code, it is helpful to debug an instance running on a standard application server. You can configure Alfresco Content Services and Eclipse to provide a real-time view of the server and to troubleshoot issues by stepping through the code line by line.</li>
+<li><strong><a href="#troubleshooting-an-upgrade">Troubleshooting an upgrade</a></strong><br/>
+Use these tips for diagnosing and resolving any issues that might arise as a result of an upgrade.</li>
+<li><strong><a href="#troubleshooting-rules-and-actions">Troubleshooting rules and actions</a></strong><br/>
+Use these troubleshooting tips when working with rules and actions.</li>
+<li><strong><a href="#troubleshooting-clustering">Troubleshooting clustering</a></strong><br/>
+Use these troubleshooting tips when testing cache clustering.</li>
+<li><strong><a href="#troubleshooting-libreoffice-subsystems">Troubleshooting LibreOffice subsystems</a></strong><br/>
+Use these tips for troubleshooting the LibreOffice subsystems.</li>
+<li><strong><a href="#troubleshooting-the-jmx-dumper">Troubleshooting the JMX Dumper</a></strong><br/>
+Use this information if you need to troubleshoot the JMX Dumper.</li>
+<li><strong><a href="#troubleshooting-cifs">Troubleshooting CIFS</a></strong><br/>
+Use this information for diagnosing and resolving any issues when configuring CIFS.</li>
+<li><strong><a href="#troubleshooting-ntlm">Troubleshooting NTLM</a></strong><br/>
+Use this information for diagnosing and resolving any issues that might arise when configuring NTLM.</li>
+<li><strong><a href="#troubleshooting-webdav">Troubleshooting WebDAV</a></strong><br/>
+Diagnose and resolve issues that might arise when configuring WebDAV.</li>
+<li><strong><a href="#openldap-tips">OpenLDAP tips</a></strong><br/>
+Use these tips when working with OpenLDAP.</li>
+<li><strong><a href="#active-directory-tips">Active Directory tips</a></strong><br/>
+Tips for using Active Directory with the LDAP synchronization.</li>
+<li><strong><a href="#troubleshooting-smtp-inbound-email-using-starttls">Troubleshooting SMTP inbound email using StartTLS</a></strong><br/>
+For StartTLS support to work for inbound email, you must configure SSL for Java.</li>
+<li><strong><a href="#handling-a-higher-rate-of-outbound-tcp-connections">Handling a higher rate of outbound TCP connections</a></strong><br/>
+If you are using the Web Services API on a Windows client and frequently see errors such as <code>java.net.BindException: Address already in use: connect</code> in the client application, you might need to tune the client operating system parameters so that it can handle a higher rate of outbound TCP connections.</li>
+<li><strong><a href="#troubleshooting-imap">Troubleshooting IMAP</a></strong><br/>
+Use this information to troubleshoot IMAP problems.</li>
+<li><strong><a href="#troubleshooting-schema-related-problems">Troubleshooting schema-related problems</a></strong><br/>
+The Schema Difference Tool provides a way of identifying and troubleshooting problems in database schemas.</li>
+</ul>
+<h2 class="is-collected" data-originalid="setting-log-levels"><a class="is-hidden" data-header="H2" id="setting-log-levels"></a>Setting log levels<a class="button" href="#setting-log-levels"></a></h2>
+<p>The log4j.properties file lets you configure logging levels to provide debugging information when troubleshooting. To set up logging policies, you must prepend <code>log4j.logger</code> to the class name you want to log to, and set the logging level. You can set the log level dynamically using the JMX client.</p>
+<p>When using log4j, you should:</p>
+<ul>
+<li>
+<p>Keep local customizations and licenses outside of the web application. For example, in the <code>extension</code> directory:</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby">$TOMCAT_HOME/shared/classes/alfresco/extension/...-log4j.properties
+</code></pre>
+</li>
+<li>
+<p>The supplied configuration files should be stored or installed within the web application. For example:</p>
+<pre><div class="copy-pane"></div><code class="hljs swift"><span class="hljs-type">WEB</span>-<span class="hljs-type">INF</span>/classes/alfresco/<span class="hljs-class"><span class="hljs-keyword">extension</span>/...-<span class="hljs-title">log4j</span>.<span class="hljs-title">properties</span>
+</span></code></pre>
+</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> A <code>dev-log4j.properties</code> file should not be packaged as a part of any product.</p>
+</blockquote>
+<p>Logging uses the Log4J <code>HierarchyDynamicMBean</code>.</p>
+<blockquote>
+<p><strong>Note:</strong> Log levels are not cluster-aware. If needed, the log level change will need to be applied to each machine. Some consoles (for example, JManage) can provide basic facilities for accessing each machine in an application cluster.</p>
+</blockquote>
+<ul>
+<li>Editable attributes are a dynamic list of loggers with the <code>logLevel</code> attribute, which can be changed to OFF, FATAL, ERROR, WARN, INFO, DEBUG or TRACE (editable).</li>
+<li><code>addLoggerMBean</code> will be impacted if it has been loaded.</li>
+</ul>
+<p>The following steps provide instructions on adding loggers using JConsole:</p>
+<ol>
+<li>
+<p>Click <strong>Alfresco</strong> -&gt; <strong>Log4jHierarchy</strong> -&gt; <strong>Operations</strong>-&gt; <strong>addLoggerMBean</strong>.</p>
+</li>
+<li>
+<p>Type the full <strong>className</strong> in <strong>Name</strong> on the right hand pane.</p>
+</li>
+<li>
+<p>Click <strong>addLoggerMBean</strong>.</p>
+<p>A dialog box is displayed with the title <strong>Operation return value</strong>. If the operation is successful, the body of the dialog box contains the <strong>className</strong> you provided, preceded by <strong>log4j:logger=</strong>. If the operation is unsuccessful, the body of the dialog box shows <strong>null</strong>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="error-messages"><a class="is-hidden" data-header="H2" id="error-messages"></a>Error messages<a class="button" href="#error-messages"></a></h2>
+<p>Use this information to help troubleshoot your installation.</p>
+<p><strong>ImageMagick</strong></p>
+<p>Error message on the console:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">ERROR [AbstractImageMagickContentTransformer]
+JMagickContentTransformer not available:
+ERROR [AbstractImageMagickContentTransformer]
+ImageMagickContentTransformer not available:
+Failed to execute command: imconvert ... 
+</code></pre>
+<p>These issues will not cause the server to fail. Alfresco Content Services is reporting that external document transformation engines are not available for use by the server. You can remove the transformation references if they are not required.</p>
+<p><strong>JAVA_HOME</strong></p>
+<p>Make sure the <code>JAVA_HOME</code> variable is set correctly for your Java installation.</p>
+<p><strong>FTP Socket</strong></p>
+<p>Error message on server startup:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">ERROR [protocol] FTP Socket error
+</code></pre>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">java.net.BindException: Address already in use: 
+JVM_Bind at
+</code></pre>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">java.net.PlainSocketImpl.socketBind(Native Method)
+</code></pre>
+<p>Check to see if you have any services running against port 8080 for the Alfresco Content Services server or port 21 for the FTP integration.</p>
+<h2 class="is-collected" data-originalid="using-the-node-browser"><a class="is-hidden" data-header="H2" id="using-the-node-browser"></a>Using the Node Browser<a class="button" href="#using-the-node-browser"></a></h2>
+<p>Use Node Browser in the Admin Console or in Share Admin Tools as an debugging aid to browse the raw repository structure. This feature is intended for developers responsible for customizing the application.</p>
+<p>This is a read-only feature with basic search capability.</p>
+<ol>
+<li>
+<p>Open the Admin Console.</p>
+</li>
+<li>
+<p>In the <strong>Support Tools</strong> section, click <strong>Node Browser</strong>. You see the <strong>Node Browser Console</strong> page.</p>
+</li>
+<li>
+<p>In the <strong>Store</strong> section, select the store of interest:</p>
+<ul>
+<li><code>user://alfrescoUserStore</code></li>
+<li><code>system://system</code></li>
+<li><code>workspace://lightWeightVersionStore</code></li>
+<li><code>workspace://version2Store</code></li>
+<li><code>archive://SpacesStore</code></li>
+<li><code>workspace://SpacesStore</code></li>
+</ul>
+<p>Each store is an area of the repository and within each store, the nodes of that store are organized hierarchically. The node displayed is the root node of the selected store.</p>
+</li>
+<li>
+<p>Click <strong>Root List</strong>.</p>
+<p>The <strong>Node Browser</strong> page displays details of the properties, aspects, children, parents, associations, source associations, and permissions for the selected node.</p>
+</li>
+<li>
+<p>Search the selected store, as needed:</p>
+<ol>
+<li>
+<p>Select the search type: <code>noderef</code>, <code>fts-alfresco</code>, <code>lucene</code>, <code>xpath</code>, <code>selectnodes</code>, <code>cmis-strict</code>, <code>cmis-alfresco</code>, <code>db-afts</code>, <code>db-cmis</code>.</p>
+</li>
+<li>
+<p>Enter the search criteria in the field provided.</p>
+</li>
+<li>
+<p>Click <strong>Execute</strong>.</p>
+</li>
+</ol>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="using-the-node-browser-in-share-admin-tools"><a class="is-hidden" data-header="H3" id="using-the-node-browser-in-share-admin-tools"></a>Using the Node Browser in Share Admin Tools<a class="button" href="#using-the-node-browser-in-share-admin-tools"></a></h3>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Node Browser</strong>.</p>
+<p>By default, the search criteria <code>PATH:"/"</code> is shown in the Node Browser field for the <code>workspace://SpacesStore</code> repository store. Each store is an area of the repository. The nodes contained within each store are organized hierarchically. The node displayed is the root node of the selected store.</p>
+<p>The default search type is set to <strong>fts-alfresco</strong>. For most administrative tasks, you can use the default search type. See <a href="/content-services/5.2/develop/alfresco-full-text-search-ref/#alfresco-full-text-search-reference">Alfresco Full Text Search reference</a> for more detail.</p>
+</li>
+<li>
+<p>Enter your search criteria in the Note Browser field.</p>
+</li>
+<li>
+<p>Click <strong>Search</strong>.</p>
+</li>
+<li>
+<p>Click the link in the <strong>Reference</strong> column to browse the details.</p>
+<p>The details of the properties, aspects, children, parents, associations, source associations, and permissions are displayed for the node.</p>
+</li>
+<li>
+<p>Click <strong>Back to Search</strong> to browse another node.</p>
+</li>
+</ol>
+<p>You can use another search syntax by choosing one of the following types from the <strong>Search</strong> list:</p>
+<ul>
+<li><strong>storeroot</strong></li>
+<li><strong>noderef</strong></li>
+<li><strong>xpath</strong></li>
+<li><strong>fts-alfresco</strong></li>
+<li><strong>cmis-strict</strong></li>
+<li><strong>cmis-alfresco</strong></li>
+<li><strong>db-afts</strong></li>
+<li><strong>db-cmis</strong></li>
+</ul>
+<h2 class="is-collected" data-originalid="debugging-an-installation"><a class="is-hidden" data-header="H2" id="debugging-an-installation"></a>Debugging an installation<a class="button" href="#debugging-an-installation"></a></h2>
+<p>When developing add-ins, fixing bugs, or changing Alfresco Content Services from the source code, it is helpful to debug an instance running on a standard application server. You can configure Alfresco Content Services and Eclipse to provide a real-time view of the server and to troubleshoot issues by stepping through the code line by line.</p>
+<p>To debug a running server, you must connect to the JVM in which Alfresco Content Services is running. The following steps configure the JVM to expose an interface for this connection, and then configure Eclipse to connect to and control that JVM.</p>
+<h3 class="is-collected" data-originalid="configuring-the-jvm"><a class="is-hidden" data-header="H3" id="configuring-the-jvm"></a>Configuring the JVM<a class="button" href="#configuring-the-jvm"></a></h3>
+<p>You can configure the JVM to expose an interface for connection to the server.</p>
+<p>Before you start, you must:</p>
+<ul>
+<li>Have a fully installed, configured, and running instance of Alfresco Content Services. These steps assume you are using Tomcat on Windows, but the steps are similar for other application servers on other systems.</li>
+<li>Have an IDE installed. These steps describe how to configure Eclipse, which must be installed first (<a href="http://www.eclipse.org/downloads">Eclipse</a>)</li>
+<li>Download and install the source code from <a href="http://wiki.alfresco.com/wiki/Alfresco_SVN_Development_Environment">Alfresco Content Services source code</a>.</li>
+<li>Ensure the source code is the same version as the installed server.</li>
+</ul>
+<ol>
+<li>
+<p>Verify that the server is not running.</p>
+</li>
+<li>
+<p>Edit the JVM options used to start the Tomcat instance.</p>
+<p>For example, set the following:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">JAVA_OPTS=%JAVA_OPTS% -server -Xdebug -Xrunjdwp:transport=dt_socket,server=y,<span class="hljs-built_in">suspend</span>=n,address=8082
+</code></pre>
+<p>where <code>address</code> is a port for your system.</p>
+</li>
+<li>
+<p>Save the file and close the editor.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="configuring-eclipse"><a class="is-hidden" data-header="H3" id="configuring-eclipse"></a>Configuring Eclipse<a class="button" href="#configuring-eclipse"></a></h3>
+<p>This task describes how to configure Eclipse to connect to and control the JVM.</p>
+<ol>
+<li>
+<p>From the Run menu, choose the <strong>Open Debug</strong> dialog.</p>
+</li>
+<li>
+<p>Right-click <strong>Remote Java Application</strong> and select <strong>New</strong>.</p>
+</li>
+<li>
+<p>In the Name box, type Debug Local Tomcat Alfresco.</p>
+</li>
+<li>
+<p>Next to Project, click <strong>Browse</strong>, and select <strong>Web Client</strong>. If this is not available as an option, ensure your source code matches that of your server.</p>
+</li>
+<li>
+<p>In Connection Properties, enter the port number.</p>
+</li>
+<li>
+<p>Check <strong>Allow Termination of remote VM</strong> if you want to be able to stop the server from the Eclipse console.</p>
+</li>
+<li>
+<p>Click <strong>Apply</strong> to save the configuration.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="troubleshooting-an-upgrade"><a class="is-hidden" data-header="H2" id="troubleshooting-an-upgrade"></a>Troubleshooting an upgrade<a class="button" href="#troubleshooting-an-upgrade"></a></h2>
+<p>Use these tips for diagnosing and resolving any issues that might arise as a result of an upgrade.</p>
+<ol>
+<li>
+<p>Immediately after starting the server, make a copy of the alfresco.log file.</p>
+</li>
+<li>
+<p>In the alfresco.log file, note the locations of the temporary files containing the SQL statements executed during the upgrade, and make a copy of these temporary files.</p>
+</li>
+<li>
+<p>Submit the log file and temporary files to Alfresco Support.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="troubleshooting-rules-and-actions"><a class="is-hidden" data-header="H2" id="troubleshooting-rules-and-actions"></a>Troubleshooting rules and actions<a class="button" href="#troubleshooting-rules-and-actions"></a></h2>
+<p>Use these troubleshooting tips when working with rules and actions.</p>
+<p><strong>Type specialization action problems with Mac OS/X</strong></p>
+<p>If you are using Mac OS/X 10.8.3 or later, the type specialization action is not performed when you save a Microsoft Word document.</p>
+<p>To resolve this issue, edit your <code>alfresco-global.properties</code> file to set the following value:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">policy.content.update.ignoreEmpty=false
+</code></pre>
+<h2 class="is-collected" data-originalid="troubleshooting-clustering"><a class="is-hidden" data-header="H2" id="troubleshooting-clustering"></a>Troubleshooting clustering<a class="button" href="#troubleshooting-clustering"></a></h2>
+<p>Use these troubleshooting tips when testing cache clustering.</p>
+<ul>
+<li>On Linux and Unix environments, you can use <code>netstat -ln</code> to check that the correct ports have been opened by the server on the correct network adapters. You can use <code>telnet &lt;hostname&gt;&lt;port&gt;</code> to check if each open port can be reached by each cluster member.</li>
+<li>
+<p>If your cluster members are using NAT and IPv4 addresses, you might need to force the server to listen on IP V4 addresses rather than IP V6. To do this, add:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">-Djava.net.preferIPv4Stack=true 
+</code></pre>
+<p>to the startup options of Alfresco Content Services JVM. In a standard Linux/Unix installation, this would require editing of the <code>JAVA_OPTS</code> variable in the script, as follow:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">tomcat/scripts/ctl.sh
+</code></pre>
+<p>On a standard Windows installation, this would require adding the parameter just before ;<code>-Dalfresco.home</code> in:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">tomcat/bin/service.bat
+</code></pre>
+<p>and then running the scripts:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">tomcat/scripts/serviceinstall.bat REMOVE
+tomcat/scripts/serviceinstall.bat INSTALL 
+</code></pre>
+<p>to re-register the service with the new option.</p>
+<p>For more information on the process of initiating clustering and the options available for configuring clustering, see <a href="/content-services/5.2/admin/cluster/#setting-up-clustering">Setting up clustering</a>.</p>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="troubleshooting-libreoffice-subsystems"><a class="is-hidden" data-header="H2" id="troubleshooting-libreoffice-subsystems"></a>Troubleshooting LibreOffice subsystems<a class="button" href="#troubleshooting-libreoffice-subsystems"></a></h2>
+<p>Use these tips for troubleshooting the LibreOffice subsystems.</p>
+<ol>
+<li>
+<p>Enable the following log4j properties to debug:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">log4j.logger.org.alfresco.enterprise.repo.content=DEBUG
+log4j.logger.org.artofsolving.jodconverter=DEBUG
+</code></pre>
+<p>For information about how to create a <code>log4j.properties</code> file, see <a href="/content-services/5.2/admin/audit/#key-tools-and-files">Key tools and files</a>.</p>
+<blockquote>
+<p><strong>Note:</strong> The OOoDirect debug entry is: <code>log4j.logger.org.alfresco.repo.content.transform=DEBUG</code>.</p>
+</blockquote>
+</li>
+<li>
+<p>If Tomcat is not shutdown gracefully, the <code>soffice.bin</code> process cannot be stopped. This can result in errors when starting Tomcat with port 8080 being is use. If this occurs, manually kill the <code>soffice.bin</code> process.</p>
+</li>
+<li>
+<p>You might see a failure to connect error message.</p>
+<p>If the LibreOffice process takes more than 10 seconds to fully start up, then Alfresco Content Services fails to connect to it. If this occurs, manually kill the <code>soffice.bin</code> process before attempting to restart the Jodconverter subsystem.</p>
+<blockquote>
+<p><strong>Note:</strong> The next time that you start LibreOffice, it usually starts fast enough to connect (this is due to operating system caching).</p>
+</blockquote>
+</li>
+<li>
+<p>If the LibreOffice home location is incorrect, the Jodconverter subsystem will still start, but no LibreOffice process will be running or connected. The error is reported in the console but not in the <code>alfresco.log</code> file.</p>
+<p>The correct value for the <code>jodconverter.officeHome</code> property varies with host operating system.</p>
+<ul>
+<li>For Mac OS X, it should be set to the directory that contains <code>MacOS/soffice.bin</code>, which is <code>/Applications/LibreOffice/Contents</code> by default.</li>
+<li>For other operating systems, it should be set to the directory that contains program/<code>soffice.bin</code>.</li>
+</ul>
+</li>
+<li>
+<p>When restarting the Jodconverter subsystem using JMX, you need to set the enabled property to true (this will also stop the JOD subsystem if it is running); then use the <strong>start</strong> operation to start the Jodconverter subsystem with the new property settings.</p>
+</li>
+<li>
+<p>The JodConverter can run a pool of multiple reusable instances of the soffice LibreOffice process. To use this capability, set the <code>jodconverter.portNumbers</code> property to a comma-separated list of port numbers, all of which must be available for use. For example, <code>2022, 2023, 2024</code> for a pool of three <code>soffice</code> processes.</p>
+</li>
+<li>
+<p>The JodConverter supports configurable restart behavior for the LibreOffice <code>soffice</code> process. To ensure that potential memory leaks in LibreOffice do not accumulate and affect performance, the JodConverter will restart an <code>soffice</code> process after a given number of tasks (transformations, metadata extractions) have been performed. The default for <code>jodConverter.maxTasksPerProcess</code> is 200.</p>
+</li>
+<li>
+<p>The JodConverter allows long-running or hung tasks to be timed out. The first timeout is controlled by <code>jodconverter.taskQueueTimeout</code>, which is 30000 by default (30000 milliseconds = 30 seconds). If a task spends this long in a JodConverter queue awaiting execution, it will be dropped from the queue. The second timeout is controlled by <code>jodconverter.taskExecutionTimeout</code>, which is 120000 by default (120000 milliseconds = 2 minutes). If a task has been executing within an <code>soffice</code> process for longer than this period, that <code>soffice</code> process will be terminated and restarted.</p>
+</li>
+<li>
+<p>Throughput of OOo-related tasks, such as transformations, can be balanced against available hardware resources (memory, CPU) by altering the pool size and the two timeout timers.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="troubleshooting-the-jmx-dumper"><a class="is-hidden" data-header="H2" id="troubleshooting-the-jmx-dumper"></a>Troubleshooting the JMX Dumper<a class="button" href="#troubleshooting-the-jmx-dumper"></a></h2>
+<p>Use this information if you need to troubleshoot the JMX Dumper.</p>
+<p>Invoking the JMX Dumper can result in a stack trace in the log file. When you open jmx-dumper.zip, it is trying to find a data source defined in the <code>web.xml</code> file. (<code>&lt;res-ref-name&gt;jdbc/dataSource&lt;/res-ref-name&gt;</code>), but this data source is not declared in the <code>alfresco.xml</code> file.</p>
+<p>To prevent this logging message for appearing, you can configure the data source in the <code>$CATALINA_BASE/conf/[enginename]/[hostname]/alfresco.xml</code> file.</p>
+<h2 class="is-collected" data-originalid="troubleshooting-cifs"><a class="is-hidden" data-header="H2" id="troubleshooting-cifs"></a>Troubleshooting CIFS<a class="button" href="#troubleshooting-cifs"></a></h2>
+<p>Use this information for diagnosing and resolving any issues when configuring CIFS.</p>
+<h3 class="is-collected" data-originalid="password-error"><a class="is-hidden" data-header="H3" id="password-error"></a>Password Error<a class="button" href="#password-error"></a></h3>
+<p>Sometimes, when connecting to an instance of Alfresco Share, the login dialog appears several times until finally taking effect. This problem can be caused by the Share connecting to the Windows file server that is running on native SMB/port 445 rather than trying to connect by using NetBIOS.</p>
+<h2 class="is-collected" data-originalid="troubleshooting-ntlm"><a class="is-hidden" data-header="H2" id="troubleshooting-ntlm"></a>Troubleshooting NTLM<a class="button" href="#troubleshooting-ntlm"></a></h2>
+<p>Use this information for diagnosing and resolving any issues that might arise when configuring NTLM.</p>
+<p>Alfresco Content Services supports NTLM v2 protocol, which is more secure than NTLM v1 protocol. However, NTLM v2 cannot be used with pass-through authentication. You will have to switch to NTLM v1 if you want to use pass-through authentication, where the log on request is passed to an Active Directory or other server to validate the login credentials. For more information, see the <a href="/content-services/5.2/admin/auth-sync/#configuring-pass-through-passthru-authentication">Configuring pass-through</a> topic.</p>
+<p>To authenticate using NTLM v1, set the following registry key on your client machines:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">[HKLM\SYSTEM\CurrentControlSet\Control\Lsa] "LmCompatibilityLevel"=dword:00000001
+</code></pre>
+<p><strong>Issue:</strong></p>
+<p>Failure of NTLM logon on machines running Windows 7 or Internet Explorer 8.</p>
+<p><strong>Troubleshooting</strong></p>
+<p>This problem is most likely caused by enhanced security in Windows 7, Vista and Windows 2008. Previous versions of Windows (XP) would fall back to NTLM v1, if NTLM v2 failed.</p>
+<ol>
+<li>
+<p>On Windows 7 clients, navigate to <strong>Control Panel &gt; Administrative Tools &gt; Local Security Policy</strong>.</p>
+</li>
+<li>
+<p>In the left pane, navigate to <strong>Security Settings &gt; Local Policies &gt; Security Options</strong>.</p>
+</li>
+<li>
+<p>In the right pane, find <strong>Network Security: LAN Manager authentication level</strong>.</p>
+<p>By default, the value of <strong>Network Security: LAN Manager authentication level</strong> is set to <strong>Send NTLMv2 response only. Refuse LM &amp; NTLM</strong>.</p>
+</li>
+<li>
+<p>Set the value of <strong>Network Security: LAN Manager authentication level</strong> to <strong>Send LM and NTLM - use NTLMv2 session security if negotiated</strong>.</p>
+</li>
+</ol>
+<p>This setting allows Windows 7 to use the more secure NTLM v2, if available, and fall back to NTLM v1 for Alfresco Content Services. If the machines are in a domain, it is possible to change this setting on all of them by using the group policy editor on the domain controller.</p>
+<h2 class="is-collected" data-originalid="troubleshooting-webdav"><a class="is-hidden" data-header="H2" id="troubleshooting-webdav"></a>Troubleshooting WebDAV<a class="button" href="#troubleshooting-webdav"></a></h2>
+<p>Diagnose and resolve issues that might arise when configuring WebDAV.</p>
+<p>Alfresco Content Services uses two implementations of WebDAV:</p>
+<ul>
+<li>RFC-compliant WebDAV: <code>alfresco/webdav</code></li>
+<li>Microsoft-compliant WebDAV: <code>alfresco/aos</code></li>
+</ul>
+<p>Microsoft WebDAV extensions (MS-DAVEXT) are only partially compatible with the WebDAV standard, therefore it is recommended that you use /alfresco/aos on Windows clients and /alfresco/webdav on Linux-based systems.</p>
+<p>(Windows)</p>
+<h3 class="is-collected" data-originalid="unable-to-mount-webdav-share"><a class="is-hidden" data-header="H3" id="unable-to-mount-webdav-share"></a>Unable to mount WebDAV share<a class="button" href="#unable-to-mount-webdav-share"></a></h3>
+<ul>
+<li>Check if Alfresco Content Services has finished loading. Look for a <em>Server startup</em> message in the log file</li>
+<li>Check if the connection works if you use the IP address instead of the host name</li>
+<li>Check if you can browse folders using <code>https://&lt;alfresco_ip&gt;/alfresco/aos</code> in a web browser</li>
+<li>Add your server IP to the Trusted sites list in Windows Internet Explorer</li>
+<li>
+<p>Make sure the <strong>WebClient</strong> service is running. To do so, follow the steps:</p>
+<ol>
+<li>Start services.msc.</li>
+<li>Start the <strong>WebClient</strong> service.
+        <blockquote>
+<p><strong>Note:</strong> For details on running the <strong>WebClient</strong> service, see <a href="https://blogs.msdn.microsoft.com/johnguin/2012/06/24/enabling-the-webclient-service-in-windows/">Enabling the WebClient service in Windows</a>.</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>If you are not using SSL, check your connection configuration for Windows and Microsoft Office.</p>
+<blockquote>
+<p><strong>Note:</strong> Refer to Microsoft for details on setting the Basic Authentication Level key in the Registry Editor.</p>
+</blockquote>
+</li>
+<li>If you can connect to the server but cannot authenticate your login details, check if you can use the same user name and password to log in to Alfresco Share.</li>
+</ul>
+<h3 class="is-collected" data-originalid="moving-a-file-or-folder-using-webdav-on-an-ubuntu-client-causes-loss-of-metadata-and-creates-a-new-node-reference"><a class="is-hidden" data-header="H3" id="moving-a-file-or-folder-using-webdav-on-an-ubuntu-client-causes-loss-of-metadata-and-creates-a-new-node-reference"></a>Moving a file or folder using WebDAV on an Ubuntu client causes loss of metadata and creates a new node reference<a class="button" href="#moving-a-file-or-folder-using-webdav-on-an-ubuntu-client-causes-loss-of-metadata-and-creates-a-new-node-reference"></a></h3>
+<p>There is a known issue where Ubuntu creates a new nodeRef when you move a file or a folder in WebDAV, because it uses PUT and DELETE methods instead of a MOVE method. As a result, the nodeRef for the file or folder changes and any associated metadata is lost. This issue applies to all versions of Ubuntu, but does not occur when using a Windows client.</p>
+<h3 class="is-collected" data-originalid="editor-role-cannot-edit-content-using-webdav-and-cyberduck-version-44"><a class="is-hidden" data-header="H3" id="editor-role-cannot-edit-content-using-webdav-and-cyberduck-version-44"></a>Editor role cannot edit content using WebDAV and Cyberduck version 4.4+<a class="button" href="#editor-role-cannot-edit-content-using-webdav-and-cyberduck-version-44"></a></h3>
+<p>There is a known issue when using WebDAV with Cyberduck 4.4 and later, where content cannot be edited due to insufficient permissions. To avoid this, you can either use a version of Cyberduck earlier than 4.4, or assign permissions to the user to allow them to create files.</p>
+<h3 class="is-collected" data-originalid="slow-response-when-working-with-webdav-resources-on-microsoft-windows-vista-or-7"><a class="is-hidden" data-header="H3" id="slow-response-when-working-with-webdav-resources-on-microsoft-windows-vista-or-7"></a>Slow response when working with WebDav resources on Microsoft Windows Vista or 7<a class="button" href="#slow-response-when-working-with-webdav-resources-on-microsoft-windows-vista-or-7"></a></h3>
+<p>There is a known issue where you may experience poor performance when opening a WebDav folder, copying files to or from a WebDav folder, or changing from one folder to another on the WebDav folder. This can be caused because when WebClient issues a WebDAV command it checks for a web proxy server. If you have Auto-Proxy detection enabled and there isn’t a proxy server in the environment between the client and WebDAV resource, WebClient waits for the timeout of Auto-Proxy detection. Command completion therefore will take longer due to the wait for the Auto-Proxy detection timeout.</p>
+<p>For more information and a work around see <a href="https://support.microsoft.com/en-us/help/2445570/slow-response-working-with-webdav-resources-on-windows-vista-or-window">Slow response working with WebDAV resources on Windows Vista or Windows 7</a>.</p>
+<h2 class="is-collected" data-originalid="openldap-tips"><a class="is-hidden" data-header="H2" id="openldap-tips"></a>OpenLDAP tips<a class="button" href="#openldap-tips"></a></h2>
+<p>Use these tips when working with OpenLDAP.</p>
+<p>There are a number of things to note:</p>
+<ul>
+<li>The maximum number of results returned has been increased from the default of 500 that even applies to paged results. See the OpenLDAP documentation on limits. If you have more than 500 users or groups this would be an issue.</li>
+<li>Digest authentication has been configured to map from a user ID to the corresponding distinguished name. See the example data.</li>
+<li>Passwords are in clear text (so that any authentication mechanism can be used). It is possible they can be in the correct hashed form for the MD5 digest to work.</li>
+</ul>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">See slapd.conf(5) for details on configuration options.
+# This file should NOT be world readable.
+#
+include  /usr/local/etc/openldap/schema/core.schema
+include  /usr/local/etc/openldap/schema/cosine.schema
+include  /usr/local/etc/openldap/schema/inetorgperson.schema
+
+# Define global ACLs to disable default read access.
+
+# Do not enable referrals until AFTER you have a working directory
+# service AND an understanding of referrals.
+#referral  ldap://root.openldap.org
+
+pidfile   /usr/local/var/run/slapd.pid
+argsfile   /usr/local/var/run/slapd.args
+
+# Load dynamic backend modules:
+# modulepath /usr/local/libexec/openldap
+# moduleload back_bdb.la
+# moduleload back_ldap.la
+# moduleload back_ldbm.la
+# moduleload back_passwd.la
+# moduleload back_shell.la
+
+# Sample security restrictions
+# Require integrity protection (prevent hijacking)
+# Require 112-bit (3DES or better) encryption for updates
+# Require 63-bit encryption for simple bind
+# security ssf=1 update_ssf=112 simple_bind=64
+
+# Sample access control policy:
+# Root DSE: allow anyone to read it
+# Subschema (sub)entry DSE: allow anyone to read it
+# Other DSEs:
+#  Allow self write access
+#  Allow authenticated users read access
+#  Allow anonymous users to authenticate
+# Directives needed to implement policy:
+# access to dn.base="" by * read
+# access to dn.base="cn=Subschema" by * read
+# access to *
+# by self write
+# by users read
+# by anonymous auth
+#
+# if no access controls are present, the default policy
+# allows anyone and everyone to read anything but restricts
+# updates to rootdn.  (e.g., "access to * by * read")
+#
+# rootdn can always read and write EVERYTHING!
+
+#######################################################################
+# BDB database definitions
+#######################################################################
+
+database  bdb
+suffix  "dc=company,dc=com"
+rootdn  "cn=Manager,dc=company,dc=com"
+# Cleartext passwords, especially for the rootdn, should
+# be avoid.  See slappasswd(8) and slapd.conf(5) for details.
+# Use of strong authentication encouraged.
+# This is secret ....
+rootpw          {SSHA}u9AUUYOSVX6idlXcwyYOAG6G84oHFpvG
+# The database directory MUST exist prior to running slapd AND 
+# should only be accessible by the slapd and slap tools.
+# Mode 700 recommended.
+directory  /usr/local/var/openldap-data
+# Indices to maintain
+index  objectClass  eq
+
+# Clear text to allow hashing 
+password-hash  {CLEARTEXT}
+
+# SASL mappings for md5 digest authentication
+# Extract the user id and use as the search key
+
+authz-regexp
+   uid=([^,]*),cn=digest-md5,cn=auth
+   ldap:///dc=company,dc=com??one?(uid=$1)
+
+authz-regexp
+   uid=([^,]*),cn=company.com,cn=digest-md5,cn=auth
+   ldap:///dc=company,dc=com??one?(uid=$1)
+
+# Tweaks to increase the result set size and max query time
+
+sizelimit 50000
+timelimit 3600
+</code></pre>
+<p>The following is a very simple example LDIF file that defines People and Groups Organizational units and some example users and groups.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># Initial directory contents
+dn: dc=company,dc=com
+dc: company
+objectClass: top
+objectClass: domain
+
+dn: ou=People,dc=company,dc=com
+ou: People
+objectClass: top
+objectClass: organizationalUnit
+
+dn: ou=Groups,dc=company,dc=com
+ou: Groups
+objectClass: top
+objectClass: organizationalUnit
+
+dn: uid=fullname,ou=People,dc=company,dc=com
+objectclass: inetOrgPerson
+sn: Name
+cn: Full Name
+userPassword: inClearText
+telephoneNumber: 1234567890
+uid: fullname
+givenName: Full
+mail: full.name@company.com
+o: Company Software Inc.
+
+dn: uid=walrus,ou=People,dc=company,dc=com
+objectclass: inetOrgPerson
+sn: Rus
+cn: Wal Rus
+userPassword: inClearText
+telephoneNumber: 1234567890
+uid: walrus
+givenName: Wal
+mail: wal.rus@company.com
+o: Company Software Inc.
+
+dn: cn=Group One,ou=Groups,dc=company,dc=com
+objectclass: groupOfNames
+cn: Group One
+member: uid=fullname,ou=People,dc=company,dc=com 
+
+dn: cn=Group Two,ou=Groups,dc=company,dc=com
+objectclass: groupOfNames
+cn: Group Two
+member: cn=Group One,ou=Groups,dc=company,dc=com 
+member: uid=walrus,ou=People,dc=company,dc=com
+</code></pre>
+<h2 class="is-collected" data-originalid="active-directory-tips"><a class="is-hidden" data-header="H2" id="active-directory-tips"></a>Active Directory tips<a class="button" href="#active-directory-tips"></a></h2>
+<p>Tips for using Active Directory with the LDAP synchronization.</p>
+<ul>
+<li>You might need to give special permissions in the Active Directory to the account that you are using to do the LDAP bind (as configured in <code>ldap.synchronization.java.naming.security.principal</code>). To do this, open Active Directory Users and Computers, right click on the domain, and select “Delegate Control…” Click “Next”, then select the user that you are using for the LDAP bind and click “Next”. The permission that they will need is on the next screen “Read all inetOrgPerson information.”</li>
+<li>The example URL in <code>ldap.authentication.java.naming.provider.url</code> does not use SSL. SSL is recommended for production systems. You’ll need to switch the port from 389 (below, non-SSL) to 636 for SSL.</li>
+<li>
+<p>It is often helpful to screen out non-user accounts and disabled accounts. The default user queries in the ldap-ad subsystem type do this by checking bit fields on the userAccountControl attribute. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">userAccountControl:1.2.840.113556.1.4.803:=512
+</code></pre>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="troubleshooting-smtp-inbound-email-using-starttls"><a class="is-hidden" data-header="H2" id="troubleshooting-smtp-inbound-email-using-starttls"></a>Troubleshooting SMTP inbound email using StartTLS<a class="button" href="#troubleshooting-smtp-inbound-email-using-starttls"></a></h2>
+<p>For StartTLS support to work for inbound email, you must configure SSL for Java.</p>
+<p>To identify whether you are having this problem, enable <code>DEBUG</code> logging for the class <code>org.subethamail</code> in your log4j.properties file.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">startTLS() failed: no cipher suites in common
+</code></pre>
+<p>Also, to enable efficient inbound mail server logging in debug mode, you need a log4j option that allows you to track mails, including the sender details, recipient details, subject and the reason for rejection/acceptance. To do so, enable <code>DEBUG</code> logging for the class <code>org.subethamail.smtp.server.ConnectionHandler</code> as shown:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">log4j.logger.org.subethamail.smtp.server.ConnectionHandler=debug  
+</code></pre>
+<p>The following process outlines one method for creating a self-signed certificate. However, this can differ between JVM vendors, so see the JVM documentation for more information.</p>
+<ol>
+<li>
+<p>Create a suitable key and certificate:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">keytool -genkey -keystore mySrvKeystore -keyalg RSA
+</code></pre>
+</li>
+<li>
+<p>Add the following somewhere in your Tomcat configuration. For example, <code>/etc/tomcat5/tomcat7.conf</code>.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.keyStore=mySrvKeystore -Djavax.net.ssl.keyStorePassword=123456"
+</code></pre>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> This method explains how to create a self-signed certificate only. SSL vendors can provide certificates signed by an authority and might be more suitable for production use.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="handling-a-higher-rate-of-outbound-tcp-connections"><a class="is-hidden" data-header="H2" id="handling-a-higher-rate-of-outbound-tcp-connections"></a>Handling a higher rate of outbound TCP connections<a class="button" href="#handling-a-higher-rate-of-outbound-tcp-connections"></a></h2>
+<p>If you are using the Web Services API on a Windows client and frequently see errors such as <code>java.net.BindException: Address already in use: connect</code> in the client application, you might need to tune the client operating system parameters so that it can handle a higher rate of outbound TCP connections.</p>
+<ol>
+<li>
+<p>Open the Registry.</p>
+</li>
+<li>
+<p>Under the following registry entry:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TCPIP\Parameters
+</code></pre>
+</li>
+<li>
+<p>Key in the registry of the Windows client machine.</p>
+</li>
+<li>
+<p>Add the following registry entries:</p>
+<ul>
+<li>
+<p><strong>TcpTimedWaitDelay</strong></p>
+<p>Add this DWORD with a value of 30.</p>
+</li>
+<li>
+<p><strong>MaxUserPort</strong></p>
+<p>Add this DWORD with a value of 32768.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Refer to the Windows documentation for further details on these registry entries.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="troubleshooting-imap"><a class="is-hidden" data-header="H2" id="troubleshooting-imap"></a>Troubleshooting IMAP<a class="button" href="#troubleshooting-imap"></a></h2>
+<p>Use this information to troubleshoot IMAP problems.</p>
+<h3 class="is-collected" data-originalid="imap-scale-limitations"><a class="is-hidden" data-header="H3" id="imap-scale-limitations"></a>IMAP scale limitations<a class="button" href="#imap-scale-limitations"></a></h3>
+<p>If you mount more than 5000 folders or mailbox folders, depending on the IMAP client that you are using, you might not be able to view more than the first 5000 folders.</p>
+<p>In order to avoid this situation, you should limit the number of folders that are being mounted. For example:</p>
+<ul>
+<li>Do not mount from the company root space if you know that you have a very large folder structure. Choose a specific site to reduce the number of folders being mounted.</li>
+<li>Do not extract attachments to a separate folder (<code>imap.attachments.mode=SEPARATE</code>), particularly for large repositories. When you specify <code>imap.attachments.mode</code>, choose one of the following settings:
+    <ul>
+<li><code>imap.attachments.mode=COMMON</code>: all attachments for all emails are extracted to one folder</li>
+<li><code>imap.attachments.mode=SAME</code>: attachments are extracted to the same folder as the original message</li>
+</ul>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="imap-server-error-message"><a class="is-hidden" data-header="H3" id="imap-server-error-message"></a>IMAP server error message<a class="button" href="#imap-server-error-message"></a></h3>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Exception in thread "Thread-53" java.lang.RuntimeException:
+java.net.BindException: Cannot assign requested address:
+JVM_Bind at com.icegreen.greenmail.imap.ImapServer.run(ImapServer.java:53) 
+Caused by: java.net.BindException:
+Cannot assign requested address: JVM_Bind 
+</code></pre>
+<p>This error message is related to the IP address or hostname that has been provided for binding. To resolve this issue:</p>
+<ul>
+<li>Check that the IP address or hostname you provided is correct for your <code>imap.server.host</code> setting.</li>
+<li>Check that the port you are using is not blocked. The default port to use is 143.</li>
+<li>Check that firewalls are not blocking this IP address or hostname.</li>
+<li>
+<p>Use the command line tool Netstat to check your network connections.</p>
+<blockquote>
+<p><strong>Note:</strong> You should not use localhost as the imap.server.host - update this value with the IP address (or corresponding DNS address) of your external IP interface. A value of 0.0.0.0 in Unix will make it listen on the specified port on all IP interfaces.</p>
+</blockquote>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="troubleshooting-schema-related-problems"><a class="is-hidden" data-header="H2" id="troubleshooting-schema-related-problems"></a>Troubleshooting schema-related problems<a class="button" href="#troubleshooting-schema-related-problems"></a></h2>
+<p>The Schema Difference Tool provides a way of identifying and troubleshooting problems in database schemas.</p>
+<p>Such problems can sometimes arise when performing certain version upgrades or customized installations.</p>
+<h3 class="is-collected" data-originalid="background"><a class="is-hidden" data-header="H3" id="background"></a>Background<a class="button" href="#background"></a></h3>
+<p>The Schema Difference Tool can be used when troubleshooting or examining the database schema for an repository. The tool has two main functions:</p>
+<ol>
+<li>Producing schema dumps as XML files.</li>
+<li>Validating a database schema.</li>
+</ol>
+<p>Schema dumps were available in previous versions of Alfresco Content Services. However, prior to the introduction of the Schema Difference Tool, the only way to judge the validity of the schema was to examine the file manually and compare schemas with simple text tools such as the Unix diff command. The Schema Difference Tool performs a certain amount of automatic comparison that removes much of the effort needed in making these comparisons.</p>
+<p>If any changes are made to the database schema during server start-up (such as a fresh install) then the tool performs both schema dumping and validation as described. The dumps and validation are made both pre-upgrade (that is before the schema changes) and post-upgrade.</p>
+<h3 class="is-collected" data-originalid="definition-of-terms-used"><a class="is-hidden" data-header="H3" id="definition-of-terms-used"></a>Definition of terms used<a class="button" href="#definition-of-terms-used"></a></h3>
+<p>The terms given are used throughout the rest of this document.</p>
+<ul>
+<li>
+<p><strong>Database object</strong></p>
+<p>A schema, sequence, table, column, index, primary key or foreign key.</p>
+</li>
+<li>
+<p><strong>Reference schema</strong></p>
+<p>The definitive representation of a repository schema for a given schema version on a vendor specific RDBMS. The reference schema is a model for what should be present in the database after installing or upgrading a repository to a particular version. A reference schema is presented in the same XML format as a schema dump. For example, a schema reference can be produced for MySQL on version 5025 of the repository schema.</p>
+</li>
+<li>
+<p><strong>Target schema</strong></p>
+<p>The database schema that will be compared and validated with respect to a reference schema. For example, if installing an repository from scratch, then the newly created schema will be a target schema for comparison against the appropriate reference schema.</p>
+</li>
+<li><strong><a href="#performing-schema-dumps">Performing schema dumps</a></strong><br/>
+Schema dumps are XML representations of the database schema.</li>
+<li><strong><a href="#performing-schema-validation">Performing schema validation</a></strong><br/>
+Schema validation of schema dumps can happen either due to a schema change during repository start up, or can be triggered manually by using JMX.</li>
+</ul>
+<h2 class="is-collected" data-originalid="performing-schema-dumps"><a class="is-hidden" data-header="H2" id="performing-schema-dumps"></a>Performing schema dumps<a class="button" href="#performing-schema-dumps"></a></h2>
+<p>Schema dumps are XML representations of the database schema.</p>
+<p>Schema dumps can take place in two situations:</p>
+<ol>
+<li>The dump is triggered automatically on startup due to a difference being found between the reference and actual database schema.</li>
+<li>The dump is manually triggered by using a JMX client.</li>
+</ol>
+<p>Each of these scenarios is described in the following sections.</p>
+<ul>
+<li><strong><a href="#automatic-dumps">Automatic dumps</a></strong><br/>
+Schema dumps are performed automatically on server startup, if changes in database schema are detected.</li>
+<li><strong><a href="#triggering-dumps-by-using-jmx">Triggering dumps by using JMX</a></strong><br/>
+Schema dumps can also be triggered manually by using a JMX client.</li>
+</ul>
+<h2 class="is-collected" data-originalid="automatic-dumps"><a class="is-hidden" data-header="H2" id="automatic-dumps"></a>Automatic dumps<a class="button" href="#automatic-dumps"></a></h2>
+<p>Schema dumps are performed automatically on server startup, if changes in database schema are detected.</p>
+<p>Schema dumps are XML representations of the RDBMS schema. They should conform to the XSD: <code>http://www.alfresco.org/repo/db-schema/db-schema.xsd</code> The XSD file is embedded in the repository.</p>
+<p>A schema dump is performed automatically during repository server start up, if there were changes made to the database schema. The log will indicate if any dumps were performed, and entries such as these will be present:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2017-02-16 11:51:19,907 INFO  [org.alfresco.repo.domain.schema.SchemaBootstrap] [localhost-startStop-1] Normalized schema dumped to file
+/tomcat/temp/Alfresco/Alfresco-schema-PostgreSQLDialect-pre-upgrade-alf_-3894930030144419413.xml.
+2017-02-16 11:51:19,907 INFO  [org.alfresco.repo.domain.schema.SchemaBootstrap] [localhost-startStop-1] Normalized schema dumped to file
+/tomcat/temp/Alfresco/Alfresco-schema-PostgreSQLDialect-pre-upgrade-act_-4480941923294636682.xml.
+</code></pre>
+<p>Similar entries for the post-upgrade files will also be present.</p>
+<blockquote>
+<p><strong>Note:</strong> The legacy tool is still included and will create dumps of its own - the log messages look similar but should not be confused with the new format dumps.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> JBPM has been removed from Alfresco Content Services. Schema dump will ignore any JBPM tables and not treat their presence or absence as an error.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="triggering-dumps-by-using-jmx"><a class="is-hidden" data-header="H2" id="triggering-dumps-by-using-jmx"></a>Triggering dumps by using JMX<a class="button" href="#triggering-dumps-by-using-jmx"></a></h2>
+<p>Schema dumps can also be triggered manually by using a JMX client.</p>
+<p>In addition to automatic dumping, dumps can be manually invoked by use of the JMX interface.</p>
+<p>The JMX category <strong>Alfresco</strong>, <strong>DatabaseInformation</strong>, <strong>SchemaExport</strong> contains two operations:</p>
+<ol>
+<li><code>java.util.List dumpSchemaToXML()</code></li>
+<li><code>java.util.List dumpSchemaToXML(String prefixList)</code></li>
+</ol>
+<p>The first operation takes no parameters and when invoked will create three dump files one for each prefix ‘alf_’ and ‘act_’. The prefix means that only tables and sequences whose names begin with the prefix will be included in the dump. Related items, such as the indexes belonging to a particular table, will be dumped regardless of name.</p>
+<p>The second variation takes a single String parameter and is a comma-separated list of prefixes that you wish to dump. If this operation were invoked with the parameter “alf_acl_, alf_node_” for example, then two files would be created (one for each prefix). The tables dumped in the first file would include <code>alf_acl_change_set</code> and <code>alf_acl_member</code>. Tables in the second file would include <code>alf_node_aspects</code> and <code>alf_node_assoc</code>. Neither file would include <code>alf_locale</code> or <code>alf_permission</code> since they do not carry one of the supplied prefixes.</p>
+<p>Both of these calls will result in the log showing the location of the dumped files, but they also return a <code>List</code> of path names. JConsole will helpfully display these lists in a copy/paste friendly manner.</p>
+<h2 class="is-collected" data-originalid="performing-schema-validation"><a class="is-hidden" data-header="H2" id="performing-schema-validation"></a>Performing schema validation<a class="button" href="#performing-schema-validation"></a></h2>
+<p>Schema validation of schema dumps can happen either due to a schema change during repository start up, or can be triggered manually by using JMX.</p>
+<p>Schema validation is performed with differencing and validation.</p>
+<ul>
+<li><strong><a href="#differencing">Differencing</a></strong><br/>
+Differencing produces similar information to that obtained by using the Unix tool <code>diff</code> against a known ‘good’ reference schema dump and a potentially problematic target schema dump.</li>
+<li><strong><a href="#validation">Validation</a></strong><br/>
+The Schema Difference tool can use schema reference XML files to perform validation in addition to that performed by simple differencing.</li>
+</ul>
+<h2 class="is-collected" data-originalid="differencing"><a class="is-hidden" data-header="H2" id="differencing"></a>Differencing<a class="button" href="#differencing"></a></h2>
+<p>Differencing produces similar information to that obtained by using the Unix tool <code>diff</code> against a known ‘good’ reference schema dump and a potentially problematic target schema dump.</p>
+<p>However, since the tool is designed for performing a comparison between two database schemas, rather than arbitrary text, the output is more specific about the types of difference. The types of difference that can be reported are:</p>
+<ul>
+<li>A database object appears in both the reference and target schemas, but has differences in its properties. For example if an index appears in both schemas but has a different name.</li>
+<li>A database object appears in the reference schema but no corresponding object has been identified in the target database.</li>
+<li>A database object appears in the target schema but no corresponding object has been identified in the reference database.</li>
+</ul>
+<p>One advantage of the Schema Differencing Tool differencing over traditional diff tool comparisons is that an index is not recognized by the exact text appearing in a dump. Instead it is identified by which table the index belongs to, which columns are indexed and in what order. If an index has the expected name and belongs to the correct table but has the wrong columns, or the correct columns in the wrong order, then differences will be reported. Or conversely, if the correct table has an index with the correct columns in the correct order, but has the wrong index name, then this will be reported. The name can be ignored during comparisons (useful for auto-generated index names) or can be taken into account. Part of the task of producing reference schema files is to specify this behavior using <code>DbValidator</code> objects, which are explained in the following sections.</p>
+<h3 class="is-collected" data-originalid="index-related-example"><a class="is-hidden" data-header="H3" id="index-related-example"></a>Index related example<a class="button" href="#index-related-example"></a></h3>
+<p>Supposing we have the following index defined in the reference schema:</p>
+<div class="content-table-wrapper"><table>
+<tbody>
+<tr>
+<td>Index name</td>
+<td><code>permission_id</code></td>
+</tr>
+<tr>
+<td>Parent table</td>
+<td><code>alf_access_control_entry</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>permission_id</code>, <code>authority_id</code>, <code>allowed</code>, <code>applies</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>This index is specified in the schema reference file in this way (parts omitted for brevity):</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">table</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"alf_access_control_entry"</span>&gt;</span>
+  <span class="hljs-comment">&lt;!-- column definitions, primary keys and foreign keys ommitted --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">indexes</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">index</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"permission_id"</span> <span class="hljs-attr">unique</span>=<span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">columnnames</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>permission_id<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>authority_id<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>allowed<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>applies<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">columnnames</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">index</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- further index definitions ommitted --&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">indexes</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
+</code></pre>
+<p>When the target schema’s index is compared against this reference then firstly a list of candidate matches are produced. There can be more than one matching index in the target schema, in which case a redundant database object warning is issued.</p>
+<p>Candidate matches are produced dependent on object type. For indexes:</p>
+<ol>
+<li>If the parent table is the same and the index name is the same, then it is considered the same index.</li>
+<li>If the name is different but the parent table is the same and the columns indexed are the same, and in the same order, then it is is considered to be the same index.</li>
+</ol>
+<p>Taking the first scenario for matching and using the <code>permission_id</code> index defined in the example, then if the <code>permission_id</code> index in the target database has the <code>allowed</code> and <code>applies</code> columns in the reverse order than is expected, the log file would notify us of validation problems:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2012-01-31 11:24:24,280  WARN  [domain.schema.SchemaBootstrap] [RMI TCP Connection(11)-10.244.50.71]
+Schema validation found 2 potential problems, results written to:
+/tomcat/temp/Alfresco/Alfresco-PostgreSQLDialect-Validation-alf_-5903917616348258838.txt
+</code></pre>
+<p>The contents of the report file would look similar to the following:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Difference: expected index .alf_access_control_entry.permission_id.columnNames[2]="allowed",
+but was .alf_access_control_entry.permission_id.columnNames[2]="applies"
+Difference: expected index .alf_access_control_entry.permission_id.columnNames[3]="applies",
+but was .alf_access_control_entry.permission_id.columnNames[3]="allowed"
+</code></pre>
+<p>Each line shows a problem with a particular database property. Here it indicates that the property at the path <code>.alf_access_control_entry.permission_id.columnNames[2]</code> has the value <code>applies</code> but according to the reference schema should be allowed. The leading dot of the path can be ignored (the schema name would be present before the leading dot in the case of Oracle for example), then there is the table name <code>alf_access_control_entry</code>, the index name <code>permission_id</code> within that, and a zero-indexed list property within that. The third item (index 2) is the property at fault: <code>columnNames[2]</code>.</p>
+<p>Similarly, the next line indicates that the next item in the column name list, <code>columnNames[3]</code>, has the value <code>allowed</code> but was expected to be <code>applies</code>.</p>
+<h2 class="is-collected" data-originalid="validation"><a class="is-hidden" data-header="H2" id="validation"></a>Validation<a class="button" href="#validation"></a></h2>
+<p>The Schema Difference tool can use schema reference XML files to perform validation in addition to that performed by simple differencing.</p>
+<p>Validation allows the application of more complex rules than whether there is a difference between two property values. Validation is performed by <code>DbValidator</code> objects. A chain of <code>DbValidator</code> objects is associated with each database object in the reference schema. Each of these is executed in turn and given the chance to create validation errors based on the corresponding object in the target schema.</p>
+<p>If an index has not been given a specific name then the RDBMS will auto-generate one at creation time. This means that the reference schema cannot specify the exact name that the index in the target database will have. This would lead to schema differences being reported if it were not for the use of validators. A <code>NameValidator</code> can be specified for such an index:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">index</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SQL120116153558430"</span> <span class="hljs-attr">unique</span>=<span class="hljs-string">"true"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">validators</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">validator</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.util.schemacomp.validator.NameValidator"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"pattern"</span>&gt;</span>SQL[0-9]+<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">validator</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">validators</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">columnnames</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>ID<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">columnnames</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">index</span>&gt;</span>
+</code></pre>
+<p>This example is from a DB2 schema reference file <code>Schema-Reference-ALF.xml</code>) and indicates that although in the original reference schema the index was named <code>SQL120116153558430</code> any index having the appropriate parent table, column names (and column order) is valid as long as the name matches the regular expression <code>SQL[0-9]+</code>.</p>
+<p>When the validator is invoked, it checks that the name property of the index matches the supplied regular expression. In addition to this, the validator reports, when configured to, that it takes responsibility for the name property of the index. This stops the Schema Difference Tool from applying the differencing logic to the property. A <code>DbValidator</code> can choose to apply its validation in addition to the differencing logic by not taking sole responsibility for any properties. Conversely a validator can also take sole responsibility for an entire database object in which case no differencing logic is applied to any part of the object.</p>
+<p>A similar problem to the auto-generated name problem is when a database object is created automatically. DB2 creates indexes on the fly under certain circumstances. It is not known whether these indexes will exist at the time the Schema Difference Tool will be run. Furthermore, the indexes are an implementation detail for DB2 rather than an explicit declaration on how the schema should appear. To suppress such errors an <code>IgnoreObjectValidator</code> can be used - it takes responsibility for validation of the associated database object, but performs no actual validation.</p>
+<h3 class="is-collected" data-originalid="another-index-related-example"><a class="is-hidden" data-header="H3" id="another-index-related-example"></a>Another index related example<a class="button" href="#another-index-related-example"></a></h3>
+<p>Supposing an index is expected to be auto-generated and is defined in the schema reference file as:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">index</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SQL120116153558430"</span> <span class="hljs-attr">unique</span>=<span class="hljs-string">"true"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">validators</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">validator</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.util.schemacomp.validator.NameValidator"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"pattern"</span>&gt;</span>SQL[0-9]+<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">validator</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">validators</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">columnnames</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">columnname</span>&gt;</span>ID<span class="hljs-tag">&lt;/<span class="hljs-name">columnname</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">columnnames</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">index</span>&gt;</span>
+</code></pre>
+<p>Perhaps a specific unsupported upgrade path has introduced an unexpected schema change - it might not be a problem, but it is important that differences are highlighted so that a decision can be made on whether the difference represents a problem and whether a fix will need to be made. On running the Schema Difference Tool, the following might be observed in the log files:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2012-01-31 14:28:50,697  WARN  [domain.schema.SchemaBootstrap] [main] Schema validation found 1 potential problems, results written to:
+/tomcat/temp/Alfresco/Alfresco-DB2Dialect-Validation-Post-Upgrade-alf_-4048062354335481885.txt
+2012-01-31 14:28:54,682  INFO  [domain.schema.SchemaBootstrap] [main] Compared database schema with reference schema (all OK):
+class path resource [alfresco/dbscripts/create/org.hibernate.dialect.DB2Dialect/Schema-Reference-ACT.xml]
+</code></pre>
+<p>The ACT database object is as expected, but there is a difference between the target schema and the ALF (<code>alf_</code> prefixed database objects) schema reference. Looking at that file it can be seen that an index that is expected to have been auto-generated has been created with an explicit name:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Validation: index ALFUSER.ALF_ACCESS_CONTROL_ENTRY.SQL120131142718040.name="idx_alf_ace_auth" fails to match rule: name must match pattern 'SQL[0-9]+'
+</code></pre>
+<p>Specifically, the error report is stating that the index defined in the schema reference having the name <code>SQL120131142718040</code> belonging to the table <code>ALF_ACCESS_CONTROL_ENTRY</code> is expected to be named in the same way: prefixed with SQL then a string of one or more digits.</p>
+<p>In addition to automatic validation, validation can be manually invoked by use of the JMX interface.</p>
+<blockquote>
+<p><strong>Note:</strong> This is an enterprise only feature.</p>
+</blockquote>
+<p>The JMX category <strong>Alfresco</strong>, <strong>DatabaseInformation</strong>, <strong>SchemaValidator</strong> contains one operation:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">    void validateSchema()     
+</code></pre>
+<p>The operation takes no parameters and returns nothing. However, if the operation is invoked then validation will be performed and the log will show the results:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2012-01-31 14:51:46,770  INFO  [domain.schema.SchemaBootstrap] [RMI TCP Connection(13)-10.244.50.71] Compared database schema
+with reference schema (all OK): class path resource
+[alfresco/dbscripts/create/org.hibernate.dialect.PostgreSQLDialect/Schema-Reference-ALF.xml]
+2012-01-31 14:51:50,910  INFO  [domain.schema.SchemaBootstrap] [RMI TCP Connection(13)-10.244.50.71] Compared database schema
+with reference schema (all OK): class path resource
+[alfresco/dbscripts/create/org.hibernate.dialect.PostgreSQLDialect/Schema-Reference-ACT.xml]
+</code></pre>
+<p>In the example there were no problems found in the target schema.</p>
+</article></body></html>

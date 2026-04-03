@@ -1,0 +1,142 @@
+<html><head><title>Pagination</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Pagination</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>Some API endpoints return lists of objects, and to handle large datasets efficiently, they use pagination.<br/>
+Examples of endpoints using pagination: <a href="/reference/get-signature_requests-1" target="_self">List Signature Requests</a>, <a href="/reference/get-templates-1" target="_self">List Templates</a>, etc.</p>
+<p><em>Note: Not all listing endpoints support pagination. Refer to the API reference for specific details on each endpoint.</em></p>
+<p>This method allows seamless handling of large datasets, ensuring clarity and consistency in retrieving paginated results.</p>
+<br/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="️-how-pagination-works"></div><div class="heading-text">🛠️ How Pagination Works</div><a aria-label="Skip link to 🛠️ How Pagination Works" class="heading-anchor-icon fa fa-regular fa-anchor" href="#️-how-pagination-works"></a></h1>
+<p>Pagination is a method used to divide large sets of results into smaller, easier-to-handle chunks. In our API, each page can include <strong>up to 100 records</strong>.</p>
+<p>When an endpoint supports pagination, the response includes:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">data</span></code>: An array containing the requested results.</li>
+<li>A <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">meta</span></code> field: an object containing metadata about the response, including a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">next_cursor</span></code> key.</li>
+</ul>
+<p>The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">next_cursor</span></code> acts as a pointer to the next page of results. If it’s <strong>not null</strong>, it means there are more results available. You can use this cursor to fetch the next page of data.</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"meta"</span>: {
+    <span class="cm-property">"next_cursor"</span>: <span class="cm-string">"MTYzMDk0MDg3My43Nj..."</span>
+  },
+  <span class="cm-property">"data"</span>: [
+    <span class="cm-comment">// Results here</span>
+  ]
+}</div></code></pre></div></div>
+<p>If <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">next_cursor</span></code> is <strong>null</strong>, you have reached the end of the dataset:</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"meta"</span>: {
+    <span class="cm-property">"next_cursor"</span>: <span class="cm-atom">null</span>
+  },
+  <span class="cm-property">"data"</span>: [
+    <span class="cm-comment">// Results here</span>
+  ]
+}</div></code></pre></div></div>
+<br/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-fetching-the-next-page"></div><div class="heading-text">🔄 Fetching the Next Page</div><a aria-label="Skip link to 🔄 Fetching the Next Page" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-fetching-the-next-page"></a></h1>
+<p>To retrieve the next set of results:</p>
+<ol>
+<li>Extract the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">next_cursor</span></code> value from the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">meta</span></code> object in the response.</li>
+<li>Include it as a query parameter using <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">after</span></code> in your next API request.</li>
+</ol>
+<p><strong>Example API Query for the Next Page:</strong></p>
+<p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">GET /signature_requests?after=MTYzMDk0MDg3My43Nj...</span></code></p>
+<p>This approach ensures you can reliably retrieve the next batch of results.</p>
+<br/>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="adjusting-the-number-of-records-with-the-limit-parameter"></div><div class="heading-text">Adjusting the Number of Records with the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">limit</span></code> Parameter</div><a aria-label="Skip link to Adjusting the Number of Records with the ,[object Object], Parameter" class="heading-anchor-icon fa fa-regular fa-anchor" href="#adjusting-the-number-of-records-with-the-limit-parameter"></a></h3>
+<p>Some endpoints allow you to customize the number of records returned per page using the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">limit</span></code> query parameter.<br/>
+If no <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">limit</span></code> parameter is provided, the default limit is 100.</p>
+<br/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-real-example-retrieving-paginated-signature-requests"></div><div class="heading-text">📊 Real Example: Retrieving Paginated Signature Requests</div><a aria-label="Skip link to 📊 Real Example: Retrieving Paginated Signature Requests" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-real-example-retrieving-paginated-signature-requests"></a></h1>
+<p>In this example, we have a dataset with 101 Signature Requests. In order to retrieve all of them with the <a href="/reference/get-signature_requests-1" target="_self">List Signature Requests</a> endpoint, we will have to perform two queries. One to get the first 100 Signature Requests, then a second to get the remaining Signature Requests.</p>
+<p><strong>1) First query without using a cursor as parameter:</strong></p>
+<p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">GET /signature_requests</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"meta"</span>: {
+        <span class="cm-property">"next_cursor"</span>: <span class="cm-string">"MTY3MjY2NTc2MC42NDc2NzQgYTgwYTNkMjYtNzA3Ny00ZWMyLWEzMTMtNjk1MDdlOGRlZjQ1"</span>
+    },
+    <span class="cm-property">"data"</span>: [
+        {
+            <span class="cm-property">"approvers"</span>: [],
+            <span class="cm-property">"id"</span>: <span class="cm-string">"ac50edf7-076e-4f1b-b680-0797e6a1135d"</span>,
+            <span class="cm-property">"source"</span>: <span class="cm-string">"public_api"</span>,
+            <span class="cm-property">"status"</span>: <span class="cm-string">"draft"</span>,
+            <span class="cm-property">"name"</span>: <span class="cm-string">"The name of your Signature Request"</span>,
+            <span class="cm-property">"created_at"</span>: <span class="cm-string">"2023-01-03T10:37:32+00:00"</span>,
+            <span class="cm-property">"email_custom_note"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"ordered_signers"</span>: <span class="cm-atom">false</span>,
+            <span class="cm-property">"timezone"</span>: <span class="cm-string">"Europe/Paris"</span>,
+            <span class="cm-property">"reminder_settings"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"expiration_date"</span>: <span class="cm-string">"2023-07-03T21:59:00+00:00"</span>,
+            <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+            <span class="cm-property">"documents"</span>: [
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"c9e77f4e-60a6-4a0d-abc9-d8c210fa1521"</span>,
+                    <span class="cm-property">"nature"</span>: <span class="cm-string">"signable_document"</span>
+                }
+            ],
+            <span class="cm-property">"signers"</span>: [
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"3cd1a547-b207-4c29-a3b6-f98bb9997415"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                },
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"bb79a1d1-dcc1-45e8-9418-e864bf332ae1"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                },
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"a7bcd14d-7871-4af9-95dc-fbcdefc00fd7"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                }
+            ],
+            <span class="cm-property">"external_id"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"custom_experience_id"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"sender"</span>: <span class="cm-atom">null</span>
+        },
+      
+				<span class="cm-comment">//...+ 99 more Signature Requests</span>
+    ]
+}</div></code></pre></div></div>
+<p><strong>2) Then we will fetch the next result page using the cursor returned by the last query:</strong></p>
+<p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">GET /signature_requests?after=MTY3MjY2NTc2MC42NDc2NzQgYTgwYTNkMjYtNzA3Ny00ZWMyLWEzMTMtNjk1MDdlOGRlZjQ1</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"meta"</span>: {
+        <span class="cm-property">"next_cursor"</span>: <span class="cm-atom">null</span>
+    },
+    <span class="cm-property">"data"</span>: [
+        {
+            <span class="cm-property">"approvers"</span>: [],
+            <span class="cm-property">"id"</span>: <span class="cm-string">"aac08775-440e-4514-a14e-bf330f6dd74d"</span>,
+            <span class="cm-property">"source"</span>: <span class="cm-string">"public_api"</span>,
+            <span class="cm-property">"status"</span>: <span class="cm-string">"draft"</span>,
+            <span class="cm-property">"name"</span>: <span class="cm-string">"The name of your Signature Request"</span>,
+            <span class="cm-property">"created_at"</span>: <span class="cm-string">"2023-01-02T10:10:32+00:00"</span>,
+            <span class="cm-property">"email_custom_note"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"ordered_signers"</span>: <span class="cm-atom">false</span>,
+            <span class="cm-property">"timezone"</span>: <span class="cm-string">"Europe/Paris"</span>,
+            <span class="cm-property">"reminder_settings"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"expiration_date"</span>: <span class="cm-string">"2023-07-02T21:59:00+00:00"</span>,
+            <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+            <span class="cm-property">"documents"</span>: [
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"04ee8759-4fce-4f1f-8e9e-6a4b0e7f2461"</span>,
+                    <span class="cm-property">"nature"</span>: <span class="cm-string">"signable_document"</span>
+                }
+            ],
+            <span class="cm-property">"signers"</span>: [
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"4c3bf3ee-474e-4cb0-ba8f-897d5b330fde"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                },
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"44414f9f-f814-448f-8044-cb8e20f6c46b"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                },
+                {
+                    <span class="cm-property">"id"</span>: <span class="cm-string">"f537b1ea-e4f1-4fc7-9347-dada5d9ff049"</span>,
+                    <span class="cm-property">"status"</span>: <span class="cm-string">"initiated"</span>
+                }
+            ],
+            <span class="cm-property">"external_id"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"custom_experience_id"</span>: <span class="cm-atom">null</span>,
+            <span class="cm-property">"sender"</span>: <span class="cm-atom">null</span>
+        }
+    ]
+}</div></code></pre></div></div>
+<p>The meta data <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">next_cursor</span></code> is now <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code>, which means that there is no record left.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

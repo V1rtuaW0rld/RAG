@@ -1,0 +1,402 @@
+<html><head><title>
+      Alfresco Docs - Data Lists Extension Point
+    </title></head><body><article>
+<p>Data lists are records of data stored in the repository as nodes. There are a number of data list types available but 
+custom ones can also be implemented.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Data Lists are useful when we have content that is not necessary associated with a file, such as a to-do list. 
+This data is more like a database record than a content file with associated metadata. Out-of-the box Content Services 
+comes with a number of data lists that are ready to be used:</p>
+<ul>
+<li><strong>Contact List</strong> - Contacts list including first name, last name, full name, email, job title, phone (office), phone (mobile).</li>
+<li><strong>Event Agenda</strong> - Manage event agenda items including session names, presenters, start and end times.</li>
+<li><strong>Event List</strong> - Events list including title, description, location, start and end date/time.</li>
+<li><strong>Issue List</strong> - Issues list including ID, status, priority, description, due data, comments, assign to, related issues.</li>
+<li><strong>Location List</strong> - Locations/Addresses list</li>
+<li><strong>Meeting Agenda</strong> - Manage meeting agenda items including description, owner, allocated time.</li>
+<li><strong>To Do List</strong> - A simple to do list with optional assignee.</li>
+<li><strong>Task List (Simple)</strong> - Simple tasks list including title, description, due date, priority, status, comments.</li>
+<li><strong>Task List (Advanced)</strong> - Advanced tasks list including title, description, start and end dates, priority, status, comments, assignees and attachments.</li>
+</ul>
+<p>As we can see, there are quite a few data lists available. If none of them is suitable for your application, then a 
+custom data list can be implemented.</p>
+<p>Before implementing a custom data list it is good to know a little bit about how they are stored in the repository. 
+Let’s say we have a site called Test, and in it we have created a new instance of the To Do data list called ‘My To-do list’. 
+We have then added two items to the list so it looks something like this:</p>
+<p></p>
+<p>If we now use the Node Browser to have a look at how this data list is stored in the repository, then we will see something like this:</p>
+<p></p>
+<p>The two to-do data list items are stored as <code>dl:todoList</code> types, which extends the <code>dl:dataListItem</code> type, which in 
+turn extends the <code>cm:content</code> type. The <code>dl:dataList</code> node that contains these items knows that they should be of the 
+<code>dl:todoList</code> type via the <code>dl:dataListItemType</code> property value.</p>
+<p>The <code>dl:dataList</code> type extends the <code>cm:folder</code> type. So this is actually similar to a folder containing content less files 
+(content items without the file and just metadata).</p>
+<p>The only thing we need to do when creating a custom data list is to define a new type that extends the <code>dl:dataListItem</code> 
+type. As you have probably figured out, a custom data list is defined as a type in a <a href="/content-services/5.2/develop/repo-ext-points/content-model/">content model</a>.</p>
+<p>Let’s say we want to keep a list of projects that we are currently working on, then the content model type definition 
+would look like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">model</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:datalistModel"</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Optional meta-data about the model --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>ACME Data List Content model<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">author</span>&gt;</span>Martin Bergljung<span class="hljs-tag">&lt;/<span class="hljs-name">author</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">imports</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- Import Alfresco Dictionary Definitions --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"d"</span>/&gt;</span>
+        <span class="hljs-comment">&lt;!-- Import Alfresco Content Domain Model Definitions --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"cm"</span>/&gt;</span>
+        <span class="hljs-comment">&lt;!-- Import Alfresco Data List Model Definitions --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/datalist/1.0"</span>   <span class="hljs-attr">prefix</span>=<span class="hljs-string">"dl"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">imports</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Custom namespace for the ACME company Data Lists--&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">namespaces</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.acme.org/model/datalist/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"acmedl"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">namespaces</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">types</span>&gt;</span>
+        <span class="hljs-comment">&lt;!--
+            Data List Item Type for the custom project list
+            --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectListItem"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Project List Item<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>dl:dataListItem<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectName"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:text<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectNumber"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:int<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectDescription"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:text<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectStartDate"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:date<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectActive"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:boolean<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">default</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">default</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">associations</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">association</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"acmedl:projectMember"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">source</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">many</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">many</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">source</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">target</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">class</span>&gt;</span>cm:person<span class="hljs-tag">&lt;/<span class="hljs-name">class</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">many</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">many</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">target</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">association</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">associations</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">types</span>&gt;</span>
+
+<span class="hljs-tag">&lt;/<span class="hljs-name">model</span>&gt;</span>
+</code></pre>
+<p>Here we are defining a new data list item type called <code>acmedl:projectListItem</code> with a number of properties and an 
+association to the project members. This is just straight forward custom <a href="/content-services/5.2/develop/repo-ext-points/content-model/">content model</a> definitions.</p>
+<p>We haven’t given any of the properties or the association a title so we add a resource file with labels for the 
+content model (called for example <code>datalist-model.properties</code>):</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">acmedl_datalistModel.property.acmedl_projectName.title=Name
+acmedl_datalistModel.property.acmedl_projectNumber.title=Number
+acmedl_datalistModel.property.acmedl_projectDescription.title=Description
+acmedl_datalistModel.property.acmedl_projectStartDate.title=Start Date
+acmedl_datalistModel.property.acmedl_projectActive.title=Active
+acmedl_datalistModel.association.acmedl_projectMember.title=Members
+</code></pre>
+<p>Content model definition and labels are bootstrapped on the repository side as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.customdatalist.dictionaryBootstrap"</span>
+          <span class="hljs-attr">parent</span>=<span class="hljs-string">"dictionaryModelBootstrap"</span>
+          <span class="hljs-attr">depends-on</span>=<span class="hljs-string">"dictionaryBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"models"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-comment">&lt;!-- Bootstrap Data List Model --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/module/${project.artifactId}/model/content-model.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"labels"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-comment">&lt;!-- Bootstrap Resource Bundles for data list type and properties --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/module/${project.artifactId}/messages/datalist-model<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The Share application will ask the repository for these titles when putting together the data list user interface. 
+The Share side need to however be configured with one form to be used when creating project list items and one form 
+to be used when editing project list items.</p>
+<p>This is done in <code>share-config-custom.xml</code> as usual:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">alfresco-config</span>&gt;</span>
+    <span class="hljs-comment">&lt;!--
+        acmedl:projectListItem type create form config
+        --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"model-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"acmedl:projectListItem"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- Create item form --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectName"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectNumber"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectDescription"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectStartDate"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectActive"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectMember"</span> /&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">create-form</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"../data-lists/forms/dataitem.ftl"</span> /&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!--
+        acmedl:projectListItem type edit form config
+    --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"acmedl:projectListItem"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectName"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectNumber"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectDescription"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectStartDate"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectActive"</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acmedl:projectMember"</span> /&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">edit-form</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"../data-lists/forms/dataitem.ftl"</span> /&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">alfresco-config</span>&gt;</span>
+</code></pre>
+<p>If you want a special appearance for a field then use the standard form configuration alternatives as explained in the 
+<a href="/content-services/5.2/develop/repo-ext-points/content-model/">content model</a> section.</p>
+<p>Now when we got the Data List up and running it is likely that we want to populate it. Maybe there is data in an external 
+system that we want to populate the data list with, or we might just want to use a script to populate it in a repeatable 
+and quick way.</p>
+<p>One way of doing this is via a <a href="/content-services/5.2/develop/repo-ext-points/web-scripts/">Repository Web Script</a>. Let’s create a simple 
+Web Script that creates and populates the Project List we created above via both Java and JavaScript.</p>
+<p>The descriptor looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Create Data List<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Create Data List shows how to programmatically create a Data List instance with an item.<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/tutorial/createdatalist<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"html"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">family</span>&gt;</span>Alfresco Tutorials<span class="hljs-tag">&lt;/<span class="hljs-name">family</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>The JavaScript controller creates and populates a Project List like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// Get/Create data list container</span>
+<span class="hljs-keyword">var</span> site = companyhome.childByNamePath(<span class="hljs-string">"Sites/swsdp"</span>);
+<span class="hljs-keyword">var</span> dataListContainer = <span class="hljs-string">"dataLists"</span>;
+<span class="hljs-keyword">var</span> dataLists = site.childByNamePath(dataListContainer);
+<span class="hljs-keyword">if</span> (!dataLists) {
+    <span class="hljs-keyword">var</span> dataLists = site.createNode(dataListContainer, <span class="hljs-string">"cm:folder"</span>);
+    <span class="hljs-keyword">var</span> dataListProps = <span class="hljs-keyword">new</span> <span class="hljs-built_in">Array</span>(<span class="hljs-number">1</span>);
+    dataListProps[<span class="hljs-string">"st:componentId"</span>] = dataListContainer;
+    dataLists.addAspect(<span class="hljs-string">"st:siteContainer"</span>, dataListProps);
+}
+
+<span class="hljs-keyword">var</span> projectListName = <span class="hljs-string">"projectListB"</span>;
+<span class="hljs-keyword">var</span> projectList = dataLists.childByNamePath(projectListName);
+<span class="hljs-keyword">if</span> (!projectList) {
+    <span class="hljs-keyword">var</span> projectListItemType = <span class="hljs-string">"acmedl:projectListItem"</span>;
+
+    <span class="hljs-comment">// Create a Project List</span>
+    projectList = dataLists.createNode(projectListName, <span class="hljs-string">"dl:dataList"</span>);
+    projectList.properties[<span class="hljs-string">"dl:dataListItemType"</span>] = projectListItemType;
+    projectList.save();
+    <span class="hljs-keyword">var</span> projectListProps = [];
+    projectListProps[<span class="hljs-string">"cm:title"</span>] = <span class="hljs-string">"Project List B"</span>;
+    projectListProps[<span class="hljs-string">"cm:description"</span>] = <span class="hljs-string">"Another project list generated by a javascript."</span>;
+    projectList.addAspect(<span class="hljs-string">"cm:titled"</span>, projectListProps);
+
+    <span class="hljs-comment">// Add an item to the project list</span>
+    <span class="hljs-keyword">var</span> startDate = <span class="hljs-keyword">new</span> <span class="hljs-built_in">Date</span>();
+    startDate.setDate(startDate.getDate() + <span class="hljs-number">30</span>);
+    <span class="hljs-keyword">var</span> project = projectList.createNode(<span class="hljs-literal">null</span>, projectListItemType);
+    project.properties[<span class="hljs-string">"acmedl:projectName"</span>] = <span class="hljs-string">"Project B1"</span>;
+    project.properties[<span class="hljs-string">"acmedl:projectNumber"</span>] = <span class="hljs-string">"1"</span>;
+    project.properties[<span class="hljs-string">"acmedl:projectDescription"</span>] = <span class="hljs-string">"Project B1 handling important stuff"</span>;
+    project.properties[<span class="hljs-string">"acmedl:projectStartDate"</span>] = startDate;
+    project.properties[<span class="hljs-string">"acmedl:projectActive"</span>] = <span class="hljs-literal">true</span>;
+    project.save();
+
+    <span class="hljs-comment">// Setup admin user as project member</span>
+    <span class="hljs-keyword">var</span> adminUser = people.getPerson(<span class="hljs-string">"admin"</span>);
+    project.createAssociation(adminUser, <span class="hljs-string">"acmedl:projectMember"</span>);
+
+    model.msg2 = <span class="hljs-string">"Created Data List: Project List B"</span>;
+} <span class="hljs-keyword">else</span> {
+    model.msg2 = <span class="hljs-string">"Did not create Data List: Project List B already exists"</span>;
+}
+</code></pre>
+<p>Working with data list from JavaScript on the server side is the same thing as working with nodes. To create a data list 
+and add items to it means creating a number of nodes. The above code also shows how to create the site’s data list 
+container if it does not exist.</p>
+<p>We can do the same thing in a Java Web Script controller:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CreateDataListWebScript</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span> </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">static</span> String NAMESPACE_URI = <span class="hljs-string">"http://www.acme.org/model/datalist/1.0"</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String DATA_LIST_SITE_CONTAINER = <span class="hljs-string">"dataLists"</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> QName ACMEDL_PROJECT_LIST_ITEM_TYPE = QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectListItem"</span>);
+
+    <span class="hljs-keyword">private</span> ServiceRegistry serviceRegistry;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+        <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> Map&lt;String, Object&gt; <span class="hljs-title">executeImpl</span><span class="hljs-params">(
+            WebScriptRequest req, Status status, Cache cache)</span> </span>{
+        Map&lt;String, Object&gt; model = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+
+        <span class="hljs-comment">// Name of the out-of-the-box Sample site (Web Site Design Project)</span>
+        String siteShortName = <span class="hljs-string">"swsdp"</span>;
+
+        <span class="hljs-comment">// Name of the data list we are about to create</span>
+        String dataListName = <span class="hljs-string">"projectListA"</span>;
+
+        <span class="hljs-comment">// Get or create the site data list container (assumes that the site exists)</span>
+        <span class="hljs-keyword">if</span> (!serviceRegistry.getSiteService().hasContainer(siteShortName, DATA_LIST_SITE_CONTAINER)) {
+            serviceRegistry.getSiteService().createContainer(siteShortName, DATA_LIST_SITE_CONTAINER,
+                    ContentModel.TYPE_CONTAINER, <span class="hljs-keyword">null</span>);
+        }
+        NodeRef dataListContainerNodeRef = serviceRegistry.getSiteService().getContainer(
+                siteShortName, DATA_LIST_SITE_CONTAINER);
+
+        <span class="hljs-comment">// Check that the data list name is not already used</span>
+        <span class="hljs-keyword">if</span> (serviceRegistry.getNodeService().getChildByName(
+                dataListContainerNodeRef, ContentModel.ASSOC_CONTAINS, dataListName) == <span class="hljs-keyword">null</span>) {
+            Map&lt;QName, Serializable&gt; properties = <span class="hljs-keyword">new</span> HashMap&lt;QName, Serializable&gt;();
+
+            <span class="hljs-comment">// Create the data list</span>
+            properties.put(ContentModel.PROP_NAME, dataListName);
+            properties.put(ContentModel.PROP_TITLE, <span class="hljs-string">"Project List A"</span>);
+            properties.put(ContentModel.PROP_DESCRIPTION, <span class="hljs-string">"A list of projects that has names starting with A"</span>);
+            properties.put(DataListModel.PROP_DATALIST_ITEM_TYPE, <span class="hljs-string">"acmedl:"</span> + ACMEDL_PROJECT_LIST_ITEM_TYPE.getLocalName());
+            NodeRef datalistNodeRef = serviceRegistry.getNodeService().createNode(
+                    dataListContainerNodeRef,
+                    ContentModel.ASSOC_CONTAINS,
+                    QName.createQName(<span class="hljs-string">"cm:projectListA"</span>),
+                    DataListModel.TYPE_DATALIST,
+                    properties).getChildRef();
+
+            <span class="hljs-comment">// Create a data list item</span>
+            properties.clear();
+            properties.put(QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectName"</span>), <span class="hljs-string">"Project A1"</span>);
+            properties.put(QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectNumber"</span>), <span class="hljs-string">"1"</span>);
+            properties.put(QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectDescription"</span>), <span class="hljs-string">"Project A1 handling important stuff"</span>);
+            GregorianCalendar startDate = <span class="hljs-keyword">new</span> GregorianCalendar(<span class="hljs-number">2016</span>, <span class="hljs-number">8</span>, <span class="hljs-number">5</span>, <span class="hljs-number">12</span>, <span class="hljs-number">0</span>);
+            properties.put(QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectStartDate"</span>), startDate);
+            properties.put(QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectActive"</span>), <span class="hljs-keyword">true</span>);
+            NodeRef projectANodeRef = serviceRegistry.getNodeService().createNode(
+                    datalistNodeRef, ContentModel.ASSOC_CONTAINS,
+                    QName.createQName(<span class="hljs-string">"cm:projectA1"</span>),
+                    ACMEDL_PROJECT_LIST_ITEM_TYPE,
+                    properties).getChildRef();
+
+            <span class="hljs-comment">// Setup admin user as project member</span>
+            NodeRef adminUserNodeRef = serviceRegistry.getPersonService().getPerson(<span class="hljs-string">"admin"</span>);
+            serviceRegistry.getNodeService().createAssociation(projectANodeRef, adminUserNodeRef,
+                    QName.createQName(NAMESPACE_URI, <span class="hljs-string">"projectMember"</span>));
+
+            model.put(<span class="hljs-string">"msg"</span>, <span class="hljs-string">"Created Data List: Project List A"</span>);
+        } <span class="hljs-keyword">else</span> {
+            model.put(<span class="hljs-string">"msg"</span>, <span class="hljs-string">"Did not create Data List: Project List A already exists"</span>);
+        }
+
+        <span class="hljs-keyword">return</span> model;
+    }
+</code></pre>
+<p>Here we use the site service to check for the data list container and then the node service to create the different nodes.</p>
+<p>We might also want to be able to populate data lists remotely. We can easily do this via CMIS. Let’s say we got an 
+Event data list already created and we want to populate it with some items.</p>
+<p>Here is sample code for how to do that for an Event data list:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String SECONDARY_OBJECT_TYPE_IDS_PROP_NAME = <span class="hljs-string">"cmis:secondaryObjectTypeIds"</span>;
+
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">boolean</span> <span class="hljs-title">populateEventDataList</span><span class="hljs-params">(Session session, String eventDataListDesc)</span> </span>{
+    <span class="hljs-comment">// Get available DataLists in the out-of-the-box Sample site (Web Site Design Project)&lt;/pre&gt;</span>
+    Folder dataLists = (Folder) session.getObjectByPath(<span class="hljs-string">"/sites/swsdp/dataLists"</span>);
+
+    <span class="hljs-comment">// Iterate through the found data lists until we find the one we want to work with</span>
+    Iterator&lt;CmisObject&gt; it = dataLists.getChildren().iterator();
+    Folder dataList = <span class="hljs-keyword">null</span>;
+    <span class="hljs-keyword">while</span> (it.hasNext()) {
+        CmisObject obj = it.next();
+        <span class="hljs-keyword">if</span> (obj.getDescription().compareToIgnoreCase(eventDataListDesc) == <span class="hljs-number">0</span>) {
+            dataList = (Folder)obj;
+        }
+    }
+    <span class="hljs-keyword">if</span> (dataList == <span class="hljs-keyword">null</span>) {
+        <span class="hljs-comment">// Could not find data list, create it via Share site first</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">false</span>;
+    }
+
+    <span class="hljs-comment">// Define the aspect that contains the titled and description properties, can be added as secondary type</span>
+    List&lt;Object&gt; aspects = <span class="hljs-keyword">new</span> ArrayList&lt;Object&gt;();
+    aspects.add(<span class="hljs-string">"P:cm:titled"</span>);
+    aspects.add(<span class="hljs-string">"P:cm:attachable"</span>); <span class="hljs-comment">// Mandatory</span>
+
+    <span class="hljs-comment">// Add an item to the "Event" data list</span>
+    Map&lt;String, Object&gt; properties = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+    properties.put(PropertyIds.OBJECT_TYPE_ID, <span class="hljs-string">"D:dl:event"</span>);
+    String eventName = <span class="hljs-string">"Summer Olympics"</span>;
+    properties.put(<span class="hljs-string">"cmis:name"</span>, eventName);
+    properties.put(SECONDARY_OBJECT_TYPE_IDS_PROP_NAME, aspects);
+    properties.put(<span class="hljs-string">"cm:title"</span>, eventName);
+    properties.put(<span class="hljs-string">"cm:description"</span>, <span class="hljs-string">"The 2016 Summer Olympics, officially known as the Games of the XXXI Olympiad"</span>);
+    properties.put(<span class="hljs-string">"dl:eventNote"</span>, <span class="hljs-string">"Some notes"</span>);
+    GregorianCalendar eventStartDate = <span class="hljs-keyword">new</span> GregorianCalendar(<span class="hljs-number">2016</span>,<span class="hljs-number">8</span>,<span class="hljs-number">5</span>,<span class="hljs-number">12</span>,<span class="hljs-number">0</span>);
+    properties.put(<span class="hljs-string">"dl:eventStartDate"</span>, eventStartDate);
+    GregorianCalendar eventEndDate = <span class="hljs-keyword">new</span> GregorianCalendar(<span class="hljs-number">2016</span>,<span class="hljs-number">8</span>,<span class="hljs-number">21</span>,<span class="hljs-number">20</span>,<span class="hljs-number">0</span>);
+    properties.put(<span class="hljs-string">"dl:eventEndDate"</span>, eventEndDate);
+    properties.put(<span class="hljs-string">"dl:eventLocation"</span>, <span class="hljs-string">"Rio de Janeiro"</span>);
+    properties.put(<span class="hljs-string">"dl:eventRegistrations"</span>, <span class="hljs-string">"Some Regs"</span>);
+    ObjectId newItemId = session.createItem(properties, dataList);
+
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">true</span>;
+}
+</code></pre>
+<p>The <code>populateEventDataList</code> method takes a parameter with the description of the event data list that we want to populate.</p>
+<p>Note that all code examples assume that we are populating data lists in the out-of-the-box site “Web Site Design Project” 
+with short-name <code>swsdp</code>.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li>Data List Model Definition: <code>tomcat/shared/classes/alfresco/extension/myContentModel.xml</code> (File name can be anything you like as long as you refer to it in the Spring context file)</li>
+<li>Data List Model and Labels Bootstrap: <code>tomcat/shared/classes/alfresco/extension/my-content-model-context.xml</code> (File name has to end in -context.xml to be picked up as Spring Bean context file)</li>
+<li>Share UI configuration: <code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code></li>
+</ul>
+<p>These file locations are untouched by re-deployments and upgrades.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li>Data List Model Definition: <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/model/content-model.xml</code></li>
+<li>Data List Model and Labels Bootstrap: <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/bootstrap-context.xml</code></li>
+<li>Data List Model Labels: <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/messages/datalist-model.properties</code></li>
+<li>Share UI configuration: <code>aio/share-jar/src/main/resources/META-INF/share-config-custom.xml</code></li>
+</ul>
+<p>To implement and deploy a data list model with full UI support you need both a repository JAR and a Share JAR project.</p>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/using/sites/features/#data-lists">How to use the Data Lists from a site in Alfresco Share</a></li>
+<li><a href="/content-services/5.2/develop/repo-ext-points/content-model/">Content Models</a> - data lists are a type of content model, read all about content models here</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-data-list-repo" target="_blank">Data List model implementation</a> - repository Module with data list content model and sample Web Script code for how to programmatically populate data lists</li>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-data-list-share" target="_blank">Share UI configuration for the Data List</a> - Share Module with UI config</li>
+</ul>
+</article></body></html>

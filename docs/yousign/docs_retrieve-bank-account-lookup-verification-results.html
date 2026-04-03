@@ -1,0 +1,70 @@
+<html><head><title>Retrieve Bank Account Verification results</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Retrieve Bank Account Verification results</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>On this page, you will learn how to retrieve detailed information about a processed Bank Account Verification.​</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="get-bank-account-verification-results-via-webhooks"></div><div class="heading-text">Get Bank Account Verification results via Webhooks</div><a aria-label="Skip link to Get Bank Account Verification results via Webhooks" class="heading-anchor-icon fa fa-regular fa-anchor" href="#get-bank-account-verification-results-via-webhooks"></a></h1>
+<p>Webhooks provide an efficient way to get notified when a Bank Account Verification has been completed, and to retrieve the related verification results.<br/>
+For more details on setting up and managing Webhooks, please refer to <a href="/docs/webhooks" target="_self">this dedicated section</a>.</p>
+<p>To receive those notifications, subscribe to the following event:</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th>Event</th><th>Description</th></tr></thead><tbody><tr><td><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">verification.bank_account_lookup.done</span></code></td><td>Triggered when a bank account verification is complete</td></tr></tbody></table></div></div>
+<p>Example Webhook Payload for a verified Bank Account Verification:</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"event_id"</span>: <span class="cm-string">"57ec86c3-23b4-4720-aaf6-535e46347a94"</span>,
+    <span class="cm-property">"event_name"</span>: <span class="cm-string">"verification.bank_account_lookup.done"</span>,
+    <span class="cm-property">"event_time"</span>: <span class="cm-string">"1348177752"</span>,
+    <span class="cm-property">"subscription_id"</span>: <span class="cm-string">"d09f0367-d80a-309c-a2ed-7083991fc564"</span>,
+    <span class="cm-property">"subscription_description"</span>: <span class="cm-string">"A great webhook"</span>,
+    <span class="cm-property">"sandbox"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"data"</span>: {
+        <span class="cm-property">"bank_account_lookup"</span>: {
+            <span class="cm-property">"id"</span>: <span class="cm-string">"dd507dfa-cac6-48be-ae5e-0754b552e96b"</span>,
+            <span class="cm-property">"workspace_id"</span>: <span class="cm-string">"090b4f7e-25e8-423d-9387-741f6188ba7a"</span>,
+            <span class="cm-property">"created_at"</span>: <span class="cm-string">"2025-03-24T13:32:26+00:00"</span>,
+            <span class="cm-property">"updated_at"</span>: <span class="cm-string">"2025-03-24T13:32:46+00:00"</span>,
+            <span class="cm-property">"status"</span>: <span class="cm-string">"verified"</span>,
+	          <span class="cm-property">"status_codes"</span>: [],
+  	        <span class="cm-property">"extracted_from_document"</span> : {
+							<span class="cm-property">"iban"</span>:<span class="cm-atom">null</span>
+						}
+
+        }
+    }
+}</div></code></pre></div></div>
+<p>For more information on the statuses and error codes, refer to <a href="/docs/follow-bank-account-lookup-verification-status" target="_self">this section</a>.</p>
+<br/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="retrieve-detailed-bank-account-verification-results"></div><div class="heading-text">Retrieve detailed Bank Account Verification results</div><a aria-label="Skip link to Retrieve detailed Bank Account Verification results" class="heading-anchor-icon fa fa-regular fa-anchor" href="#retrieve-detailed-bank-account-verification-results"></a></h1>
+<p>You can also obtain detailed verification results by calling a dedicated endpoint, with the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">id</span></code> returned when <a href="/reference/post-verifications-bank_account_lookups" target="_self">requesting a Bank Account Verification</a>:</p>
+<p><strong>GET</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/verifications/bank_account_lookups/{id}</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"id"</span>: <span class="cm-string">"dd507dfa-cac6-48be-ae5e-0754b552e96b"</span>,
+    <span class="cm-property">"workspace_id"</span>: <span class="cm-string">"090b4f7e-25e8-423d-9387-741f6188ba7a"</span>,
+    <span class="cm-property">"created_at"</span>: <span class="cm-string">"2025-03-24T13:32:26+00:00"</span>,
+    <span class="cm-property">"updated_at"</span>: <span class="cm-string">"2025-03-24T13:32:46+00:00"</span>,
+    <span class="cm-property">"status"</span>: <span class="cm-string">"verified"</span>,
+  	<span class="cm-property">"status_codes"</span>: [],
+		<span class="cm-property">"extracted_from_document"</span> : {
+				<span class="cm-property">"iban"</span>:<span class="cm-atom">null</span>
+		}
+
+}</div></code></pre></div></div>
+<p>Similar to the webhook, you will receive the verification status and any associated error codes if the verification was not <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">verified</span></code>. For more information on the statuses and error codes, refer to <a href="/docs/follow-bank-account-lookup-verification-status" target="_self">this section</a>.</p>
+<br/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="list-all-bank-account-verification-requests"></div><div class="heading-text">List all Bank Account Verification requests</div><a aria-label="Skip link to List all Bank Account Verification requests" class="heading-anchor-icon fa fa-regular fa-anchor" href="#list-all-bank-account-verification-requests"></a></h1>
+<p>To retrieve a list of all verification requests, you can call <a href="/reference/get-verifications-bank_account_lookups" target="_self">the following endpoint</a>. You can filter by status or paginate the results based on your needs:</p>
+<p><strong>GET</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/verifications/bank_account_lookups</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"meta"</span>: {
+        <span class="cm-property">"next_cursor"</span>: <span class="cm-atom">null</span>
+    },
+    <span class="cm-property">"data"</span>: [
+        {
+            <span class="cm-property">"id"</span>: <span class="cm-string">"8222ffef-99ef-4b1f-9a1d-013389866974"</span>,
+            <span class="cm-property">"workspace_id"</span>: <span class="cm-string">"090b4f7e-25e8-423d-9387-741f6188ba7a"</span>,
+            <span class="cm-property">"created_at"</span>: <span class="cm-string">"2025-01-28T15:32:55+00:00"</span>,
+            <span class="cm-property">"updated_at"</span>: <span class="cm-string">"2025-01-28T15:33:15+00:00"</span>,
+            <span class="cm-property">"status"</span>: <span class="cm-string">"failed"</span>,
+            <span class="cm-property">"status_codes"</span>: [
+                <span class="cm-string">"BALV_1501"</span>
+            ],
+						<span class="cm-property">"extracted_from_document"</span> : {
+							<span class="cm-property">"iban"</span>:<span class="cm-atom">null</span>
+						}
+        }
+    ]
+}</div></code></pre></div></div></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 3 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

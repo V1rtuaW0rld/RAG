@@ -1,0 +1,782 @@
+<html><head><title>
+      Alfresco Docs - Content models
+    </title></head><body><article>
+<p>Use this information to create and manage custom models in Alfresco Share using the Model Manager.</p>
+<blockquote>
+<p><strong>Note:</strong> A <a href="/content-services/5.2/tutorial/model/">tutorial</a> for using the Model Manager is also available.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="introduction"><a class="is-hidden" data-header="H2" id="introduction"></a>Introduction<a class="button" href="#introduction"></a></h2>
+<p>The Model Manager is a user-friendly tool that enables you to add custom types, aspects, and properties to your models. Content Services provides several out-of-the-box content models for specifying the core content types in the repository.</p>
+<p>The Model Manager is available to users in the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group. To create or edit a model you must be a member of this group. By default, the System Administrator is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> group and can create models.</p>
+<p><strong>Note:</strong> The Model Manager does not allow editing existing dynamic models and content models that have been configured in XML and bootstrapped through Spring (static models).</p>
+<h3 class="is-collected" data-originalid="models"><a class="is-hidden" data-header="H3" id="models"></a>Models<a class="button" href="#models"></a></h3>
+<p>A model is a fundamental building block of the content repository that provides a foundation for structuring content and working with content. A model has the following characteristics:</p>
+<ul>
+<li>It describes the data being stored.</li>
+<li>It allows the management of content metadata by applying custom types or aspects to the content and folders.</li>
+<li>It is uniquely identified by its defined Namespace, Prefix, and Name.</li>
+<li>It is defined using a small set of building blocks: custom types, aspects, properties, and constraints.</li>
+</ul>
+<p></p>
+<h3 class="is-collected" data-originalid="custom-types"><a class="is-hidden" data-header="H3" id="custom-types"></a>Custom types<a class="button" href="#custom-types"></a></h3>
+<p>A custom type enumerates the properties and relationships that a file of that type can support. Typically, types represents nodes with support for properties and the ability to inherit the definition of a parent type. <code>Content</code> and <code>Folder</code> are the two important types defined out-of-the-box.</p>
+<h3 class="is-collected" data-originalid="aspects"><a class="is-hidden" data-header="H3" id="aspects"></a>Aspects<a class="button" href="#aspects"></a></h3>
+<p>An <a href="/content-services/5.2/config/repository/#about-aspects">aspect</a> is a collection of properties that can encapsulate both data and behavior, providing a flexible tool for modeling content. Aspects add extra functionality and properties to the models by attaching them to custom types. A file must be of a single type, but may have one or more aspects attached to it. By default, the content repository comprises of some out-of-the-box aspects, such as Classifiable, Versionable, and so on.</p>
+<h3 class="is-collected" data-originalid="properties"><a class="is-hidden" data-header="H3" id="properties"></a>Properties<a class="button" href="#properties"></a></h3>
+<p>Properties are metadata which describes the content. For example, <code>Author</code> is a property which specifies the person who wrote the content.</p>
+<h3 class="is-collected" data-originalid="constraints"><a class="is-hidden" data-header="H3" id="constraints"></a>Constraints<a class="button" href="#constraints"></a></h3>
+<p>Constraints control the input property values. For example, you can specify that the author name must not be more than 40 characters in length.</p>
+<h2 class="is-collected" data-originalid="create-a-content-model"><a class="is-hidden" data-header="H2" id="create-a-content-model"></a>Create a content model<a class="button" href="#create-a-content-model"></a></h2>
+<p>You can create new models using the Model Manager.</p>
+<blockquote>
+<p><strong>Note:</strong> Field names should not start with a number due to the design of <a href="https://solr.apache.org/guide/6_6/defining-fields.html#DefiningFields-FieldPropertiess" target="_blank">Solr</a>.</p>
+</blockquote>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Create Model</strong>.</p>
+</li>
+<li>
+<p>Enter the details for the new model:</p>
+<ol>
+<li>
+<p>Enter a namespace for the model.</p>
+<p>Namespaces provide a way to specify globally unique names for definitions within content models. All custom types, aspects, and properties have names which are made unique across the repository by using a namespace specific to the model. Using namespaces prevents name collisions when the models are shared across repositories. A namespace is composed of a URI and a prefix.</p>
+<p>Only alphanumeric characters or a URI, for example, <code>http://www.mycompany.com/model/mynamespace/1.0</code>, are allowed. Do not use spaces or special characters.</p>
+<p>The namespace value <strong>must</strong> be unique within Content Services.</p>
+</li>
+<li>
+<p>Enter a short prefix for the model.</p>
+<p>A prefix is an abbreviation for the namespace identifier (URI), which is typically quite long. For example, if the namespace URI is <code>http://example.org/contentmodels</code> and the associated prefix is <code>ex</code>, then the name <code>ex:customtype</code> means that <code>customtype</code> is a name defined within the namespace  <code>http://example.org/contentmodels</code>.</p>
+<p>Only alphanumeric characters, hyphens (-), and underscores (_) are allowed. Do not use spaces.</p>
+<p>The prefix value <strong>must</strong> be unique within Content Services.</p>
+</li>
+<li>
+<p>Enter a name for the model.</p>
+<p>For example, <code>Finance</code>.</p>
+<p>Only alphanumeric characters, hyphens (-), and underscores (_) are allowed. Do not use spaces or special characters.</p>
+</li>
+<li>
+<p>Specify an optional author for the model.</p>
+<p>If you leave this field blank, it will default to the currently signed in user.</p>
+</li>
+<li>
+<p>Enter an optional description for the model.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+</ol>
+<p>A newly created model is set as <strong>Inactive</strong>, meaning it cannot be used yet. Set the model to <a href="#activate-a-content-model">active</a> to start using it.</p>
+<h2 class="is-collected" data-originalid="manage-content-models"><a class="is-hidden" data-header="H2" id="manage-content-models"></a>Manage content models<a class="button" href="#manage-content-models"></a></h2>
+<p>Content models can be edited, imported and exported or have their status updated in the <strong>Model Manager</strong>.</p>
+<p>Access the <strong>Model Manager</strong> by logging into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+<h3 class="is-collected" data-originalid="edit-a-content-model"><a class="is-hidden" data-header="H3" id="edit-a-content-model"></a>Edit a content model<a class="button" href="#edit-a-content-model"></a></h3>
+<p>Content models can be updated using the <strong>Actions</strong> dropdown against a content model.</p>
+<p>To view the actions menu of a content model:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+</li>
+<li>
+<p>Click the <strong>Actions</strong> dropdown against the content model.</p>
+</li>
+</ol>
+<p>The actions are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activate</td>
+<td><a href="#activate-a-content-model">Activates</a> the model. This action can only be performed if the content model is currently <strong>Inactive</strong>.</td>
+</tr>
+<tr>
+<td>Deactivate</td>
+<td><a href="#deactivate-a-content-model">Deactivates</a> the content model. This action can only be performed if the content model is currently <strong>Active</strong>.</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete the content model. This action can only be performed if the content model is currently <strong>Inactive</strong>.</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Update the information for a content mode. This action can only be performed if the content model is currently <strong>Inactive</strong>.</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>Downloads the content model as a <code>.zip</code> file to upload into another environment or repository.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="is-collected" data-originalid="content-model-status"><a class="is-hidden" data-header="H3" id="content-model-status"></a>Content model status<a class="button" href="#content-model-status"></a></h3>
+<p>Content models have a status of either active or inactive.</p>
+<ul>
+<li>
+<p>Inactive models indicate the content model is a work in progress and cannot be applied to any content. All content models initially start as inactive when they are first created.</p>
+</li>
+<li>
+<p>Active models can be used by end users and any custom types or aspects defined within the model can be applied to content. Active models can only be changed to an inactive state if there are no instances of the model’s types or aspects in use within Alfresco Share.</p>
+</li>
+</ul>
+<h4 class="is-collected" data-originalid="activate-a-content-model"><a class="is-hidden" data-header="H4" id="activate-a-content-model"></a>Activate a content model<a class="button" href="#activate-a-content-model"></a></h4>
+<p>To activate a content model:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+</li>
+<li>
+<p>Click the <strong>Actions</strong> dropdown against the content model you want to activate and select <strong>Activate</strong>.</p>
+</li>
+</ol>
+<p>The custom types and aspects associated to the content model can now be applied to content.</p>
+<h4 class="is-collected" data-originalid="deactivate-a-content-model"><a class="is-hidden" data-header="H4" id="deactivate-a-content-model"></a>Deactivate a content model<a class="button" href="#deactivate-a-content-model"></a></h4>
+<p>A content model cannot be deactivated if any of its custom types or aspects have been applied to content.</p>
+<p>To change a content model from active to inactive make sure that:</p>
+<ul>
+<li>
+<p>If the content model’s custom types have been applied to any files and folders, delete the files or folders that use the type from Alfresco Share <strong>and the trashcan</strong>.</p>
+</li>
+<li>
+<p>If the content model’s aspects have been applied to a file, remove the aspect from the node.</p>
+</li>
+<li>
+<p>If the content model’s custom types have been applied to a file, delete the file from Alfresco Share <strong>and the trashcan</strong>.</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> The <strong>Find Where Used</strong> action against custom types and aspects locates all the nodes an aspect or custom type have been applied to.</p>
+</blockquote>
+<p>To deactivate a content model:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+</li>
+<li>
+<p>Click the <strong>Actions</strong> dropdown against the content model you want to deactivate and select <strong>Deactivate</strong>.</p>
+</li>
+<li>
+<p>Once you have deactivated a content model, it can optionally be deleted by selecting <strong>Delete</strong> from the <strong>Actions</strong> dropdown.</p>
+<blockquote>
+<p><strong>Note:</strong> If you delete a content model, remember to remove any filters that use it from the <a href="/content-services/5.2/using/permissions/#search-manager">Search Manager</a>.</p>
+</blockquote>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="import-a-content-model"><a class="is-hidden" data-header="H3" id="import-a-content-model"></a>Import a content model<a class="button" href="#import-a-content-model"></a></h3>
+<p>Content models can be imported into the <strong>Model Manager</strong> if two conditions are met:</p>
+<ul>
+<li>The content model does not have the same name as an existing content model.</li>
+<li>The content model was previously exported from a <strong>Model Manager</strong>.</li>
+</ul>
+<p>To import a content model:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Import Model</strong> and select the <code>.zip</code> file to import.</p>
+</li>
+</ol>
+<p>The imported content model will appear in the <strong>Custom Models</strong> table once it has been imported.</p>
+<h2 class="is-collected" data-originalid="custom-types-aspects-and-properties"><a class="is-hidden" data-header="H2" id="custom-types-aspects-and-properties"></a>Custom types, aspects and properties<a class="button" href="#custom-types-aspects-and-properties"></a></h2>
+<p>Custom types, aspects and properties for content models can all be managed using the <strong>Model Manager</strong>.</p>
+<h3 class="is-collected" data-originalid="manage-custom-types"><a class="is-hidden" data-header="H3" id="manage-custom-types"></a>Manage custom types<a class="button" href="#manage-custom-types"></a></h3>
+<p>A content model can have one or more custom types, however each custom type must have a unique name within the content model.</p>
+<h4 class="is-collected" data-originalid="create-a-custom-type"><a class="is-hidden" data-header="H4" id="create-a-custom-type"></a>Create a custom type<a class="button" href="#create-a-custom-type"></a></h4>
+<p>To create a custom type:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to add a custom type to.</p>
+</li>
+<li>
+<p>Click on the <strong>Create Custom Type</strong> button and enter the properties for the custom type:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><em>Required.</em> The name of the custom type. Only alphanumeric characters, hyphens (-) and underscores (_) are allowed.</td>
+</tr>
+<tr>
+<td>Parent type</td>
+<td><em>Required.</em> The parent type for the custom type that will be a sub-type of <code>cm:content</code> or <code>cm:folder</code>. The custom type will inherit the properties and aspects of the parent type.</td>
+</tr>
+<tr>
+<td>Display label</td>
+<td><em>Optional.</em> The display label for the custom type that will be visible to users.</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><em>Optional.</em> A description of the custom type.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> The custom type name will be prefixed with the content model prefix.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="edit-a-custom-type"><a class="is-hidden" data-header="H4" id="edit-a-custom-type"></a>Edit a custom type<a class="button" href="#edit-a-custom-type"></a></h4>
+<p>To edit a custom type:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to edit a custom type for.</p>
+</li>
+<li>
+<p>Click <strong>Edit</strong> from the <strong>Actions</strong> dropdown against the custom type to edit.</p>
+</li>
+<li>
+<p>Edit the properties:</p>
+<ul>
+<li>For <a href="#activate-a-content-model">active</a> content models the name and parent type cannot be edited.</li>
+<li>For <a href="#deactivate-a-content-model">inactive</a> content models, the name cannot be edited.</li>
+</ul>
+</li>
+<li>
+<p><strong>Save</strong> the changes.</p>
+</li>
+</ol>
+<h4 class="is-collected" data-originalid="delete-a-custom-type"><a class="is-hidden" data-header="H4" id="delete-a-custom-type"></a>Delete a custom type<a class="button" href="#delete-a-custom-type"></a></h4>
+<p>If a content model is <a href="#activate-a-content-model">active</a>, any nodes using the custom type must be deleted from Alfresco Share <strong>and the trashcan</strong> before the custom type can be deleted.</p>
+<blockquote>
+<p><strong>Note:</strong> The <strong>Find Where Used</strong> action against a custom types locates all nodes the custom type has been applied to.</p>
+</blockquote>
+<p>To delete a custom type:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to delete a custom type for.</p>
+</li>
+<li>
+<p>Click <strong>Delete</strong> from the <strong>Actions</strong> dropdown against the custom type to delete.</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> If a custom type refers to another custom type within the same content model, then the referenced type cannot be deleted until the type that references it has been removed.</p>
+</blockquote>
+<h3 class="is-collected" data-originalid="manage-aspects"><a class="is-hidden" data-header="H3" id="manage-aspects"></a>Manage aspects<a class="button" href="#manage-aspects"></a></h3>
+<p>A content model can have one or more aspects, however each aspect must have a unique name within the content model.</p>
+<h4 class="is-collected" data-originalid="create-an-aspect"><a class="is-hidden" data-header="H4" id="create-an-aspect"></a>Create an aspect<a class="button" href="#create-an-aspect"></a></h4>
+<p>To create an aspect:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to add an aspect to.</p>
+</li>
+<li>
+<p>Click on the <strong>Create Aspect</strong> button and enter the properties for the aspect:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><em>Required.</em> The name of the aspect. Only alphanumeric characters, hyphens (-) and underscores (_) are allowed.</td>
+</tr>
+<tr>
+<td>Parent aspect</td>
+<td><em>Optional.</em> The parent aspect for the aspect. The aspect will inherit the properties and aspects of the parent aspect.</td>
+</tr>
+<tr>
+<td>Display label</td>
+<td><em>Optional.</em> The display label for the aspect that will be visible to users.</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><em>Optional.</em> A description of the aspect.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> The aspect name will be prefixed with the content model prefix.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="edit-an-aspect"><a class="is-hidden" data-header="H4" id="edit-an-aspect"></a>Edit an aspect<a class="button" href="#edit-an-aspect"></a></h4>
+<p>To edit an aspect:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to edit an aspect for.</p>
+</li>
+<li>
+<p>Click <strong>Edit</strong> from the <strong>Actions</strong> dropdown against the aspect to edit.</p>
+</li>
+<li>
+<p>Edit the properties:</p>
+<ul>
+<li>For <a href="#activate-a-content-model">active</a> content models the name and parent aspect cannot be edited.</li>
+<li>For <a href="#deactivate-a-content-model">inactive</a> content models, the name cannot be edited.</li>
+</ul>
+</li>
+<li>
+<p><strong>Save</strong> the changes.</p>
+</li>
+</ol>
+<h4 class="is-collected" data-originalid="delete-an-aspect"><a class="is-hidden" data-header="H4" id="delete-an-aspect"></a>Delete an aspect<a class="button" href="#delete-an-aspect"></a></h4>
+<p>If a content model is <a href="#activate-a-content-model">active</a>, any nodes using the aspect must be have the aspect removed from them before the aspect can be deleted.</p>
+<blockquote>
+<p><strong>Note:</strong> The <strong>Find Where Used</strong> action against an aspect locates all nodes the aspect has been applied to.</p>
+</blockquote>
+<p>To delete an aspect:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to delete an aspect for.</p>
+</li>
+<li>
+<p>Click <strong>Delete</strong> from the <strong>Actions</strong> dropdown against the aspect to delete.</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> If an aspect refers to another aspect within the same content model, then the referenced aspect cannot be deleted until the aspect that references it has been removed.</p>
+</blockquote>
+<h3 class="is-collected" data-originalid="manage-properties"><a class="is-hidden" data-header="H3" id="manage-properties"></a>Manage properties<a class="button" href="#manage-properties"></a></h3>
+<p>Properties are metadata associated with a particular custom type and/or an aspect. Both custom types and aspects can have one or more properties.</p>
+<h4 class="is-collected" data-originalid="create-a-property"><a class="is-hidden" data-header="H4" id="create-a-property"></a>Create a property<a class="button" href="#create-a-property"></a></h4>
+<p>To create a property:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to add a property for.</p>
+</li>
+<li>
+<p>Click <strong>Create Property</strong> against the custom type or aspect to add a property to.</p>
+</li>
+<li>
+<p>Enter the properties for the new property:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><em>Required.</em> The name of the property. Property names can only contain alphanumeric characters, hyphens (-) and underscores (_), for example <code>datePaid</code>.</td>
+</tr>
+<tr>
+<td>Display label</td>
+<td><em>Optional.</em> A display label for the property that will be displayed to users, for example <code>Date Paid</code>.</td>
+</tr>
+<tr>
+<td>Description</td>
+<td><em>Optional.</em> A free text description of what the property is for. For example <code>The date the invoice  was paid.</code></td>
+</tr>
+<tr>
+<td>Data type</td>
+<td><em>Optional.</em> The data type of the property.</td>
+</tr>
+<tr>
+<td>Requirement</td>
+<td><em>Optional.</em> Set whether the property is mandatory.</td>
+</tr>
+<tr>
+<td>Multiple</td>
+<td><em>Optional.</em> Set whether the property can contain multiple values.</td>
+</tr>
+<tr>
+<td>Default value</td>
+<td><em>Optional.</em> Set a default value for the property.</td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td><em>Optional.</em> Set a constraint on the values that can be entered for the property, for example <code>Regular expression</code>.</td>
+</tr>
+<tr>
+<td>Indexing</td>
+<td><em>Optional.</em> Set whether the property can be searched on and how it is searchable, for example <code>Free text</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> See the following tables for further details on data types, constraints, multi-values and indexing options and support.</p>
+</blockquote>
+</li>
+<li>
+<p>Click <strong>Create</strong> or <strong>Create and Start Another</strong> to save the property.</p>
+</li>
+</ol>
+<p>The options for data types of properties are:</p>
+<alfresco-contenttabs class="content-tabs" data-aredir="createHrefForChild" id="data-types">
+<div class="tabs is-small">
+<ul>
+<li class="is-active" data-tabholder="tab_d-text"><a data-tabid="d-text" data-toggle="content_d-text" href="#data-types/d-text" role="tab">d:text</a></li>
+<li data-tabholder="tab_d-mltext"><a data-tabid="d-mltext" data-toggle="content_d-mltext" href="#data-types/d-mltext" role="tab">d:mltext</a></li>
+<li data-tabholder="tab_d-int"><a data-tabid="d-int" data-toggle="content_d-int" href="#data-types/d-int" role="tab">d:int</a></li>
+<li data-tabholder="tab_d-long"><a data-tabid="d-long" data-toggle="content_d-long" href="#data-types/d-long" role="tab">d:long</a></li>
+<li data-tabholder="tab_d-float"><a data-tabid="d-float" data-toggle="content_d-float" href="#data-types/d-float" role="tab">d:float</a></li>
+<li data-tabholder="tab_d-double"><a data-tabid="d-double" data-toggle="content_d-double" href="#data-types/d-double" role="tab">d:double</a></li>
+<li data-tabholder="tab_d-date"><a data-tabid="d-date" data-toggle="content_d-date" href="#data-types/d-date" role="tab">d:date</a></li>
+<li data-tabholder="tab_d-datetime"><a data-tabid="d-datetime" data-toggle="content_d-datetime" href="#data-types/d-datetime" role="tab">d:datetime</a></li>
+<li data-tabholder="tab_d-boolean"><a data-tabid="d-boolean" data-toggle="content_d-boolean" href="#data-types/d-boolean" role="tab">d:boolean</a></li>
+</ul>
+</div>
+<div class="contents"><div class="tab-content is-active" data-contentid="content_d-text" data-tabid="d-text">
+<p><code>d:text</code> is a sequence of characters.</p>
+<p>Multi-value properties are supported.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum length</li>
+<li>Regular expression</li>
+</ul>
+</div><div class="tab-content" data-contentid="content_d-mltext" data-tabid="d-mltext">
+<p><code>d:mltext</code> is a multilingual sequence of characters containing localized representations.</p>
+<p>Multi-value properties are supported.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum length</li>
+<li>Regular expression</li>
+</ul>
+</div><div class="tab-content" data-contentid="content_d-int" data-tabid="d-int">
+<p><code>d:long</code> is a wider ranging number than an integer.</p>
+<p>Single value properties are supported in the Model Manager. Multi-value properties are supported in Alfresco Share.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum value</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> <code>d:long</code> does not support multiple values with constraints in Alfresco Share.</p>
+</blockquote>
+</div><div class="tab-content" data-contentid="content_d-long" data-tabid="d-long">
+<p><code>d:long</code> is a wider ranging number than an integer.</p>
+<p>Single value properties are supported in the Model Manager. Multi-value properties are supported in Alfresco Share.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum value</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> <code>d:long</code> does not support multiple values with constraints in Alfresco Share.</p>
+</blockquote>
+</div><div class="tab-content" data-contentid="content_d-float" data-tabid="d-float">
+<p><code>d:float</code> is a float value.</p>
+<p>Single value properties are supported in the Model Manager. Multi-value properties are supported in Alfresco Share.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum value</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> <code>d:float</code> does not support multiple values with constraints, or the list of values constraint in Alfresco Share.</p>
+</blockquote>
+</div><div class="tab-content" data-contentid="content_d-double" data-tabid="d-double">
+<p><code>d:double</code> is a double value generally used for decimal values.</p>
+<p>Single value properties are supported in the Model Manager. Multi-value properties are supported in Alfresco Share.</p>
+<p>The supported constraints are:</p>
+<ul>
+<li>List of values</li>
+<li>Minimum / maximum value</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> <code>d:double</code> does not support multiple values with constraints, or the list of values constraint in Alfresco Share.</p>
+</blockquote>
+</div><div class="tab-content" data-contentid="content_d-date" data-tabid="d-date">
+<p><code>d:date</code> is a specific date in the format <code>DD-MM-YYYY</code>.</p>
+<p>Single value properties are supported.</p>
+<p>The list of values constraint is not supported.</p>
+</div><div class="tab-content" data-contentid="content_d-datetime" data-tabid="d-datetime">
+<p><code>d:datetime</code> is a specific date and time.</p>
+<p>Single value properties are supported.</p>
+<p>The list of values constraint is not supported.</p>
+</div><div class="tab-content" data-contentid="content_d-boolean" data-tabid="d-boolean">
+<p><code>d:boolean</code> is a value of either <code>true</code> or <code>false</code>.</p>
+<p>Single value properties are supported.</p>
+<p>The list of values constraint is not supported.</p>
+</div></div>
+</alfresco-contenttabs>
+<p>The options for constraints of properties are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Constraint type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Regular expression</td>
+<td>Set a regular expression that values must match to be valid for example, a regular expression that matches four letters followed by four digits would be: <code>/^[A-Za-z]{4}\d{4}$/</code>.</td>
+</tr>
+<tr>
+<td>Minimum / maximum length</td>
+<td>Set the minimum and maximum number of characters a value for the property can be,for example <code>0</code> and <code>10</code>.</td>
+</tr>
+<tr>
+<td>Minimum / maximum value</td>
+<td>Set the minimum and maximum values for properties, for example <code>5</code>.</td>
+</tr>
+<tr>
+<td>List of values</td>
+<td>Set a list of predefined values the property must be chosen from, for example <code>payable</code>,<code>non-payable</code>,<code>unknown</code>.</td>
+</tr>
+<tr>
+<td>Java class</td>
+<td>Set the fully qualified Java class to use for restricting the values of the property.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The options for the indexing of properties are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Search type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>The property is not searchable.</td>
+</tr>
+<tr>
+<td>Basic</td>
+<td>The property is searchable but the values will not be available in the search result filters. The supported data types are <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>date</code>, <code>datetime</code> and <code>boolean</code>.</td>
+</tr>
+<tr>
+<td>Enhanced search</td>
+<td>The property can be used in faceting, stats, sort, and range queries. While this option improves query performance and reduces memory usage, it also requires more disk space for the search index. The supported data types are <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>date</code> and <code>datetime</code>.</td>
+</tr>
+<tr>
+<td>Free text</td>
+<td>Property is searchable but the values will not be available in the search result filters. The supported data types are <code>text</code>, <code>mltext</code> and <code>content</code>.</td>
+</tr>
+<tr>
+<td>List of values - whole match</td>
+<td>This option enables you to filter on a property in the search results while   searching for the whole term. The supported data types are <code>text</code>, <code>mltext</code> and <code>content</code>.</td>
+</tr>
+<tr>
+<td>List of values - partial match</td>
+<td>This option enables you to filter on a property in the search results while searching the property using wildcard characters. The supported data types are <code>text</code>, <code>mltext</code> and <code>content</code>.</td>
+</tr>
+<tr>
+<td>Pattern - unique matches</td>
+<td>This option enables you to use unique identifiers which are searched on the basis of the full value of the property. The property itself will not be shown as a filter in the search results. The supported data types are <code>text</code>, <code>mltext</code> and <code>content</code>.</td>
+</tr>
+<tr>
+<td>Pattern - many matches</td>
+<td>This option enables you to use identifiers which could be searched on the basis of the full value or via the wild card characters. The property itself will not be shown as a filter in the search results. The supported data types are <code>text</code>, <code>mltext</code> and <code>content</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> Different values can have an impact on the search performance, memory requirement, and disk storage requirement for your installation. For very large repositories, the values can have a significant impact. For most installations the default settings are fine. For properties that will be used for <a href="/content-services/5.2/using/permissions/#search-manager">search filters</a>, it is important to use the correct values as shown in the table.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="edit-a-property"><a class="is-hidden" data-header="H4" id="edit-a-property"></a>Edit a property<a class="button" href="#edit-a-property"></a></h4>
+<p>To edit a property:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to edit a property for.</p>
+</li>
+<li>
+<p>Click <strong>Edit</strong> from the <strong>Actions</strong> dropdown against the property in the custom types or aspects list.</p>
+</li>
+<li>
+<p>Edit the properties:</p>
+<ul>
+<li>For <a href="#activate-a-content-model">active</a> content models the name, data type, required status and multi-value status cannot be edited.</li>
+<li>For <a href="#deactivate-a-content-model">inactive</a> content models, the name cannot be edited.</li>
+</ul>
+</li>
+<li>
+<p><strong>Save</strong> the changes.</p>
+</li>
+</ol>
+<h4 class="is-collected" data-originalid="delete-a-property"><a class="is-hidden" data-header="H4" id="delete-a-property"></a>Delete a property<a class="button" href="#delete-a-property"></a></h4>
+<p>For custom types, if a content model is <a href="#activate-a-content-model">active</a> the property can be deleted if it was created after the custom type was applied to a file. Once a property has been applied to a file it cannot be deleted until any nodes using it have been deleted from Alfresco Share <strong>and the trashcan</strong>.</p>
+<p>If a content model’s custom type is applied to a file, then the associated properties:</p>
+<ul>
+<li>Can be deleted if the user does not edit or save the properties via the <strong>Edit Properties</strong> option in Alfresco Share.</li>
+<li>Can be deleted if the property is created for a custom type which has already been applied to a file.</li>
+<li>Cannot be deleted if the property is created with a default value and the custom type is then applied to a file on Alfresco Share.</li>
+</ul>
+<p>For aspects, if a content model is <a href="#activate-a-content-model">active</a> and the aspect has been applied to a node, but the property has not been used then the property can be deleted. If the property has been used on a node (including in the version history or content in the archive store), then the property cannot be deleted. An administrator should create a new aspect containing only the desired properties and then create a switch to add it to all content using the old aspect and remove the existing one.</p>
+<blockquote>
+<p><strong>Note:</strong> Remember to update the <a href="#layout-designer">layout designer</a> and delete any search filters that may be using that property.</p>
+</blockquote>
+<p>To delete a property:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the content model to delete a property for.</p>
+</li>
+<li>
+<p>Click <strong>Delete</strong> from the <strong>Actions</strong> dropdown against the property in the custom types or aspects list.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="layout-designer"><a class="is-hidden" data-header="H2" id="layout-designer"></a>Layout Designer<a class="button" href="#layout-designer"></a></h2>
+<p>Use the Layout Designer to define how the properties you create using the Model Manager are displayed on the <strong>Edit Properties</strong> page in Alfresco Share.</p>
+<p>The Layout Designer provides a simple, visual representation of your page layout in the editor using horizontal sections and vertical columns. By adding multiple sections with different column configurations you can build quite complex layouts very easily. The Layout Designer consists of a layout area in the center, the layout elements on the top, and the properties arranged vertically on the left of the layout area.</p>
+<p></p>
+<h3 class="is-collected" data-originalid="layout-elements"><a class="is-hidden" data-header="H3" id="layout-elements"></a>Layout elements<a class="button" href="#layout-elements"></a></h3>
+<p>The layout elements render heading text and panel arrangements with one, two or three rows. These elements are reusable and can be used multiple times on the layout area. There are four different options in the layout elements:</p>
+<ul>
+<li>Single column panel</li>
+<li>Double column panel</li>
+<li>Wide left double column panel</li>
+<li>Triple column panel</li>
+</ul>
+<h3 class="is-collected" data-originalid="properties-in-the-layout-designer"><a class="is-hidden" data-header="H3" id="properties-in-the-layout-designer"></a>Properties in the Layout Designer<a class="button" href="#properties-in-the-layout-designer"></a></h3>
+<p>The properties are intended for single use only. To use the properties, drag them from the side onto the elements. Once a property is used, it is automatically removed from the left panel.</p>
+<p>Properties can also be created in the Layout Designer using the <strong>Create Property</strong> option.</p>
+<h4 class="is-collected" data-originalid="using-the-layout-designer"><a class="is-hidden" data-header="H4" id="using-the-layout-designer"></a>Using the Layout Designer<a class="button" href="#using-the-layout-designer"></a></h4>
+<p>To use the Layout Designer:</p>
+<ol>
+<li>
+<p>Log into Alfresco Share as a user that is a member of the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> permission group and click <strong>Admin Tools</strong> &gt; <strong>Model Manager</strong> and select the relevant content model.</p>
+</li>
+<li>
+<p>Click <strong>Layout Designer</strong> from the <strong>Actions</strong> dropdown.</p>
+<blockquote>
+<p><strong>Note:</strong> If you do not apply the newly created property to the Layout Designer, then neither the type nor its property will be available for use in Alfresco Share.</p>
+</blockquote>
+</li>
+<li>
+<p>Drag the required layout elements from the top onto the layout area. Layout elements can be edited, reordered or deleted:</p>
+<ul>
+<li>
+<p><strong>Edit</strong>: To edit the layout elements, click anywhere on the element’s top panel showing the element name. This displays the <strong>Edit Properties</strong> window, which enables you to change the column configuration, specify the panel label, and select the panel appearance.</p>
+</li>
+<li>
+<p><strong>Reorder</strong>: To reorder the layout elements on the layout area, hover over the element’s top right corner and select the up or down arrows to move the element up or down a place.</p>
+</li>
+<li>
+<p><strong>Delete</strong>: To remove the layout element from the layout area, hover over the element’s top right corner and click the trashcan.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Drag the required properties from the side onto the elements. Properties can be edited, reordered or deleted:</p>
+<ul>
+<li>
+<p><strong>Edit</strong>: Click anywhere on the property to edit it. The attributes that can be managed are:</p>
+<ul>
+<li>
+<p><strong>Form controls</strong> are the type of input fields end-users will see. They differ depending on the data type of the property:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td>Users can enter a value based on the selected data type. For text and integer data types.</td>
+</tr>
+<tr>
+<td>Number</td>
+<td>Users can enter a number. For integer data types.</td>
+</tr>
+<tr>
+<td>Text field</td>
+<td>Users have a single line of text. For text data types.</td>
+</tr>
+<tr>
+<td>Text area</td>
+<td>Users have multiple lines of text. For text data types.</td>
+</tr>
+<tr>
+<td>Rich text</td>
+<td>Users can format text with options such as bold or italics. For text data types.</td>
+</tr>
+<tr>
+<td>Password field</td>
+<td>Input characters are masked for users. For text data types.</td>
+</tr>
+<tr>
+<td>Mimetype</td>
+<td>Identify files by their nature and format. For mimetype data types.</td>
+</tr>
+<tr>
+<td>Categories</td>
+<td>Categorize content into related groups to form a hierarchy. For <code>cm:category</code> data types.</td>
+</tr>
+<tr>
+<td>Taggable</td>
+<td>Tag content using keywords. For <code>cm:taggable</code> data types.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>View mode</strong> sets how the property should be displayed in Alfresco Share:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any</td>
+<td>Displays the property on the details page under <strong>Properties</strong> and also on the <strong>Edit Properties</strong> page.</td>
+</tr>
+<tr>
+<td>View</td>
+<td>Displays the property on the details page under <strong>Properties</strong>.</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Displays the property on the <strong>Edit Properties</strong> page.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>Style</strong> enables formatting options on the property when it is displayed in Alfresco Share, such as <code>bold</code>, <code>underline</code>, <code>italics</code>, <code>font color</code> and <code>background color</code>.</p>
+</li>
+<li>
+<p><strong>Style class</strong> enables adding a custom CSS class to the property.</p>
+</li>
+<li>
+<p><strong>Read only</strong> sets the property as read-only in Alfresco Share.</p>
+</li>
+<li>
+<p><strong>Force display</strong> ensures the property is visible in view and edit forms even if the type does have the property applied from its aspect.</p>
+</li>
+<li>
+<p><strong>Hidden</strong> allows the value of the property to be set, but not visible to end-users in Alfresco Share.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Reorder</strong>: To reorder the property on the layout area, hover over the property’s top right corner and select the up or down arrows to move it up or down a place.</p>
+</li>
+<li>
+<p><strong>Delete</strong>: To remove the property from the layout area, hover over the property’s top right corner and click the trashcan. The property will reappear in the <strong>Properties</strong> list on the Layout Designer.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Click <strong>Save</strong> to save the changes or <strong>Clear</strong> to remove everything from the layout area. To apply the default layout options, click <strong>Apply Default Layout</strong>.</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>Note:</strong> To enable the properties layout design in Alfresco Share, you must activate and apply the relevant content model to file(s) in Alfresco Share.</p>
+</blockquote>
+</article></body></html>

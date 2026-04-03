@@ -1,0 +1,662 @@
+<html><head><title>
+      Alfresco Docs - Header Tutorials
+    </title></head><body><article>
+<p>Tutorials associated with the Share Header, which contains the menu and title.</p>
+<p>The Share Header is fully implemented in Aikau.</p>
+<h2 class="is-collected" data-originalid="customizing-the-share-header-style"><a class="is-hidden" data-header="H2" id="customizing-the-share-header-style"></a>Customizing the Share Header style<a class="button" href="#customizing-the-share-header-style"></a></h2>
+<p><strong>Extension Point</strong>: <a href="/content-services/5.2/develop/share-ext-points/surf-extension-modules/">Surf Extension Modules</a></p>
+<p><strong>Description:</strong></p>
+<p>This tutorial demonstrates how the style used in the Share Header can be changed in an easy way. We will see how the background color, foreground color, and so on. can be customized for the main menu. This tutorial will also introduce you to the Aikau debug mode so you can find out what widgets are available, and the CSS files that they use. Which means you can find out what LESS variables are available to set custom values for.</p>
+<p>The main takeaway from this tutorial is that you can easily customize an existing, or custom, theme by redefining LESS variables. And you can easily find out what Aikau widgets that are used for different components in the UI.</p>
+<p><strong>Implementation Steps:</strong></p>
+<p>A simple and effective way to customize the Share header, and other parts of the Share UI that uses Aikau widgets, is to follow these steps:</p>
+<ol>
+<li>Enable Aikau Debug mode so you can inspect Aikau pages and widgets</li>
+<li>Identify what Aikau widgets that are used to produce the content that should be customized (that is, the Share Header)</li>
+<li>Find out what CSS files that are used by the relevant widgets</li>
+<li>Inspect the CSS files and find out what LESS variables you can work with</li>
+<li>Override an out-of-the-box Theme, or create a custom Theme, by redefining one or more LESS variables</li>
+</ol>
+<p><strong>Related Information:</strong></p>
+<p>This tutorial assumes that you are familiar with the Share Header, which contains the main menu and the title. The Header is implemented with the new Aikau development framework and it is possible to customize the CSS files used by the Header widgets via LESS variables.</p>
+<p><strong>Source Code</strong>: <a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/change-header-style-share" target="_blank">Go to code</a></p>
+<p>This tutorial assumes you have generated an <a href="/content-services/5.2/develop/sdk/#workingaio">All-In-One SDK 3 project</a>.</p>
+<p>Tutorial implementation steps:</p>
+<ol>
+<li>
+<p>Identify what Aikau widgets that are used to produce the content that should be customized (that is, the Share Header with the Main Menu).</p>
+<p>For this we use the <em>Developer View</em> in Share. To enable it select the <strong>Debug Menu &gt; Toggle Developer View</strong> menu item from the top main menu. The Share UI should change so you see red boxes around Aikau widgets:</p>
+<p></p>
+<p>Note that it is only the Share Header that has been implemented with Aikau so far, and a few other pages. So the red boxes are only marking content in the Header (Menu and Title), the rest of the Dashboard page, dashlets, footer, and so on. is not implemented in Aikau, and hence not marked. To customize the background color for the main menu we need to click the information icon (i) in the upper right corner of the big black box surrounding the main menu:</p>
+<p></p>
+<p>Clicking this (i) icon brings up an information box as follows:</p>
+<p></p>
+<p>This tells us that the Aikau widget we are looking for is <code>alfresco/header/Header</code>. To find out what stylesheet (CSS) it uses we can lookup the widget source code online (Aikau is open source). Navigate to the documentation site for Aikau (<code>http://dev.alfresco.com/resource/docs/aikau-jsdoc/</code>), and then search for the widget there. In the source code you should see what CSS file it uses by looking at the <code>cssRequirements: [{cssFile:"./css/Header.css"}]</code> variable.</p>
+<p>We can find out more about this CSS file by looking at the full source code on <a href="https://github.com/Alfresco/Aikau/blob/master/aikau/src/main/resources/alfresco/header/css/Header.css" target="_blank">GitHub</a>. Here we can see a number of CSS classes that control the style of the header, which contains the menu and title:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">.@{alfresco} .alf-home-icon {
+   background: url("./images/home.png");
+   background-repeat: no-repeat;
+   height: 16px;
+   width: 16px;
+   display: block;
+   float: left;
+}
+    
+.@{alfresco} .navigation-menu {
+   margin-top: 23px;
+}
+    
+.@{alfresco} .title-menu {
+   margin-top: 23px;
+}
+    
+.@{alfresco} .alfresco-header-Header {
+   background-color: @header-primary-background-color;
+   color: @header-primary-font-color;
+   font-family: Open Sans,arial,helvetica,clean,sans-serif;
+   padding: 0;
+   width: auto;
+}
+    
+/* Sets the highlight on the menu bar items in the header bar ONLY */
+.@{alfresco} .alfresco-header-Header .alfresco-menus-AlfMenuBar .dijitMenuPassive .dijitMenuItemHover {
+   background-color: @header-hover-background-color;
+   color: @header-hover-font-color;
+}
+. . .
+</code></pre>
+<p>What we should be looking for here are so called <a href="https://lesscss.org/features/" target="_blank">LESS</a> variables. These are our way into customizing the Header component style.</p>
+<blockquote>
+<p><strong>Warning:</strong> It might be tempting to override these CSS classes with a custom CSS file, such as this:</p>
+</blockquote>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">.alfresco-share .alfresco-header-Header {
+    background-color: #799212; /* Overriding the black background color */
+}
+</code></pre>
+<p>This should be avoided as this will make upgrades very difficult and it is not supported. LESS variables and themes are the supported way to change the style of Share.</p>
+<p>Looking at the Header CSS file we can see that there are quite a few LESS variables that we can work with:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">@header-primary-background-color
+@header-primary-font-color
+@header-hover-background-color
+@header-hover-font-color
+@header-focus-background-color
+@header-focus-font-color
+@header-menubar-font-color
+@header-dropdown-menu-font-color
+    
+</code></pre>
+<p>What LESS variables that are available differs slightly between versions of Share, and what Aikau version that is brought in. The best thing you can do is, find out what exact version of Aikau that is being used, for example <code>aikau-1.0.25.2.jar</code> (check <code>tomcat/webapps/share/WEB-INF/lib</code>). Then make sure it is a version that is newer than Aikau version 1.0.18, which was the first version to introduce LESS. You can find the <code>Header.css</code> file in the <code>/META-INF/js/aikau/&lt;aikau version&gt;/alfresco/header/css/</code> directory in the JAR file, which means that you can check exactly what LESS variables are available for you to use.</p>
+</li>
+<li>
+<p>Decide if you want to customize an existing theme or use a custom theme.</p>
+<p>Customizing the style of the header can be done either by overriding an existing theme, such as the Green Theme, or by creating a new custom theme. In this exercise we will customize the out-of-the-box Green Theme. If we are just customization LESS variables, and we don’t need to change anything else in the Green Theme, then it is enough to just create a Green Theme XML file and override the LESS variables. There is no need to copy over the complete theme directory like when <a href="/content-services/5.2/tutorial/share/style/#addcustomtheme">creating a custom theme</a>.</p>
+</li>
+<li>
+<p>Create a new themes directory under the <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/site-data</code> directory.</p>
+<p>This is the standard directory in the Spring Surf model for theme files.</p>
+</li>
+<li>
+<p>Create a new Green Theme XML file called <code>greenTheme.xml</code> in the themes directory.</p>
+<p>This file will contain the overridden LESS variables. It is important that the file name is the same as it is for the Green Theme in the Share webapp, see <code>tomcat/webapps/share/WEB-INF/classes/alfresco/site-data/themes</code>. Otherwise we will not be overriding the Green Theme but instead start creating a custom theme.</p>
+</li>
+<li>
+<p>Override the required LESS variables.</p>
+<p>Overriding the default values for the LESS variables, which are defined in the <a href="https://github.com/Alfresco/Aikau/blob/master/aikau/src/main/resources/alfresco/css/less/defaults.less" target="_blank">defaults.less</a> file in Aikau, is currently done by adding a particular element to the Theme XML file. A Theme is defined by an XML file that lives in the <code>themes</code> sub-folder of the client’s Surf configuration folder. In our example the <code>greenTheme.xml</code> file looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">theme</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Green Theme Override<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">title-id</span>&gt;</span>theme.greenTheme<span class="hljs-tag">&lt;/<span class="hljs-name">title-id</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">css-tokens</span>&gt;</span>
+      <span class="hljs-comment">&lt;!-- Aikau related LESS variables (requires Aikau 1.0.18 or newer) --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">less-variables</span>&gt;</span>
+         @header-background-color: #799212;
+         @header-font-color: #ccc;
+         @header-hover-background-color: orange;
+         @header-hover-font-color: green;
+         @header-focus-background-color: yellow;
+         @header-focus-font-color: red;
+         @header-menubar-font-color: pink;
+         @header-dropdown-menu-font-color: purple;
+      <span class="hljs-tag">&lt;/<span class="hljs-name">less-variables</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">css-tokens</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">theme</span>&gt;</span> 
+</code></pre>
+</li>
+<li>
+<p>The implementation of this sample is now done, build and start the application server as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">/all-in-one$ mvn clean install alfresco:run
+</code></pre>
+</li>
+<li>
+<p>Now, log in to Share (<code>http://localhost:8080/share</code>) and change them to Green Theme (via the Share Admin Tools). You should then see the main menu with the green background color, pink font color, and other changes:</p>
+<p></p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="customizing-the-share-header-menu"><a class="is-hidden" data-header="H2" id="customizing-the-share-header-menu"></a>Customizing the Share Header menu<a class="button" href="#customizing-the-share-header-menu"></a></h2>
+<p>The Share header menu can be readily customized. For example, you can add or remove menu items.</p>
+<p>In this tutorial you use the <a href="/content-services/5.2/develop/sdk/#workingaio">SDK All-In-One</a> project. The tutorial assumes you are using an IDE to edit the Maven project files. You should also be familiar with the <a href="/content-services/5.2/develop/tools/#surfbug">Introducing SurfBug</a> topic.</p>
+<p>You are going to add several customizations to the Share header menu. The tutorial is split into several parts.</p>
+<h3 class="is-collected" data-originalid="customizeadmintoolsmenu"><a class="is-hidden" data-header="H3" id="customizeadmintoolsmenu"></a>Customizing the admin tools menu<a class="button" href="#customizeadmintoolsmenu"></a></h3>
+<p>This tutorial shows you how to customize the Share header admin tools menu item.</p>
+<p>In this tutorial you add several customizations to the Share Header Menu. Your customization will be implemented as a <a href="/content-services/5.2/develop/share-ext-points/surf-extension-modules/">Surf Extension Modules</a>.</p>
+<ol>
+<li>
+<p>Create a new SDK All-In-One project.</p>
+</li>
+<li>
+<p>In the <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/site-webscripts</code> folder create a new folder called <code>tutorials</code></p>
+<blockquote>
+<p><strong>Note:</strong> <code>tutorials</code> is the path to the web script in this case, you can use a different path if required.</p>
+</blockquote>
+</li>
+<li>
+<p>In your IDE, navigate to the new <code>tutorials</code> folder and create a new webscript file called <code>share-header.get.js</code> with the following contents:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// Find the admin menu - it'll only be present if the current user is Admin...</span>
+<span class="hljs-keyword">var</span> adminMenu = widgetUtils.findObject(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_ADMIN_CONSOLE"</span>);
+<span class="hljs-keyword">if</span> (adminMenu != <span class="hljs-literal">null</span>)
+{
+   <span class="hljs-comment">// Change the widget to a menu bar popup</span>
+   adminMenu.name = <span class="hljs-string">"alfresco/header/AlfMenuBarPopup"</span>;
+       
+   <span class="hljs-comment">// Remove the targetUrl attribute - this isn't strictly necessary but is "cleaner"</span>
+   <span class="hljs-keyword">delete</span> adminMenu.config.targetUrl;
+       
+   <span class="hljs-comment">// Add a new "widgets" array to the configuration...</span>
+   adminMenu.config.widgets = [
+      {   
+         <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+         <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">label</span>: <span class="hljs-string">"Tools"</span>, <span class="hljs-comment">// I'm not bothering with localisation - but you could get localised values using msg.get("..")</span>
+            <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Application"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/application"</span>
+                  }
+               },
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Category Manager"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/category-manager"</span>
+                  }
+               },
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Node Browser"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/node-browser"</span>
+                  }
+               },
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Tag Manager"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/tag-management"</span>
+                  }
+               }
+            ]
+         }
+      },
+      {   
+         <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+         <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">label</span>: <span class="hljs-string">"File Management"</span>,
+            <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Trashcan"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/trashcan"</span>
+                  }
+               }
+            ]
+         }
+      },
+      {   
+         <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+         <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">label</span>: <span class="hljs-string">"Content Publishing"</span>, 
+            <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Channel Manager"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/channel-admin"</span>
+                  }
+               }
+            ]
+         }
+      },
+      {   
+         <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+         <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">label</span>: <span class="hljs-string">"Repository"</span>, 
+            <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Replication Jobs"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/replication-jobs"</span>
+                  }
+               }
+            ]
+         }
+      },
+      {   
+         <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+         <span class="hljs-attr">config</span>: {
+            <span class="hljs-attr">label</span>: <span class="hljs-string">"Users and Groups"</span>, 
+            <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Groups"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/groups"</span>
+                  }
+               },
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>:
+                  {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Users"</span>,
+                     <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"console/admin-console/users"</span>
+                  }
+               }
+            ]
+         }
+      }
+   ];
+}
+</code></pre>
+</li>
+<li>
+<p>In your IDE navigate to the <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/site-data/extensions</code> folder, and create a new extension file called <code>custom-header-extension.xml</code> that contains the following extension definition:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Custom Share Header Menu<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">customizations</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">customization</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">targetPackageRoot</span>&gt;</span>org.alfresco.share.header<span class="hljs-tag">&lt;/<span class="hljs-name">targetPackageRoot</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">sourcePackageRoot</span>&gt;</span>tutorials<span class="hljs-tag">&lt;/<span class="hljs-name">sourcePackageRoot</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">customization</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">customizations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">modules</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Run the <a href="/content-services/5.2/develop/sdk/#workingaio">run.sh</a> command to add your new Surf extension module.</p>
+</li>
+<li>
+<blockquote>
+<p><strong>Note:</strong> The extension module needs to be deployed before it will be visible. In your browser, go to <code>http://localhost:8080/share/service/modules/deploy</code>.</p>
+</blockquote>
+<p>You see a list of available Modules and a list of deployed Modules.</p>
+</li>
+<li>
+<p>Select <strong>Custom Share Header Menu</strong> and click <strong>Add</strong> to move it into the <strong>Deployed Modules</strong> list.</p>
+</li>
+<li>
+<p>Click <strong>Apply Changes</strong>.</p>
+<p>Note that the <strong>Last update</strong> time stamp changes. You only need to do this action once as Module Deployment data is saved into the repository.</p>
+</li>
+<li>Now log back in to Share and click on the <strong>Admin Tools</strong> menu item - you can see it is now a drop-down menu list.</li>
+</ol>
+<h3 class="is-collected" data-originalid="customsitesmenu"><a class="is-hidden" data-header="H3" id="customsitesmenu"></a>Customizing the Sites menu<a class="button" href="#customsitesmenu"></a></h3>
+<p>This tutorial shows you how to customize the Share header menu sites item.</p>
+<p>You should complete the <a href="#customizeadmintoolsmenu">previous tutorial</a> before attempting this one.</p>
+<p>In this tutorial you will customize the Share main menu so that the <strong>Sites</strong> menu item includes additional functionality. The <strong>Sites</strong> menu item is modified so that if a site under <strong>Recent Sites</strong> is selected, then the individual pages of that site are displayed as additional menu items, allowing you to navigate directly to a specific site page. Individual pages displayed include <strong>Site Dashboard</strong>, <strong>Document Library</strong> and <strong>Site Members</strong>.</p>
+<ol>
+<li>
+<p>Navigate to the <code>aio/aio-share-jar/src/main/resources/META-INF/resources/aio-share-jar/js/tutorials</code> folder.</p>
+</li>
+<li>
+<p>Create a new file <code>SitesMenu.js</code> in the tutorials folder with the following contents:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"> ﻿define([<span class="hljs-string">"dojo/_base/declare"</span>,
+        <span class="hljs-string">"alfresco/header/AlfSitesMenu"</span>,
+        <span class="hljs-string">"alfresco/core/CoreXhr"</span>,
+        <span class="hljs-string">"dojo/_base/lang"</span>,
+        <span class="hljs-string">"dojo/_base/array"</span>,
+        <span class="hljs-string">"dojo/aspect"</span>,
+        <span class="hljs-string">"dijit/registry"</span>,
+        <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+        <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+        <span class="hljs-string">"alfresco/header/AlfCascadingMenu"</span>,
+        <span class="hljs-string">"dojo/dom-style"</span>,
+        <span class="hljs-string">"dijit/popup"</span>], 
+        <span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params">declare, AlfSitesMenu, AlfXhr, lang, array, aspect, registry, AlfMenuGroup, AlfMenuItem, AlfCascadingMenu, domStyle, popup</span>) </span>{
+       
+   <span class="hljs-keyword">return</span> declare([AlfSitesMenu, AlfXhr], {
+          
+      <span class="hljs-comment">/**
+       * Adds an individual menu item.
+       * 
+       * <span class="hljs-doctag">@instance</span>
+       * <span class="hljs-doctag">@param <span class="hljs-type">{object}</span> </span>group The group to add the menu item to
+       * <span class="hljs-doctag">@param <span class="hljs-type">{object}</span> </span>widget The menu item to add
+       * <span class="hljs-doctag">@param <span class="hljs-type">{integer}</span> </span>index The index to add the menu item at.
+       */</span>
+      <span class="hljs-attr">_addMenuItem</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">tutorials_SitesMenu___addMenuItem</span>(<span class="hljs-params">group, widget, index</span>) </span>{
+         <span class="hljs-keyword">if</span> (group == <span class="hljs-built_in">this</span>.recentGroup)
+         {
+            <span class="hljs-comment">// Create a basic group for holding the favourites...</span>
+             <span class="hljs-keyword">var</span> sitePageList = <span class="hljs-keyword">new</span> AlfMenuGroup({
+               <span class="hljs-attr">widgets</span>: [{
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>: {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Loading..."</span>
+                  }
+               }]
+            });
+                
+            <span class="hljs-comment">// Create the cascading menu item to popout the favourites list...</span>
+            <span class="hljs-keyword">var</span> siteCascade = <span class="hljs-keyword">new</span> AlfCascadingMenu(widget.config);
+                
+            <span class="hljs-comment">// Set up the sites cascading popup to asynchronously load the pages upon request...</span>
+            siteCascade.popup.onOpen = dojo.hitch(<span class="hljs-built_in">this</span>, <span class="hljs-string">"loadSitePages"</span>, widget.config.siteShortName, sitePageList);
+                
+            <span class="hljs-comment">// Add the list into the cascading menu...</span>
+            siteCascade.popup.addChild(sitePageList);
+    
+            <span class="hljs-comment">// Add the default menu items...</span>
+            group.addChild(siteCascade);
+         }
+         <span class="hljs-keyword">else</span>
+         {
+            <span class="hljs-comment">// If we're not adding a Recent Sites menu item then just default to the normal action</span>
+            <span class="hljs-built_in">this</span>.inherited(<span class="hljs-built_in">arguments</span>);
+         }
+      },
+          
+      <span class="hljs-comment">/**
+       * This variable will be used to keep track of which sites pages have been loaded. It is initialised
+       * to null and populated as page data is loaded.
+       * 
+       * <span class="hljs-doctag">@instance</span>
+       * <span class="hljs-doctag">@type <span class="hljs-type">{object}</span></span>
+       * <span class="hljs-doctag">@default <span class="hljs-variable">null</span></span>
+       */</span>
+      <span class="hljs-attr">_sitePagesLoaded</span>: <span class="hljs-literal">null</span>,
+          
+      <span class="hljs-comment">/**
+       * This function is hitched to the each sites cascading menu so that when it is clicked a XHR request is made
+       * to retrieve the pages for the site.
+       * 
+       * <span class="hljs-doctag">@instance</span>
+       * <span class="hljs-doctag">@param <span class="hljs-type">{string}</span> </span>siteShortName The short name of the site to load the pages for
+       * <span class="hljs-doctag">@param <span class="hljs-type">{object}</span> </span>sitePageList A reference to the alfresco/menus/AlfMenuGroup widget that the site pages should be added to
+       */</span>
+      <span class="hljs-attr">loadSitePages</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">tutorials_SitesMenu__loadSitePages</span>(<span class="hljs-params">siteShortName, sitePageList</span>) </span>{
+         <span class="hljs-keyword">if</span> (<span class="hljs-built_in">this</span>._sitePagesLoaded != <span class="hljs-literal">null</span> &amp;&amp; <span class="hljs-built_in">this</span>._sitePagesLoaded[siteShortName] == <span class="hljs-literal">true</span>)
+         {
+            <span class="hljs-built_in">this</span>.alfLog(<span class="hljs-string">"log"</span>, <span class="hljs-string">"Site pages already loaded for: "</span> + siteShortName);
+         }
+         <span class="hljs-keyword">else</span>
+         {
+            <span class="hljs-built_in">this</span>.alfLog(<span class="hljs-string">"log"</span>, <span class="hljs-string">"Loading pages for site: "</span> + siteShortName);
+            <span class="hljs-built_in">this</span>.serviceXhr({<span class="hljs-attr">url</span> : Alfresco.constants.URL_SERVICECONTEXT + <span class="hljs-string">"tutorials/site/"</span> + siteShortName,
+                             <span class="hljs-attr">method</span>: <span class="hljs-string">"GET"</span>,
+                             <span class="hljs-attr">siteShortName</span>: siteShortName, <span class="hljs-comment">// Including the site short name will make it available in the "sitePagesLoaded" callback "originalRequestConfig"</span>
+                             <span class="hljs-attr">sitePageList</span>: sitePageList,   <span class="hljs-comment">// ...as will the sitePageList menu group</span>
+                             <span class="hljs-attr">successCallback</span>: <span class="hljs-built_in">this</span>.sitePagesLoaded,
+                             <span class="hljs-attr">callbackScope</span>: <span class="hljs-built_in">this</span>});
+         }
+      },
+          
+      <span class="hljs-comment">/**
+       * This function is "hitched" from the serviceXhr call in the "loadSitePages" function and handles the response
+       * from the asynchronous request to get site pages. It clears the original "Loading..." menu item and adds in
+       * each of the site page links.
+       * 
+       * <span class="hljs-doctag">@instance</span>
+       * <span class="hljs-doctag">@param <span class="hljs-type">{object}</span> </span>response The response from the request
+       * <span class="hljs-doctag">@param <span class="hljs-type">{object}</span> </span>originalRequestConfig The configuration passed on the original request
+       */</span>
+      <span class="hljs-attr">sitePagesLoaded</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">tutorials_SitesMenu__loadSitePages</span>(<span class="hljs-params">response, originalRequestConfig</span>) </span>{
+         <span class="hljs-built_in">this</span>.alfLog(<span class="hljs-string">"log"</span>, <span class="hljs-string">"Site pages data loaded successfully"</span>, response);
+             
+         <span class="hljs-comment">// Initialise the object that keeps track of which pages have been loaded if it has not</span>
+         <span class="hljs-comment">// previously been initialised...</span>
+         <span class="hljs-keyword">if</span> (<span class="hljs-built_in">this</span>._sitePagesLoaded == <span class="hljs-literal">null</span>)
+         {
+            <span class="hljs-built_in">this</span>._sitePagesLoaded = {};
+         }
+             
+         <span class="hljs-comment">// Record that the site pages have been loaded to prevent them from being loaded again...</span>
+         <span class="hljs-built_in">this</span>._sitePagesLoaded[originalRequestConfig.siteShortName] = <span class="hljs-literal">true</span>;
+             
+         <span class="hljs-comment">// Check for keyboard access by seeing if the first child is focused...</span>
+         <span class="hljs-keyword">var</span> focusFirstChild = (originalRequestConfig.sitePageList &amp;&amp; originalRequestConfig.sitePageList.getChildren().length &gt; <span class="hljs-number">0</span> &amp;&amp; originalRequestConfig.sitePageList.getChildren()[<span class="hljs-number">0</span>].focused);
+             
+         <span class="hljs-comment">// Remove the loading item...</span>
+         array.forEach(originalRequestConfig.sitePageList.getChildren(), <span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params">widget, index</span>) </span>{
+            originalRequestConfig.sitePageList.removeChild(widget);
+         });
+             
+         <span class="hljs-comment">// Add the site pages...</span>
+         <span class="hljs-keyword">if</span> (response.sitePages &amp;&amp; response.sitePages.length &gt; <span class="hljs-number">0</span>)
+         {
+            array.forEach(response.sitePages, <span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params">sitePage, index</span>) </span>{
+               <span class="hljs-built_in">this</span>.alfLog(<span class="hljs-string">"log"</span>, <span class="hljs-string">"Adding site page menu item"</span>, sitePage);
+               <span class="hljs-keyword">var</span> item = <span class="hljs-keyword">new</span> AlfMenuItem(sitePage);
+               originalRequestConfig.sitePageList.addChild(item);
+            }, <span class="hljs-built_in">this</span>);
+         }
+         <span class="hljs-keyword">else</span>
+         {
+            <span class="hljs-comment">// <span class="hljs-doctag">TODO:</span> Should add some error handling here - but has been left out as Example for Blog post only covers "golden path"</span>
+         }
+             
+         <span class="hljs-keyword">if</span> (focusFirstChild)
+         {
+            <span class="hljs-comment">// Focus the first site page...</span>
+            originalRequestConfig.sitePageList.focusFirstChild();
+         }
+      }
+   });
+});                       
+</code></pre>
+</li>
+<li>
+<p>Edit the file <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/site-webscripts/tutorials/share-header.get.js</code>, created in the previous tutorial, and add the following code at the end of the file:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">   ﻿<span class="hljs-comment">//Find the "Sites" menu...</span>
+   <span class="hljs-keyword">var</span> sitesMenu = 
+     widgetUtils.findObject(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_SITES_MENU"</span>);
+   <span class="hljs-keyword">if</span> (sitesMenu != <span class="hljs-literal">null</span>)
+   {
+     <span class="hljs-comment">// Change the widget to our custom menu...</span>
+     sitesMenu.name = <span class="hljs-string">"tutorials/SitesMenu"</span>;
+   }                        
+</code></pre>
+</li>
+<li>
+<p>Create a new XML file in the folder <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/site-webscripts/tutorials</code> called <code>site-pages.get.desc.xml</code>, with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Get the pages for the requested site<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>This WebScript is added to allow the tutorials/SitesMenu widget to asynchronously request the page for each site<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/tutorials/site/{shortname}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"json"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>                        
+</code></pre>
+</li>
+<li>
+<p>In the same folder create a new JavaScript file called <code>site-pages.get.js</code>, with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">&lt;<span class="hljs-keyword">import</span> resource=<span class="hljs-string">"classpath:/alfresco/site-webscripts/org/alfresco/share/imports/share-header.lib.js"</span>&gt;
+    
+<span class="hljs-comment">// We need to set up a fake page structure to allow the page-centric imported function to work...                                                                  </span>
+page = { <span class="hljs-attr">url</span>: { <span class="hljs-attr">templateArgs</span>: { <span class="hljs-attr">site</span>: url.templateArgs.shortname}}};
+    
+<span class="hljs-comment">// Create a new object in the model for the pages and add in the default dashboard page...                                                                         </span>
+model.pages = [
+   {
+      <span class="hljs-attr">label</span>: msg.get(<span class="hljs-string">"page.siteDashboard.title"</span>),
+      <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"site/"</span> + url.templateArgs.shortname + <span class="hljs-string">"/dashboard"</span>
+   }
+]
+    
+<span class="hljs-comment">// Call the "getSitesPages" function imported from the "share-header.lib.js" file...                                                                               </span>
+<span class="hljs-comment">// Iterate over the configured pages and add the details to the model...                                                                                           </span>
+<span class="hljs-keyword">var</span> pages = getSitePages();
+<span class="hljs-keyword">if</span> (pages != <span class="hljs-literal">null</span>)
+{
+   <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i=<span class="hljs-number">0</span>; i&lt;pages.length; i++)
+   {
+      model.pages.push({
+         <span class="hljs-attr">label</span>: (pages[i].sitePageTitle) ? pages[i].sitePageTitle : pages[i].title,
+         <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"site/"</span> + url.templateArgs.shortname + <span class="hljs-string">"/"</span> + pages[i].pageUrl
+      });
+   }
+}
+    
+<span class="hljs-comment">// Finally push in the "site-members" page (the other default page)...                                                                                             </span>
+model.pages.push({
+   <span class="hljs-attr">label</span>: msg.get(<span class="hljs-string">"page.siteMembers.title"</span>),
+   <span class="hljs-attr">targetUrl</span>: <span class="hljs-string">"site/"</span> + url.templateArgs.shortname + <span class="hljs-string">"/site-members"</span>
+});
+</code></pre>
+</li>
+<li>
+<p>Create a new file in the same folder called <code>site-pages.get.json.ftl</code>, with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">&lt;#escape x as jsonUtils.encodeJSONString(x)&gt;
+{
+   "sitePages":
+   [
+   &lt;#list pages as page&gt;
+      {
+         "label": "${page.label}",
+         "targetUrl": "${page.targetUrl}"
+      }&lt;#if page_has_next&gt;,&lt;/#if&gt;
+   &lt;/#list&gt;
+   ]
+}
+&lt;/#escape&gt;
+</code></pre>
+<p>You have now created the three essential pieces of the web script - the JavaScript code, the FreeMarker template and the web script definition file.</p>
+</li>
+<li>
+<p>To build and run the updated Surf extension module see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Now log back in to Share and select the <strong>Sites</strong> menu item. Click a site under <strong>Recent Sites</strong>. You will see that there are now additional menu items including <strong>Site Dashboard</strong>, <strong>Document Library</strong>, and <strong>Site Members</strong>. Click on one of these menu items to test it. For example, if you click on the <strong>Site Members</strong> items you will be taken to the <strong>Site Members</strong> page for that site.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="removemenuitem"><a class="is-hidden" data-header="H3" id="removemenuitem"></a>Removing a menu item<a class="button" href="#removemenuitem"></a></h3>
+<p>This tutorial shows you how to remove menu items.</p>
+<p>You should complete the <a href="#customsitesmenu">previous tutorials</a> before attempting this one.</p>
+<p>In this tutorial you customize the Share header menu. In the previous two tutorials you saw how to add menu items and customize them. In this one you learn how to remove menu items. This is demonstrated using two different techniques: using a built-in helper function,<code>widgetUtils.deleteObjectFromArray</code>, and through configuration exposed by the <code>alfresco/header/AlfSitesMenu</code> widget.</p>
+<ol>
+<li>
+<p>In the first part of this tutorial you use the helper function <code>widgetUtils.deleteObjectFromArray</code> to remove menu items. This function takes three arguments:</p>
+<ol>
+<li>The object to remove the widget definition from (you can typically just use <code>model.jsonModel</code>)</li>
+<li>The attribute to search for (you should use <code>id</code>)</li>
+<li>The value to match against the target attribute (the <code>id</code> attribute of the widget definition to remove)</li>
+</ol>
+<p>For example, to remove the <strong>My Files</strong> link from the menu bar you would include the following code in the file <code>share-header.get.js</code> (see the two previous tutorials):</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">widgetUtils.deleteObjectFromArray(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_MY_FILES"</span>);                    
+</code></pre>
+<p>Try this out by removing the <strong>My Files</strong> menu item.</p>
+</li>
+<li>
+<p>In your IDE edit the file <code>share-header.get.js</code> that you created in the previous tutorials.</p>
+</li>
+<li>
+<p>At the end of the file add the following code:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">widgetUtils.deleteObjectFromArray(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_MY_FILES"</span>);        
+</code></pre>
+<p>Save the file.</p>
+</li>
+<li>
+<p>To build and run the updated Surf extension module see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Log in to Share, you will see that the <strong>My Files</strong> menu item is no longer present on the main menu.</p>
+<p>In this part of the tutorial you have seen how to use the helper function to remove a menu item. Note your code could have been more complex. For example, to hide <strong>MyFiles</strong> for users who are not admins you could use the following code:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">if</span> (!user.isAdmin)
+{
+  widgetUtils.deleteObjectFromArray(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_MY_FILES"</span>);
+}                    
+</code></pre>
+</li>
+<li>
+<p>In this part of the tutorial you see how to remove items from the Sites drop-down menu. Although you saw how to customize the Sites menu in the <a href="#customsitesmenu">previous tutorial</a>, you can also use configuration attributes that allow the easy removal of Site menu items.</p>
+<p>These boolean attributes are as follows:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>showCreateSite</td>
+<td>Controls whether the <strong>Create Site</strong> menu item is displayed.</td>
+</tr>
+<tr>
+<td>showSiteFinder</td>
+<td>Controls whether the <strong>Site Finder</strong> menu item is displayed.</td>
+</tr>
+<tr>
+<td>showUsefulGroup</td>
+<td>Controls whether the <strong>Useful</strong> menu group is displayed. Will override <code>showCreateSite</code>, <code>showSiteFinder</code> and <code>showFavourites</code>.</td>
+</tr>
+<tr>
+<td>showRecentSites</td>
+<td>Controls whether the <strong>Recent Sites</strong> menu group is displayed.</td>
+</tr>
+<tr>
+<td>showFavourites</td>
+<td>Controls whether the <strong>Favourites</strong> menu item and favourite controls (such as add/remove) are displayed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, to hide the <strong>Site Finder</strong>, you would include the following code in <code>share-header.get.js</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// Find the "Sites" menu...</span>
+<span class="hljs-keyword">var</span> sitesMenu = 
+  widgetUtils.findObject(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_SITES_MENU"</span>);
+<span class="hljs-keyword">if</span> (sitesMenu != <span class="hljs-literal">null</span>)
+{
+  <span class="hljs-comment">// Hide the site finder...</span>
+  sitesMenu.config.showSiteFinder = <span class="hljs-literal">false</span>;
+}                    
+</code></pre>
+</li>
+<li>
+<p>In your IDE edit the file <code>share-header.get.js</code> that you created in the previous tutorials.</p>
+</li>
+<li>
+<p>At the end of the file add the following code:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// Find the "Sites" menu...</span>
+<span class="hljs-keyword">var</span> sitesMenu = 
+  widgetUtils.findObject(model.jsonModel, <span class="hljs-string">"id"</span>, <span class="hljs-string">"HEADER_SITES_MENU"</span>);
+<span class="hljs-keyword">if</span> (sitesMenu != <span class="hljs-literal">null</span>)
+{
+  <span class="hljs-comment">// Hide the site finder...</span>
+  sitesMenu.config.showSiteFinder = <span class="hljs-literal">false</span>;
+}        
+</code></pre>
+<p>Save the file.</p>
+</li>
+<li>
+<p>To build and run the updated Surf extension module see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Log in to Share. Select the <strong>Sites</strong> menu item from the main menu bar, you will see that the Site Finder is no longer present on the drop-down menu.</p>
+</li>
+</ol>
+<p>In this tutorial, you used two techniques for removing menu items from the main header menu bar.</p>
+</article></body></html>

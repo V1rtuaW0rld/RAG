@@ -1,0 +1,603 @@
+<html><head><title>
+      Alfresco Docs - Content Model Tutorials
+    </title></head><body><article>
+<p>Learn how to create a custom content model using the <a href="/content-services/5.2/develop/sdk/">Alfresco SDK</a>.
+Defining and implementing a custom content model for a specific domain is one of the first thing you need to do in most
+digital transformation projects.</p>
+<p>See also <a href="/content-services/5.2/develop/repo-ext-points/content-model/">Content Model</a> extension point.</p>
+<h2 class="is-collected" data-originalid="createcontentmodel"><a class="is-hidden" data-header="H2" id="createcontentmodel"></a>Creating a content model<a class="button" href="#createcontentmodel"></a></h2>
+<p>You can create new content model using the Alfresco SDK.</p>
+<p>Use the Alfresco SDK to build and deploy a new content model. In this tutorial you will see how to implement a bootstrap deployment.</p>
+<ol>
+<li>
+<p>Create a new <a href="/content-services/5.2/develop/sdk/#gettingstarted">All-In-One SDK Project</a>.</p>
+<p>The new project already contains a sample model that you can change to suit your needs.</p>
+</li>
+<li>
+<p>In your IDE, examine the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/context/bootstrap-context.xml</code>.</p>
+<p>This is the Spring Bean configuration file for your new content model:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"aio52-platform-jar.dictionaryBootstrap"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"dictionaryModelBootstrap"</span> <span class="hljs-attr">depends-on</span>=<span class="hljs-string">"dictionaryBootstrap"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"models"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/module/${project.artifactId}/model/content-model.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/module/${project.artifactId}/model/workflow-model.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"labels"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+       <span class="hljs-comment">&lt;!-- Bootstrap Resource Bundles for the content model types, aspects, properties etc --&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/module/${project.artifactId}/messages/content-model<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>This Spring bean links to your model file. It causes the model to extend the existing model, rather than replace it. The bean definition indicates that this model is to use a bootstrap deployment, which will require a server restart in order to take effect.</p>
+</li>
+<li>
+<p>In your IDE, open the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/model/content-model.xml</code>.</p>
+<p>This is your new custom model. Replace the contents with the following text:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+    
+<span class="hljs-comment">&lt;!-- Definition of new Model --&gt;</span>
+    
+<span class="hljs-comment">&lt;!-- The important part here is the name - <span class="hljs-doctag">Note:</span> the use of the my: namespace
+     which is defined further on in the document --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">model</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:contentModel"</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span>&gt;</span>
+    
+   <span class="hljs-comment">&lt;!-- Optional meta-data about the model --&gt;</span>   
+   <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Example Custom Model<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">author</span>&gt;</span>Alfresco Documentation Team<span class="hljs-tag">&lt;/<span class="hljs-name">author</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+    
+   <span class="hljs-comment">&lt;!-- Imports are required to allow references to definitions in other models --&gt;</span>   
+   <span class="hljs-tag">&lt;<span class="hljs-name">imports</span>&gt;</span>
+      <span class="hljs-comment">&lt;!-- Import Alfresco Dictionary Definitions --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"d"</span>/&gt;</span>
+      <span class="hljs-comment">&lt;!-- Import Alfresco Content Domain Model Definitions --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"cm"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">imports</span>&gt;</span>
+    
+   <span class="hljs-comment">&lt;!-- Introduction of new namespaces defined by this model --&gt;</span>
+   <span class="hljs-comment">&lt;!-- <span class="hljs-doctag">NOTE:</span> The following namespace my.new.model should be changed to reflect your own namespace --&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">namespaces</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.mycompany.com/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"my"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">namespaces</span>&gt;</span>
+       
+   <span class="hljs-tag">&lt;<span class="hljs-name">types</span>&gt;</span>
+    <span class="hljs-comment">&lt;!--  Enterprise-wide generic document type --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:doc"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Generic Document<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>cm:content<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>    
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>    
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:marketingDoc"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Marketing Document<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>my:doc<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>    
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>    
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:whitepaper"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Whitepaper<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>my:marketingDoc<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>    
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>         
+   <span class="hljs-tag">&lt;/<span class="hljs-name">types</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">model</span>&gt;</span>  
+</code></pre>
+<p>This is the custom model that will extend the existing core model framework. The model adds three new types of document, a generic company document, a marketing document, and a whitepaper.</p>
+</li>
+<li>
+<p>To build and run the project see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Check for any errors in the log file.</p>
+</li>
+<li>
+<p>Log into Share as admin. Check that login works as expected.</p>
+</li>
+</ol>
+<p>You have seen how to create a Maven archetype for your content model and deploy it in bootstrap mode.</p>
+<h2 class="is-collected" data-originalid="creating-content-of-custom-type"><a class="is-hidden" data-header="H2" id="creating-content-of-custom-type"></a>Creating content of custom type<a class="button" href="#creating-content-of-custom-type"></a></h2>
+<p>In this tutorial you create some content of one of the custom types defined in your custom model. This is done using a 
+simple web script so that the type can be conveniently specified.</p>
+<p>It is assumed that you are familiar with web scripts. If not, you might want to look at the 
+<a href="/content-services/5.2/develop/repo-ext-points/web-scripts/">Repo Web Script Extension Point</a>.</p>
+<p>Using the model defined in the <a href="#createcontentmodel">previous section</a>, you run a simple web script to create content of 
+type <code>my:whitepaper</code>.</p>
+<ol>
+<li>
+<p>In your IDE, navigate to the <code>aio/aio-platform-jar/src/main/resources/alfresco/extension/templates/webscripts</code> folder.</p>
+</li>
+<li>
+<p>In the next part of this tutorial, you create three files for the test web script, <code>modeltest.get.desc.xml</code>, <code>modeltest.get.html.ftl</code>, and <code>modeltest.get.js</code> in the <code>webscripts</code> folder.</p>
+</li>
+<li>
+<p>In the <code>webscripts</code> folder, create the web script description file, <code>modeltest.get.desc.xml</code>, with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Model test<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">family</span>&gt;</span>Tutorials<span class="hljs-tag">&lt;/<span class="hljs-name">family</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Creates content of a custom type<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/modeltest/{documentName}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"html"</span>&gt;</span>extension<span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>                        
+</code></pre>
+<p>You can specify the name of the document to create - it is passed as a parameter via the URL. To keep things simple the type of the content is hardcoded in the JavaScript code to be of type <code>my:whitepaper</code>.</p>
+</li>
+<li>
+<p>In the <code>webscripts</code> folder, create a new JavaScript file, <code>modeltest.get.js</code>, with the following content:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">var</span> contentType = <span class="hljs-string">"my:whitepaper"</span>;
+<span class="hljs-keyword">var</span> documentName = url.templateArgs.documentName;
+    
+<span class="hljs-keyword">var</span> <span class="hljs-built_in">document</span> = companyhome.createNode(documentName, contentType);
+    
+<span class="hljs-keyword">if</span> (<span class="hljs-built_in">document</span> != <span class="hljs-literal">null</span>){
+	model.document = <span class="hljs-built_in">document</span>;
+	model.msg = <span class="hljs-string">"Created OK!"</span>;
+}
+<span class="hljs-keyword">else</span> {
+	model.msg = <span class="hljs-string">"Failed to create document!"</span>;
+}                        
+</code></pre>
+<p>The web script simply creates a new document of type whitepaper. If the operation fails an error message is recorded and this will be displayed by the corresponding template file. If the operation is successful, the reference to the created document itself is stored in the model for use by the template.</p>
+</li>
+<li>
+<p>In the <code>webscripts</code> folder, create a new FreeMarker template file, <code>modeltest.get.html.ftl</code>, with the following contents:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Creating the following document:<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>${document.name}<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span>${document.type}<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">b</span>&gt;</span>${msg}<span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span>                    
+</code></pre>
+<p>The template file simply extracts the name and type from the document object and displays it, along with the message passed from the JavaScript code.</p>
+</li>
+<li>
+<p>Point your web browser at the web scripts index at <code>http://localhost:8080/alfresco/service/index</code>.</p>
+</li>
+<li>
+<p>You can click <strong>Browse ‘Tutorials’ Web Scripts</strong> to view your web script and confirm that it is indeed present.</p>
+</li>
+<li>
+<p>Run the web script by specifying a URL such as the following (you can change the name of the document if you wish):</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs"><span class="hljs-attribute">http://localhost:8080/alfresco/service/modeltest/MyWhitepaper                        
+</span></code></pre>
+<p>You will see a page displayed such as the following:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Creating the following document:
+    
+    MyWhitepaper
+    {http://www.mycompany.com/model/content/1.0}whitepaper
+    
+Created OK!                        
+</code></pre>
+<p>Note that the fully qualified type name is as specified in your custom model file. If you try to create a content of a type that does not exist you will get an error.</p>
+</li>
+<li>
+<p>Run the web script a few times to create several documents.</p>
+</li>
+<li>
+<p>Log into Share. You can use the Node Browser to search for nodes of the custom type.</p>
+</li>
+<li>
+<p>On the main Share menu select <strong>Admin Tools</strong> and then from the left-hand <strong>Tools Menu</strong> select <strong>Node Browser</strong>.</p>
+<p>The Node Browser interface will be displayed.</p>
+</li>
+<li>
+<p>In the search box type the following query:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">TYPE:"{http://www.mycompany.com/model/content/1.0}whitepaper"                        
+</code></pre>
+</li>
+<li>
+<p>Click the <strong>Search</strong> button.</p>
+<p>A list of nodes with the specified type, <code>my:whitepaper</code>, will be returned.</p>
+</li>
+</ol>
+<p>You have created some content of custom type <code>my:whitepaper</code> in the repository. You then used the Node Browser to find 
+content only of this custom type.</p>
+<h2 class="is-collected" data-originalid="adding-a-custom-property"><a class="is-hidden" data-header="H2" id="adding-a-custom-property"></a>Adding a custom property<a class="button" href="#adding-a-custom-property"></a></h2>
+<p>In this tutorial you add a custom property to your model.</p>
+<p>Complete the previous tutorials in this series before attempting this one.</p>
+<p>Using the model defined in an <a href="#createcontentmodel">earlier section</a> you will extend it to use a custom property. Any 
+piece of content has a number of properties inherited from its parent, such as <code>cm:content</code>. These include properties 
+such as name, title, and description. It is possible to add custom properties, effectively extending the parent types 
+property list. In this tutorial you add a <code>product</code> property to a piece of content. This property will also have a 
+constraint. This constraint will mean that the product type has to be selected from a list of pre-defined products. 
+This allows the content to be more accurately catalogued and searched for. You will also run a query to find content 
+using a type and property.</p>
+<ol>
+<li>
+<p>In your IDE, open the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/model/content-model.xml</code> and load it into the editor.</p>
+</li>
+<li>
+<p>Replace the content of the file with the following:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+    
+<span class="hljs-comment">&lt;!-- Definition of new Model --&gt;</span>
+    
+<span class="hljs-comment">&lt;!-- The important part here is the name - <span class="hljs-doctag">Note:</span> the use of the my: namespace 
+	which is defined further on in the document --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">model</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:contentModel"</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span>&gt;</span>
+    
+	<span class="hljs-comment">&lt;!-- Optional meta-data about the model --&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Example Custom Model<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">author</span>&gt;</span>Alfresco Documentation Team<span class="hljs-tag">&lt;/<span class="hljs-name">author</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+    
+	<span class="hljs-comment">&lt;!-- Imports are required to allow references to definitions in other models --&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">imports</span>&gt;</span>
+		<span class="hljs-comment">&lt;!-- Import Alfresco Dictionary Definitions --&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/dictionary/1.0"</span>
+			<span class="hljs-attr">prefix</span>=<span class="hljs-string">"d"</span> /&gt;</span>
+		<span class="hljs-comment">&lt;!-- Import Alfresco Content Domain Model Definitions --&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"cm"</span> /&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">imports</span>&gt;</span>
+    
+	<span class="hljs-comment">&lt;!-- Introduction of new namespaces defined by this model --&gt;</span>
+	<span class="hljs-comment">&lt;!-- <span class="hljs-doctag">NOTE:</span> The following namespace my.new.model should be changed to reflect 
+		your own namespace --&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">namespaces</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.mycompany.com/model/content/1.0"</span>
+			<span class="hljs-attr">prefix</span>=<span class="hljs-string">"my"</span> /&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">namespaces</span>&gt;</span>
+    
+	<span class="hljs-tag">&lt;<span class="hljs-name">constraints</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">constraint</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:productListConstraint"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"LIST"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">parameter</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"allowedValues"</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Foobar Widget<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Flux Capacitor<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Big Bold App<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+				<span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+			<span class="hljs-tag">&lt;/<span class="hljs-name">parameter</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">constraint</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">constraints</span>&gt;</span>
+    
+	<span class="hljs-tag">&lt;<span class="hljs-name">types</span>&gt;</span>
+		<span class="hljs-comment">&lt;!-- Enterprise-wide generic document type --&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:doc"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Generic Document<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>cm:content<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:marketingDoc"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Marketing Document<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>my:doc<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:product"</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:text<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">multiple</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">multiple</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">constraints</span>&gt;</span>
+						<span class="hljs-tag">&lt;<span class="hljs-name">constraint</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"my:productListConstraint"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;/<span class="hljs-name">constraints</span>&gt;</span>
+				<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+			<span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:whitepaper"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Whitepaper<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>my:marketingDoc<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">types</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">model</span>&gt;</span>                        
+</code></pre>
+<p>This model is an extended version of the previously used model. It adds a new property to the MyCompany Marketing Document type. A constraint is also defined for this property to restrict its value to one of three possible product names. The new property itself is called <code>my:product</code>. Note that although the property is added to the type <code>my:marketingDoc</code>, the property will also apply to content of the type <code>my:whitepaper</code> as whitepaper has the marketing document as its parent type. In other words properties are inherited from the parent content type.</p>
+</li>
+<li>
+<p>To build and restart the project see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Check that Content Services has restarted without errors (either through checking the logs or logging into Share).</p>
+</li>
+<li>
+<p>If you check a piece of content you created previously in Share, you can see that the custom property is automatically displayed. In the next tutorial you customize this information.</p>
+</li>
+<li>
+<p>For a whitepaper created earlier apply the value <code>Flux Capacitor</code> to its <code>product</code> property.</p>
+</li>
+<li>
+<p>As before locate the Node Browser.</p>
+</li>
+<li>
+<p>Set the Node Browser’s query language to <code>lucene</code>.</p>
+</li>
+<li>
+<p>In the Node Browser’s search box type the following query:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">@my\:product:"Flux Capacitor"                        
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Search</strong>.</p>
+<p>Any documents with the <code>my:product</code> property set to <code>Flux Capacitor</code> will be returned in the search results.</p>
+</li>
+</ol>
+<p>You have created and deployed a custom model with a custom property and constraint. You have applied a custom property 
+and seen how to search for content with a particular property value.</p>
+<h2 class="is-collected" data-originalid="shareconfigtypesprops"><a class="is-hidden" data-header="H2" id="shareconfigtypesprops"></a>Share configuration for custom types and properties<a class="button" href="#shareconfigtypesprops"></a></h2>
+<p>Alfresco Share needs to be configured to display custom types. It is also possible to configure Share to display 
+properties in a customized way (the default is to display all properties).</p>
+<p>This tutorial assumes you have completed the preceding tutorials in the series.</p>
+<p>Although you have deployed a custom model, created content of the custom type, search for it, and applied a custom 
+property, it is necessary to carry out some configuration in order to allow Share to take advantage of these new types 
+and properties. The custom configuration will be done in the usual file for custom Share configurations, 
+<code>share-config-custom.xml</code>.</p>
+<ol>
+<li>
+<p>Your SDK project has a sample at <code>aio/aio-share-jar/src/main/resources/META-INF/share-config-custom.xml</code>.</p>
+</li>
+<li>
+<p>Replace everything inside the <code>&lt;alfresco-config&gt;</code> tag with the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">	<span class="hljs-comment">&lt;!-- Form customization for whitepaper --&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"model-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:whitepaper"</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:product"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+				<span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+			<span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+    
+	<span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:whitepaper"</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:product"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+					<span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+				<span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+			<span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+	<span class="hljs-comment">&lt;!-- End of Form customization for whitepaper --&gt;</span>
+</code></pre>
+<p>This piece of configuration indicates that Share should display four properties for the type <code>my:whitepaper</code>:</p>
+<ul>
+<li><code>cm:name</code></li>
+<li><code>my:product</code></li>
+<li><code>cm:title</code></li>
+<li><code>cm:description</code></li>
+</ul>
+<p>Of course any property supported by the type could be chosen to be displayed here.</p>
+</li>
+<li>
+<p>Now define the custom types. After the config element you just created, add the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span>&gt;</span>
+       <span class="hljs-comment">&lt;!--
+       Used by "Manage Rules" -&gt; "Specialise type" action.
+        
+       If a type has been specified without a title element in the content model,
+       or you need to support multiple languages,
+       then an i18n file is needed on the Repo AMP/JAR extension side for the type to
+       be visible when creating rules:
+        
+          custom_customModel.type.custom_mytype.title=My SubType
+        
+       Used by the "Change Type" action.
+        
+       For the type to have a localised label add relevant i18n string(s) in a Share AMP/JAR extension:
+        
+          type.custom_mytype=My SubType
+        
+       Define valid subtypes using the following example:
+        
+          &lt;type name="cm:content"&gt;
+           &lt;subtype name="custom:mytype" /&gt;
+          &lt;/type&gt;
+        --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">types</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- Custom sub-type added for whitepapers --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">subtype</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:whitepaper"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:folder"</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"trx:transferTarget"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">subtype</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"trx:fileTransferTarget"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">types</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>                       
+</code></pre>
+<p>You will notice you have just added a new sub-type of <code>cm:content</code>, <code>my:whitepaper</code>. You could also have added the other custom types you created in here. When you create new content you will be able to use the <strong>Change Type</strong> action in Share to specify the custom type <code>my:whitepaper</code>.</p>
+</li>
+<li>
+<p>Now add the string to display in Share for the whitepaper type. Open the file <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/messages/aio-share-jar.properties</code> in your editor.</p>
+</li>
+<li>
+<p>Add a line for your custom type (or types) at the end of the file:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">type.my_whitepaper=Whitepaper
+</code></pre>
+</li>
+<li>
+<p>To build and restart the project see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Log into Share.</p>
+</li>
+<li>
+<p>Create a new piece of content using the Share user interface.</p>
+</li>
+<li>
+<p>Select the piece of content.</p>
+<p>Notice that there will be numerous properties displayed for the content.</p>
+</li>
+<li>
+<p>Under <strong>Document Actions</strong> select <strong>Change Type</strong>. From this list select <strong>Whitepaper</strong>.</p>
+<p>Note that only four properties will be displayed for this content type.</p>
+</li>
+<li>
+<p>Now under <strong>Document Actions</strong> select <strong>Edit Properties</strong>.</p>
+</li>
+<li>
+<p>For the <strong>my:product</strong> property select <strong>Flux Capacitor</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Save</strong>.</p>
+</li>
+</ol>
+<p>You have seen how to configure Share to support custom types and properties.</p>
+<h2 class="is-collected" data-originalid="adding-an-association"><a class="is-hidden" data-header="H2" id="adding-an-association"></a>Adding an association<a class="button" href="#adding-an-association"></a></h2>
+<p>In this tutorial you add an association to your model. An association is a logical link between content types, it is a 
+way of connecting related content.</p>
+<p>Complete the previous tutorials in this series before attempting this one.</p>
+<ol>
+<li>
+<p>In your IDE, open the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/model/content-model.xml</code> and load it into the editor.</p>
+</li>
+<li>
+<p>Change the MyCompany generic document type to the following code:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-comment">&lt;!-- Enterprise-wide generic document type --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:doc"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Generic Document<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span>cm:content<span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">associations</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">association</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:relatedDocuments"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Related Documents<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">source</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">many</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">many</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">source</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">target</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">class</span>&gt;</span>my:doc<span class="hljs-tag">&lt;/<span class="hljs-name">class</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">many</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">many</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">target</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">association</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">associations</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>To build and restart the project see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+</ol>
+<p>The association has been created and deployed.</p>
+<h2 class="is-collected" data-originalid="addaspect"><a class="is-hidden" data-header="H2" id="addaspect"></a>Adding an aspect with Share configurations<a class="button" href="#addaspect"></a></h2>
+<p>In this tutorial you add an aspect to your model. An aspect provides an additional way to classify content.</p>
+<p>Complete the previous tutorials in this series before attempting this one.</p>
+<ol>
+<li>
+<p>In your IDE, open the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/model/content-model.xml</code> and load it into the editor.</p>
+</li>
+<li>
+<p>Add the following after the <code>types</code> section:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">aspects</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:publishToWeb"</span>&gt;</span>
+    	<span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Website<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    	<span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+    		<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:publishedDate"</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:date<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    		<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    		<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:isActive"</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:boolean<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">default</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">default</span>&gt;</span>
+    		<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    	<span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">aspect</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:clientRelated"</span>&gt;</span>
+    	<span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>MyCompany Client Metadata<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    	<span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+    		<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:clientName"</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:text<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+    		<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    		<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:projectName"</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">type</span>&gt;</span>d:text<span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+    			<span class="hljs-tag">&lt;<span class="hljs-name">mandatory</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory</span>&gt;</span>
+    		<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    	<span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">aspect</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">aspects</span>&gt;</span>                    
+</code></pre>
+</li>
+<li>
+<p>In the next section of this tutorial you add some configuration to Share to ensure that the aspect appears in the Share user interface.</p>
+</li>
+<li>
+<p>Open the file <code>aio/aio-share-jar/src/main/resources/META-INF/share-config-custom.xml</code> in your editor.</p>
+</li>
+<li>
+<p>Find the following line in the file:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Add a list of aspects add any you wish to be able to apply to a document using the Share <strong>Manage Aspects</strong> action. In this case, add the following text:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">
+  <span class="hljs-comment">&lt;!--
+       Used by "Manage Rules" -&gt; "Add aspect" action.
+       
+       If an aspect has been specified without a title element in the content model,
+       or you need to support multiple languages,
+       then an i18n file is needed on the Repo AMP/JAR extension side for the aspect to
+       be visible when creating rules:
+       
+          custom_customModel.aspect.custom_myaspect.title=My Aspect
+       
+       Used by the "Manage Aspects" action.
+       
+       For the aspect to have a localised label add relevant i18n string(s) in a Share AMP/JAR extension:
+       
+          aspect.custom_myaspect=My Aspect
+    --&gt;</span>          
+ <span class="hljs-tag">&lt;<span class="hljs-name">aspects</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- Aspects that a user can see --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">visible</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- custom aspects --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:publishToWeb"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"my:clientRelated"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">visible</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Aspects that a user can add. Same as "visible" if left empty --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">addable</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">addable</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Aspects that a user can remove. Same as "visible" if left empty --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">removeable</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">removeable</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">aspects</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Edit the file <code>aio/aio-share-jar/src/main/resources/alfresco/web-extension/messages/aio-share-jar.properties</code> to add suitable strings for the aspects. For example, in the aspects section you can add:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">aspect.my_publishToWeb=Web Publishable
+aspect.my_clientRelated=Client Related                    
+</code></pre>
+</li>
+<li>
+<p>Log back into Share and create a new piece of content. Add the type <code>Whitepaper</code> to the content.</p>
+</li>
+<li>
+<p>Once the type has been changed click <strong>Manage Aspects</strong>. You can now apply the aspects <strong>Web Publishable</strong> and <strong>Client Related</strong> to the content.</p>
+</li>
+</ol>
+<p>The aspect has been created and deployed, along with suitable Share configurations.</p>
+<h2 class="is-collected" data-originalid="adding-mandatory-aspect"><a class="is-hidden" data-header="H2" id="adding-mandatory-aspect"></a>Adding mandatory aspect<a class="button" href="#adding-mandatory-aspect"></a></h2>
+<p>In this tutorial you add a mandatory aspect to your model.</p>
+<p>Complete the previous tutorials in this series before attempting this one.</p>
+<p>You create a mandatory aspect and add it to your model. All content of the specified type (and child types) will have 
+the mandatory aspect automatically applied when the content is created and added to the repository. The mandatory aspect 
+you add is called <code>cm:generalClassifiable</code>.</p>
+<ol>
+<li>
+<p>In your IDE, open the file <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/model/content-model.xml</code> and load it into the editor.</p>
+</li>
+<li>
+<p>Find the type <code>my:doc</code> (the parent custom type). After the type’s associations add the following mandatory aspect:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">mandatory-aspects</span>&gt;</span> 
+    <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span>&gt;</span>cm:generalclassifiable<span class="hljs-tag">&lt;/<span class="hljs-name">aspect</span>&gt;</span> 
+<span class="hljs-tag">&lt;/<span class="hljs-name">mandatory-aspects</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>To build and restart the project so the modified model is picked up see <a href="/content-services/5.2/develop/sdk/#workingaio">working with an AIO project</a>.</p>
+</li>
+<li>
+<p>Log back into Share and create a new piece of content. Add the type <code>Whitepaper</code> to the content.</p>
+</li>
+<li>
+<p>Once the type has been changed click <strong>Manage Aspects</strong>.</p>
+<p>You can see that the mandatory aspect, <code>Classifiable</code> has been applied by default.</p>
+</li>
+</ol>
+<p>You have seen how to add a mandatory aspect to your model.</p>
+</article></body></html>

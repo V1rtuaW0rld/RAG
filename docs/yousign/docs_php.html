@@ -1,0 +1,109 @@
+<html><head><title>PHP</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>PHP</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>This PHP snippet describes the sequence of API calls needed to create and activate a Signature Request.</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-php theme-light" data-lang="php"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-operator">&lt;?</span><span class="cm-variable">php</span>
+
+<span class="cm-variable-2">$baseUrl</span> <span class="cm-operator">=</span> <span class="cm-string">'https://api-sandbox.yousign.app/v3'</span>;
+<span class="cm-variable-2">$apiKey</span> <span class="cm-operator">=</span> <span class="cm-string">'REPLACE_WITH_YOUR_API_KEY'</span>;
+<span class="cm-variable-2">$pdfDocumentPath</span> <span class="cm-operator">=</span> <span class="cm-string">'./test.pdf'</span>;
+
+<span class="cm-variable-2">$curl</span> <span class="cm-operator">=</span> <span class="cm-builtin">curl_init</span>();
+
+<span class="cm-comment">## 1 - Create a Signature Request:</span>
+<span class="cm-variable-2">$data</span> <span class="cm-operator">=</span> <span class="cm-string">&lt;&lt;&lt;JSON</span>
+        <span class="cm-string">{</span>
+          <span class="cm-string">"name": "The name of your Signature Request",</span>
+          <span class="cm-string">"delivery_mode": "email",</span>
+          <span class="cm-string">"timezone": "Europe/Paris"</span>
+        <span class="cm-string">}</span>
+        <span class="cm-string">JSON</span>;
+
+<span class="cm-builtin">curl_setopt_array</span>(<span class="cm-variable-2">$curl</span>, [
+    <span class="cm-variable">CURLOPT_URL</span> <span class="cm-operator">=&gt;</span> <span class="cm-builtin">sprintf</span>(<span class="cm-string">'%s/signature_requests'</span>, <span class="cm-variable-2">$baseUrl</span>),
+    <span class="cm-variable">CURLOPT_RETURNTRANSFER</span> <span class="cm-operator">=&gt;</span> <span class="cm-atom">true</span>,
+    <span class="cm-variable">CURLOPT_CUSTOMREQUEST</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'POST'</span>,
+    <span class="cm-variable">CURLOPT_POSTFIELDS</span> <span class="cm-operator">=&gt;</span> <span class="cm-variable-2">$data</span>,
+    <span class="cm-variable">CURLOPT_HTTPHEADER</span> <span class="cm-operator">=&gt;</span> [
+        <span class="cm-builtin">sprintf</span>(<span class="cm-string">'Authorization: Bearer %s'</span>, <span class="cm-variable-2">$apiKey</span>),
+        <span class="cm-string">'Content-Type: application/json'</span>,
+    ],
+]);
+
+<span class="cm-variable-2">$initiateSignatureRequestResponse</span> <span class="cm-operator">=</span> <span class="cm-builtin">curl_exec</span>(<span class="cm-variable-2">$curl</span>);
+<span class="cm-variable-2">$signatureRequest</span> <span class="cm-operator">=</span> <span class="cm-builtin">json_decode</span>(<span class="cm-variable-2">$initiateSignatureRequestResponse</span>, <span class="cm-atom">true</span>);
+<span class="cm-variable-2">$signatureRequestId</span> <span class="cm-operator">=</span> <span class="cm-variable-2">$signatureRequest</span>[<span class="cm-string">'id'</span>];
+
+
+<span class="cm-comment">## 2 - Add a Document to the Signature Request:</span>
+<span class="cm-builtin">curl_setopt_array</span>(
+    <span class="cm-variable-2">$curl</span>,
+    [
+        <span class="cm-variable">CURLOPT_URL</span> <span class="cm-operator">=&gt;</span> <span class="cm-builtin">sprintf</span>(<span class="cm-string">'%s/signature_requests/%s/documents'</span>, <span class="cm-variable-2">$baseUrl</span>, <span class="cm-variable-2">$signatureRequestId</span>),
+        <span class="cm-variable">CURLOPT_CUSTOMREQUEST</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'POST'</span>,
+        <span class="cm-variable">CURLOPT_RETURNTRANSFER</span> <span class="cm-operator">=&gt;</span> <span class="cm-atom">true</span>,
+        <span class="cm-variable">CURLOPT_POSTFIELDS</span> <span class="cm-operator">=&gt;</span> [
+            <span class="cm-string">'file'</span> <span class="cm-operator">=&gt;</span> <span class="cm-keyword">new</span> <span class="cm-variable">CURLFile</span>(<span class="cm-variable-2">$pdfDocumentPath</span>, <span class="cm-string">'application/pdf'</span>),
+            <span class="cm-string">'nature'</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'signable_document'</span>,
+            <span class="cm-string">'parse_anchors'</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'true'</span>,
+        ],
+        <span class="cm-variable">CURLOPT_HTTPHEADER</span> <span class="cm-operator">=&gt;</span> [
+            <span class="cm-builtin">sprintf</span>(<span class="cm-string">'Authorization: Bearer %s'</span>, <span class="cm-variable-2">$apiKey</span>),
+        ],
+    ]);
+
+<span class="cm-variable-2">$documentUploadResponse</span> <span class="cm-operator">=</span> <span class="cm-builtin">curl_exec</span>(<span class="cm-variable-2">$curl</span>);
+<span class="cm-variable-2">$document</span> <span class="cm-operator">=</span> <span class="cm-builtin">json_decode</span>(<span class="cm-variable-2">$documentUploadResponse</span>, <span class="cm-atom">true</span>);
+<span class="cm-variable-2">$documentId</span> <span class="cm-operator">=</span> <span class="cm-variable-2">$document</span>[<span class="cm-string">'id'</span>];
+
+
+<span class="cm-comment">## 3 - Add a Signer to the Signature Request:</span>
+<span class="cm-variable-2">$data</span> <span class="cm-operator">=</span> <span class="cm-string">&lt;&lt;&lt;JSON</span>
+        <span class="cm-string">{</span>
+          <span class="cm-string">"info": {</span>
+            <span class="cm-string">"first_name": "John",</span>
+            <span class="cm-string">"last_name": "Doe",</span>
+            <span class="cm-string">"email": "john.doe@example.com",</span>
+            <span class="cm-string">"phone_number": "+33700000000",</span>
+            <span class="cm-string">"locale": "fr"</span>
+          <span class="cm-string">},</span>
+          <span class="cm-string">"signature_authentication_mode": "no_otp",</span>
+          <span class="cm-string">"signature_level": "electronic_signature",</span>
+          <span class="cm-string">"fields": [</span>
+            <span class="cm-string">{</span>
+              <span class="cm-string">"document_id": "</span>{<span class="cm-variable-2">$documentId</span>}<span class="cm-string">",</span>
+              <span class="cm-string">"type": "signature",</span>
+              <span class="cm-string">"height": 37,</span>
+              <span class="cm-string">"width": 85,</span>
+              <span class="cm-string">"page": 1,</span>
+              <span class="cm-string">"x": 0,</span>
+              <span class="cm-string">"y": 0</span>
+            <span class="cm-string">}</span>
+          <span class="cm-string">]</span>
+        <span class="cm-string">}</span>
+        <span class="cm-string">JSON</span>;
+
+<span class="cm-builtin">curl_setopt_array</span>(<span class="cm-variable-2">$curl</span>, [
+    <span class="cm-variable">CURLOPT_URL</span> <span class="cm-operator">=&gt;</span> <span class="cm-builtin">sprintf</span>(<span class="cm-string">'%s/signature_requests/%s/signers'</span>, <span class="cm-variable-2">$baseUrl</span>, <span class="cm-variable-2">$signatureRequestId</span>),
+    <span class="cm-variable">CURLOPT_RETURNTRANSFER</span> <span class="cm-operator">=&gt;</span> <span class="cm-atom">true</span>,
+    <span class="cm-variable">CURLOPT_CUSTOMREQUEST</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'POST'</span>,
+    <span class="cm-variable">CURLOPT_POSTFIELDS</span> <span class="cm-operator">=&gt;</span> <span class="cm-variable-2">$data</span>,
+    <span class="cm-variable">CURLOPT_HTTPHEADER</span> <span class="cm-operator">=&gt;</span> [
+        <span class="cm-builtin">sprintf</span>(<span class="cm-string">'Authorization: Bearer %s'</span>, <span class="cm-variable-2">$apiKey</span>),
+        <span class="cm-string">'Content-Type: application/json'</span>,
+    ],
+]);
+
+<span class="cm-variable-2">$addSignerResponse</span> <span class="cm-operator">=</span> <span class="cm-builtin">curl_exec</span>(<span class="cm-variable-2">$curl</span>);
+
+
+<span class="cm-comment">## 4 - Activate the Signature Request:</span>
+<span class="cm-builtin">curl_setopt_array</span>(<span class="cm-variable-2">$curl</span>, [
+    <span class="cm-variable">CURLOPT_URL</span> <span class="cm-operator">=&gt;</span> <span class="cm-builtin">sprintf</span>(<span class="cm-string">'%s/signature_requests/%s/activate'</span>, <span class="cm-variable-2">$baseUrl</span>, <span class="cm-variable-2">$signatureRequestId</span>),
+    <span class="cm-variable">CURLOPT_CUSTOMREQUEST</span> <span class="cm-operator">=&gt;</span> <span class="cm-string">'POST'</span>,
+    <span class="cm-variable">CURLOPT_HTTPHEADER</span> <span class="cm-operator">=&gt;</span> [
+        <span class="cm-builtin">sprintf</span>(<span class="cm-string">'Authorization: Bearer %s'</span>, <span class="cm-variable-2">$apiKey</span>),
+    ],
+]);
+
+<span class="cm-variable-2">$activateSignatureRequestResponse</span> <span class="cm-operator">=</span> <span class="cm-builtin">curl_exec</span>(<span class="cm-variable-2">$curl</span>);
+<span class="cm-builtin">curl_close</span>(<span class="cm-variable-2">$curl</span>);
+
+<span class="cm-keyword">echo</span> <span class="cm-variable-2">$activateSignatureRequestResponse</span>;</div></code></pre></div></div></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

@@ -1,0 +1,12 @@
+{
+  "project_name": "Le Petit Prince RAG",
+  "page_icon": "🦊",
+  "page_title": "🦊 Discutez avec l'univers du Petit Prince 🌹",
+  "loading_message": "Recherche dans le livre...",
+  "index_name": "lpp",
+  "api_url": "https://rag.virtuaworld.org/api/v1/run/0bafef1f-6794-4a00-afd0-2ffbc6562b4b",
+  "db_path": "chat_history.db",
+  "opensearch_component_id": "OpenSearchVectorStoreComponent-M4APr",
+  "embedding_component_id": "OllamaEmbeddings-Lkaxv",
+  "llm_component_id": "LanguageModelComponent-zPIgf"
+}

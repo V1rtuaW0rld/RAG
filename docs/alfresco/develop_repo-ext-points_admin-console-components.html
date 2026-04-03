@@ -1,0 +1,122 @@
+<html><head><title>
+      Alfresco Docs - Admin Console Component Extension Point
+    </title></head><body><article>
+<p>Extension modules that needs some form of administration interface can be supported by a custom Admin Console Component.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>The <a href="/content-services/5.2/admin/admin-console/">Repo Admin Console</a> provides a way of managing services integrated into Alfresco, 
+or built on as extensions. Installed modules can have a custom Admin Console component, so that they can be managed 
+from the well-known interface of the Admin Console. You will see how to create a custom Admin Console component that 
+displays already available MBean data but in a different layout. Displaying custom MBean data will be done in the same way.</p>
+<p>The finished result will look something like this:</p>
+<p></p>
+<p>Here you have added a new section called <strong>Custom Stuff</strong> and as a sub-section we have <strong>Customized Admin Console - Tutorial</strong>. 
+The custom page displays information already available in other sections, but is laid out differently.</p>
+<p>A custom component is added by implementing a <a href="/content-services/5.2/develop/repo-ext-points/web-scripts/">Repository web scripts</a>. 
+The descriptor is as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Customized Admin Console - Tutorial<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Admin Console WebScript that displays a simple page.&gt;<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/enterprise/admin/admin-tutorial<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">family</span>&gt;</span>AdminConsole<span class="hljs-tag">&lt;/<span class="hljs-name">family</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"html"</span>&gt;</span>argument<span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>admin<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">lifecycle</span>&gt;</span>internal<span class="hljs-tag">&lt;/<span class="hljs-name">lifecycle</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">transaction</span> <span class="hljs-attr">allow</span>=<span class="hljs-string">"readonly"</span>&gt;</span>required<span class="hljs-tag">&lt;/<span class="hljs-name">transaction</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>There are several important things here that control if this component is going to work correctly and be visible on the 
+Admin Console page:</p>
+<ul>
+<li><strong>url</strong> - the Admin Console is available only in the Alfresco Enterprise edition, and as the name suggests, for administrators. So the <code>url</code> should begin with <code>/enterprise/admin</code></li>
+<li><strong>family</strong> - if the custom component is going to be visible at all, then it needs to belong to the <code>AdminConsole</code> web scripts <code>family</code></li>
+<li><strong>authentication</strong> - the Admin Console is for administrators only so <code>authentication</code> should be set to <code>admin</code></li>
+</ul>
+<p>You will be able to access this Admin Console component page directly via the 
+<code>http://localhost:8080/alfresco/service/enterprise/admin/admin-tutorial</code> url, this can be useful when we just want to 
+make sure the page (i.e. web scripts) works.</p>
+<p>With this descriptor you have a component that will be added to the Admin Console page automatically, and by default 
+located just under the <strong>System Summary</strong> section. To have the new component listed under a specific section you need 
+to store the web scripts at a specific directory path. For example, to add your component to the <strong>Consoles</strong> section, 
+you need to store the component web scripts in the <code>alfresco/extension/templates/webscripts/org/alfresco/enterprise/repository/admin/consoles</code> 
+directory. If you wanted it located in the <strong>Support Tools</strong> section you should store it in the <code>.../admin/support-tools</code> 
+directory and so on. To have the new component located in a new section like <strong>Custom Stuff</strong> you create a new directory 
+that does not previously exist, such as <code>.../admin/custom-stuff</code> in our case.</p>
+<p>You can then localize the section name by providing a resource file with the following property set:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">admin-console.tool.group.custom-stuff=Custom Stuff
+</code></pre>
+<p>When the descriptor is finished and located in the appropriate directory you can continue with the web scripts controller:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">import</span> <span class="hljs-attr">resource</span>=<span class="hljs-string">"classpath:alfresco/enterprise/webscripts/org/alfresco/enterprise/repository/admin/admin-common.lib.js"</span>&gt;</span>
+Admin.initModel(
+   "Alfresco:Name=License",
+   ["Subject", "LicenseMode", "Issued", "RemainingDays"],
+   "admin-tutorial"
+);
+</code></pre>
+<p>What you do here is let the Admin Console system know what MBean properties you want to use in our custom component. 
+In this case it is the “Subject”, “LicenseModel”, “Issued”, and “RemainingDays” properties.</p>
+<p>These properties are available in the MBean called “License”, you can see it by running <strong>JConsole</strong> and connecting to 
+Content Services:</p>
+<p></p>
+<p>After the controller you implement the web scripts template, which contains the page layout:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "/<span class="hljs-attr">org</span>/<span class="hljs-attr">alfresco</span>/<span class="hljs-attr">enterprise</span>/<span class="hljs-attr">repository</span>/<span class="hljs-attr">admin</span>/<span class="hljs-attr">admin-template.ftl</span>" /&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@page</span> <span class="hljs-attr">title</span>=<span class="hljs-string">msg(</span>"<span class="hljs-attr">tutorial.title</span>")&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"column-full"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@section</span> <span class="hljs-attr">label</span>=<span class="hljs-string">msg(</span>"<span class="hljs-attr">tutorial.column</span>") /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">tutorial</span> <span class="hljs-attr">-</span> <span class="hljs-attr">Retrieve</span> <span class="hljs-attr">keys</span> <span class="hljs-attr">-</span> <span class="hljs-attr">which</span> <span class="hljs-attr">are</span> <span class="hljs-attr">attribute</span> <span class="hljs-attr">names</span> <span class="hljs-attr">-</span> <span class="hljs-attr">use</span> <span class="hljs-attr">to</span> <span class="hljs-attr">index</span> <span class="hljs-attr">into</span> <span class="hljs-attr">attribute</span> <span class="hljs-attr">hash</span> <span class="hljs-attr">--</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">attributes</span>?<span class="hljs-attr">keys</span> <span class="hljs-attr">as</span> <span class="hljs-attr">a</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@control</span> <span class="hljs-attr">attribute</span>=<span class="hljs-string">attributes[a]</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"column-left"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@section</span> <span class="hljs-attr">label</span>=<span class="hljs-string">msg(</span>"<span class="hljs-attr">tutorial.leftcolumn</span>") /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">tutorial</span> <span class="hljs-attr">-</span> <span class="hljs-attr">Retrieve</span> <span class="hljs-attr">values</span> <span class="hljs-attr">-</span> <span class="hljs-attr">which</span> <span class="hljs-attr">are</span> <span class="hljs-attr">attributes</span> <span class="hljs-attr">--</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">attributes</span>?<span class="hljs-attr">values</span> <span class="hljs-attr">as</span> <span class="hljs-attr">a</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@control</span> <span class="hljs-attr">attribute</span>=<span class="hljs-string">a</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"column-right"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@section</span> <span class="hljs-attr">label</span>=<span class="hljs-string">msg(</span>"<span class="hljs-attr">tutorial.rightcolumn</span>") /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">tutorial</span> <span class="hljs-attr">-</span> <span class="hljs-attr">Retrieve</span> <span class="hljs-attr">values</span> <span class="hljs-attr">-</span> <span class="hljs-attr">which</span> <span class="hljs-attr">are</span> <span class="hljs-attr">attributes</span> <span class="hljs-attr">--</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">attributes</span>?<span class="hljs-attr">values</span> <span class="hljs-attr">as</span> <span class="hljs-attr">a</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@control</span> <span class="hljs-attr">attribute</span>=<span class="hljs-string">a</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   
+<span class="hljs-tag">&lt;/<span class="hljs-name">@page</span>&gt;</span>
+</code></pre>
+<p>Here you loop through the MBean properties (attributes), you can also obtain them directly like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">@control</span> <span class="hljs-attr">attribute</span>=<span class="hljs-string">attributes[</span>"<span class="hljs-attr">Subject</span>"] /&gt;</span>
+</code></pre>
+<p>The template uses a number of resource properties that are fetched with the <code>msg</code> function.</p>
+<p>The web scripts i18n resource file need to have them specified as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">tutorial.title=Customized Admin Console Page
+tutorial.column=Main Column
+tutorial.leftcolumn=Left Column
+tutorial.rightcolumn=Right Column
+</code></pre>
+<p>This is all there is to it. If you have your own services and module components exposing MBeans, then you can display 
+and control them in a similar way, just change the controller to point to the MBean and the properties you want to display.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension/templates/webscripts/...</code> see SDK project below for directory path - Descriptor, JavaScript controller, template, properties files (Untouched by re-deployments and upgrades)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/extension/templates/webscripts/org/alfresco/enterprise/repository/admin/[general|support-tools|consoles|email-services|repository-services|user-directories|virtual-file-systems|{custom section id}]</code> - Descriptor, JavaScript controller, template, properties files</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/messages/some-admin.console.properties</code> - properties used in the web scripts template</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/bootstrap-context.xml</code> - i18n resource loading Spring Bean</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/admin/admin-console/">Using the Repo Admin Console</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-admin-console-component-repo" target="_blank">Source code for the example in the above description.</a></li>
+<li><a href="https://github.com/Alfresco/alfresco-support-tools" target="_blank">Source code for the Alfresco Support Tools add-on.</a> - this extension project adds a lot of extra components to the admin console, so worth reading through to get ideas on how different admin console customizations can be done.</li>
+</ul>
+</article></body></html>

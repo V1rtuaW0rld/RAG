@@ -1,0 +1,159 @@
+<html><head><title>iFrame the signing interface</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>iFrame the signing interface</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>Learn how to integrate the Signing flow in your own application.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>In order to integrate the Signing Flow within your application using an iframe, you have to follow the steps:</p>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="1-initiate-the-signature-request"></div><div class="heading-text">1. Initiate the Signature Request</div><a aria-label="Skip link to 1. Initiate the Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#1-initiate-the-signature-request"></a></h4>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="2-upload-the-document-to-sign"></div><div class="heading-text">2. Upload the document to sign</div><a aria-label="Skip link to 2. Upload the document to sign" class="heading-anchor-icon fa fa-regular fa-anchor" href="#2-upload-the-document-to-sign"></a></h4>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="3-add-a-signer"></div><div class="heading-text">3. Add a signer</div><a aria-label="Skip link to 3. Add a signer" class="heading-anchor-icon fa fa-regular fa-anchor" href="#3-add-a-signer"></a></h4>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="4-activate-the-signature-request"></div><div class="heading-text">4. Activate the Signature Request</div><a aria-label="Skip link to 4. Activate the Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#4-activate-the-signature-request"></a></h4>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="5-use-the-sdk-to-embed-the-signature-flow-in-an-iframe"></div><div class="heading-text">5. Use the SDK to embed the Signature Flow in an Iframe</div><a aria-label="Skip link to 5. Use the SDK to embed the Signature Flow in an Iframe" class="heading-anchor-icon fa fa-regular fa-anchor" href="#5-use-the-sdk-to-embed-the-signature-flow-in-an-iframe"></a></h4>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="6-trigger-actions-during-the-signature-flow"></div><div class="heading-text">6. Trigger actions during the signature flow</div><a aria-label="Skip link to 6. Trigger actions during the signature flow" class="heading-anchor-icon fa fa-regular fa-anchor" href="#6-trigger-actions-during-the-signature-flow"></a></h4>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="choose-your-environment"></div><div class="heading-text">Choose your environment</div><a aria-label="Skip link to Choose your environment" class="heading-anchor-icon fa fa-regular fa-anchor" href="#choose-your-environment"></a></h3><p>In the following requests, you should prefix all the endpoints with the correct Base URL according to the environment you want to use. If you are in trial you can only use the Sandbox.</p><p>Sandbox Base URL: <a href="https://api-sandbox.yousign.app/v3" target="_self">https://api-sandbox.yousign.app/v3</a><br/>
+Production Base URL: <a href="https://api.yousign.app/v3" target="_self">https://api.yousign.app/v3</a></p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-1-initiate-a-signature-request"></div><div class="heading-text">Step 1: Initiate a Signature Request</div><a aria-label="Skip link to Step 1: Initiate a Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-1-initiate-a-signature-request"></a></h1>
+<p>You will now initiate a Signature Request and specify the Signers.<br/>
+The attribute <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">delivery_mode</span></code> is set at <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">none</span></code> because we do not want Yousign to send an email to notify the Signer in this scenario. If we had some, Approvers or Followers wouldn't have been notified either. More details about the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">delivery_mode</span></code> can be found <a href="/docs/delivery-mode" target="_self">here</a>.</p>
+<p><strong>POST /signature_requests</strong></p>
+<p><em>application/json</em></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"name"</span>: <span class="cm-string">"The name of your Signature Request"</span>,
+    <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"none"</span>,
+    <span class="cm-property">"custom_experience_id"</span>: <span class="cm-string">"{{customexperienceId}}"</span>,
+    <span class="cm-property">"external_id"</span>: <span class="cm-string">"{{externalId}}"</span>
+}</div></code></pre></div></div>
+<ul>
+<li><em>Replace<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{customexperienceId}}</span></code> if you want to customize the <a href="/docs/custom-experiences-new" target="_self">Custom Experience</a> or delete this optional attribute</em></li>
+<li><em>Replace<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{externalId}}</span></code> if you want to set your own id or delete this optional attribute</em></li>
+</ul>
+<blockquote class="callout callout_default" theme="💡"><span class="callout-icon">💡</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="we-strongly-recommend-not-to-use-the-iframe-signing-flow-with-an-email-delivery-mode"></div><div class="heading-text">We strongly recommend not to use the iFrame signing flow with an email delivery mode</div><a aria-label="Skip link to We strongly recommend not to use the iFrame signing flow with an email delivery mode" class="heading-anchor-icon fa fa-regular fa-anchor" href="#we-strongly-recommend-not-to-use-the-iframe-signing-flow-with-an-email-delivery-mode"></a></h3><p>iFraming should only be used with the delivery mode <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">none</span></code>, doing otherwise could conduct to unexpected behaviours and errors.<br/>
+More information about the delivery mode can be found <a href="/docs/delivery-mode" target="_self">here</a>.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-2-upload-a-document"></div><div class="heading-text">Step 2: Upload a Document</div><a aria-label="Skip link to Step 2: Upload a Document" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-2-upload-a-document"></a></h1>
+<p>Then, you prepare the document (PDF) you want to request a signature on.</p>
+<p>To place the visual signature field on the document you have two solutions:</p>
+<ul>
+<li>
+<p>using "smart anchors": you will place text placeholders like <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|signature|200|100}}</span></code> directly in the source documents and will automatically detect the position and size of the signature. You can use this sample document: <a href="https://fields-position.vercel.app/test.pdf" target="_blank">test.pdf</a></p>
+</li>
+<li>
+<p>using manual fields positions: you will give absolute coordinates of the signature (page, position in the page, width and height). You can use this tool to find the coordinates: <a href="https://placeit.yousign.fr/" target="_blank">Field Position</a></p>
+</li>
+</ul>
+<p>To sign the document, you need to add at least one <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_field</span></code></p>
+<p>You can now proceed to the document upload.</p>
+<p><strong>POST  /signature_requests/{signatureRequestId}/documents</strong></p>
+<p><em>multipart/form-data</em></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/signature_requests/{signatureRequestId}/documents'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'file=@"/Users/user/test.pdf"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'nature="signable_document"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'parse_anchors="true"'</span></div></code></pre><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/signature_requests/{signatureRequestId}/documents'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'file=@"/Users/user/test.pdf"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'nature="signable_document"'</span></div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"id"</span>: <span class="cm-string">"1bfddb98-91f5-4120-87a9-068be05da257"</span>,
+    <span class="cm-property">"filename"</span>: <span class="cm-string">"test.pdf"</span>,
+    <span class="cm-property">"nature"</span>: <span class="cm-string">"signable_document"</span>,
+    <span class="cm-property">"content_type"</span>: <span class="cm-string">"application/pdf"</span>,
+    <span class="cm-property">"sha256"</span>: <span class="cm-string">"3df79d34abbca99308e79cb94461c1893582604d68329a41fd4bec1885e6adb4"</span>,
+    <span class="cm-property">"is_protected"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"is_signed"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"created_at"</span>: <span class="cm-string">"2021-09-15T12:52:39+00:00"</span>,
+    <span class="cm-property">"total_pages"</span>: <span class="cm-number">1</span>,
+    <span class="cm-property">"is_locked"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"initials"</span>: <span class="cm-atom">null</span>
+}</div></code></pre></div></div>
+<p>When you upload your document, you can choose the alignment and position of the area that will contain the initials on the document. If you add several signers, they will each have their initials written on the document. You can <a href="/reference/post-signature_requests-signaturerequestid-documents-upload" target="_self">choose their alignment and position</a> on the document when uploading your document.</p>
+<blockquote class="callout callout_warn" theme="🚧"><span class="callout-icon">🚧</span><p class="callout-heading empty"></p><p>Do not forget to replace {baseUrl} and {apiKey} with the proper value.<br/>
+The API Key should be created with the same "Environment" as the Base URL you use.</p></blockquote>
+<blockquote class="callout callout_warn" theme="🚧"><span class="callout-icon">🚧</span><p class="callout-heading empty"></p><p>Most of the time you should not set the <em>Content-Type</em> manually to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">multipart/form-data</span></code>, it will be managed directly by your HTTP client and include the correct boundary for your form.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-3-add-a-signer"></div><div class="heading-text">Step 3: Add a signer</div><a aria-label="Skip link to Step 3: Add a signer" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-3-add-a-signer"></a></h1>
+<p>Then, you have to add a *Signer's to your Signature Request.<br/>
+A Signer must have at least one <a href="/docs/signer-fields" target="_self">Signature Field</a>. The signature Field represents the place on the document where the Signer will apply his signature. A Signature Field must be associated with a document. You can learn more about Fields creation <a href="/docs/fields-creation-new" target="_self">here</a>.</p>
+<p><strong>POST /signature_requests/{signatureRequestId}/signers</strong></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"info"</span>: {
+        <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+        <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+        <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+        <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+        <span class="cm-property">"locale"</span>: <span class="cm-string">"fr"</span>
+    },
+    <span class="cm-property">"signature_level"</span>: <span class="cm-string">"electronic_signature"</span>,
+    <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"otp_email"</span>,
+    <span class="cm-property">"fields"</span>: [
+        {
+            <span class="cm-property">"document_id"</span>: <span class="cm-string">"{{documentId}}"</span>,
+            <span class="cm-property">"type"</span>: <span class="cm-string">"signature"</span>,
+            <span class="cm-property">"page"</span>: <span class="cm-number">1</span>,
+            <span class="cm-property">"width"</span>: <span class="cm-number">180</span>,
+            <span class="cm-property">"x"</span>: <span class="cm-number">400</span>,
+            <span class="cm-property">"y"</span>: <span class="cm-number">650</span>
+        }
+    ]
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"info"</span>: {
+        <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+        <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+        <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+        <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+        <span class="cm-property">"locale"</span>: <span class="cm-string">"fr"</span>
+    },
+    <span class="cm-property">"signature_level"</span>: <span class="cm-string">"electronic_signature"</span>,
+    <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"otp_email"</span>
+}</div></code></pre></div></div>
+<blockquote class="callout callout_warn" theme="🚧"><span class="callout-icon">🚧</span><p class="callout-heading empty"></p><p>Don't set the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">redirectUrls</span></code> when adding a signer or on the custom experience, it disabled the events sent by the iframe.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-4-activate-the-signature-request"></div><div class="heading-text">Step 4: Activate the Signature Request</div><a aria-label="Skip link to Step 4: Activate the Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-4-activate-the-signature-request"></a></h1>
+<p><strong>POST /signature_requests/{signatureRequestId}/activate</strong></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/signature_requests/{signatureRequestId}/activate'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span></div></code></pre></div></div>
+<blockquote class="callout callout_error" theme="❗️"><span class="callout-icon">❗️</span><p class="callout-heading empty"></p><p>The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_link</span></code> is sensitive information and should be treated like a user credential (password for example). Its validity is limited to ensure its security. <a href="/docs/limits-new" target="_self">How long is this magic link valid?</a></p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-5-use-the-sdk-to-embed-the-signature-flow-in-an-iframe"></div><div class="heading-text">Step 5: Use the SDK to embed the Signature Flow in an iFrame</div><a aria-label="Skip link to Step 5: Use the SDK to embed the Signature Flow in an iFrame" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-5-use-the-sdk-to-embed-the-signature-flow-in-an-iframe"></a></h1>
+<blockquote class="callout callout_okay" theme="👍"><span class="callout-icon">👍</span><p class="callout-heading empty"></p><p>We recommended to use our Iframing SDK. It simplifies the integration of the signer flow by providing an high level abstraction with the Yousign application.</p></blockquote>
+<p>Load the script below in your page to use our SDK.</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-html theme-light" data-lang="html"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">script</span> <span class="cm-attribute">src</span>=<span class="cm-string">"https://cdn.yousign.tech/iframe-sdk-1.6.0.min.js"</span> <span class="cm-attribute">integrity</span>=<span class="cm-string">"sha384-/7MD1voOOzWVz7FmgeMwmmd1DO85Mo0PkkxdYd9j2wDGzGDGRG/phgnL0c9Xyy52"</span> <span class="cm-attribute">crossorigin</span>=<span class="cm-string">"anonymous"</span><span class="cm-tag cm-bracket">&gt;</span><span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">script</span><span class="cm-tag cm-bracket">&gt;</span></div></code></pre><pre><code class="rdmd-code lang-html theme-light" data-lang="html"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">script</span> <span class="cm-attribute">src</span>=<span class="cm-string">"https://cdn.yousign.tech/iframe-sdk-1.6.0.js"</span> <span class="cm-attribute">integrity</span>=<span class="cm-string">"sha384-R+s/yjLK/cbrNa3CN+AZ62oJ0C2aGzcSsGYpTnX/SI89pmrEGlAWUCdzkR2RuVR6"</span> <span class="cm-attribute">crossorigin</span>=<span class="cm-string">"anonymous"</span><span class="cm-tag cm-bracket">&gt;</span><span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">script</span><span class="cm-tag cm-bracket">&gt;</span></div></code></pre></div></div>
+<p>Or you can download the source file and load the script manually on your page :</p>
+<p><a download="" href="https://cdn.yousign.tech/iframe-sdk-1.6.0.min.js">Download the compressed SDK (v1.6.0)</a>\ <a download="" href="https://cdn.yousign.tech/iframe-sdk-1.6.0.js">Download the uncompressed SDK (v1.6.0)</a></p>
+<p>You will use the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature_link</span></code> from the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/activate</span></code> request response for each signer to initialize the SDK.<br/>
+Here is an example of how the SDK works to integrate your signature.<br/>
+Don't forget to set the property <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">isSandbox</span></code> to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code> if you use the sandbox environment.</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-html theme-light" data-lang="html"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-meta">&lt;!DOCTYPE html&gt;</span>
+<span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">html</span><span class="cm-tag cm-bracket">&gt;</span>
+  <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">head</span><span class="cm-tag cm-bracket">&gt;</span>
+    <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">title</span><span class="cm-tag cm-bracket">&gt;</span>Yousign SDK Iframe example<span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">title</span><span class="cm-tag cm-bracket">&gt;</span>
+    <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">script</span> <span class="cm-attribute">src</span>=<span class="cm-string">"https://cdn.yousign.tech/iframe-sdk-1.6.0.min.js"</span> <span class="cm-attribute">integrity</span>=<span class="cm-string">"sha384-/7MD1voOOzWVz7FmgeMwmmd1DO85Mo0PkkxdYd9j2wDGzGDGRG/phgnL0c9Xyy52"</span> <span class="cm-attribute">crossorigin</span>=<span class="cm-string">"anonymous"</span><span class="cm-tag cm-bracket">&gt;</span><span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">script</span><span class="cm-tag cm-bracket">&gt;</span>
+    <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">link</span> <span class="cm-attribute">href</span>=<span class="cm-string">"style.css"</span> <span class="cm-attribute">rel</span>=<span class="cm-string">"stylesheet"</span> <span class="cm-attribute">type</span>=<span class="cm-string">"text/css"</span> <span class="cm-tag cm-bracket">/&gt;</span>
+  <span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">head</span><span class="cm-tag cm-bracket">&gt;</span>
+  <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">body</span><span class="cm-tag cm-bracket">&gt;</span>
+    <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">div</span> <span class="cm-attribute">id</span>=<span class="cm-string">"iframe-container"</span><span class="cm-tag cm-bracket">&gt;&lt;/</span><span class="cm-tag">div</span><span class="cm-tag cm-bracket">&gt;</span>
+  <span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">body</span><span class="cm-tag cm-bracket">&gt;</span>
+  <span class="cm-tag cm-bracket">&lt;</span><span class="cm-tag">script</span> <span class="cm-attribute">src</span>=<span class="cm-string">"script.js"</span> <span class="cm-attribute">type</span>=<span class="cm-string">"text/javascript"</span><span class="cm-tag cm-bracket">&gt;</span><span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">script</span><span class="cm-tag cm-bracket">&gt;</span>
+<span class="cm-tag cm-bracket">&lt;/</span><span class="cm-tag">html</span><span class="cm-tag cm-bracket">&gt;</span></div></code></pre><pre><code class="rdmd-code lang-css theme-light" data-lang="css"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">#iframe-container</span> {
+  <span class="cm-property">width</span>: <span class="cm-number">800px</span>;
+  <span class="cm-property">height</span>: <span class="cm-number">800px</span>;
+}
+
+<span class="cm-builtin">#iframe-container</span> <span class="cm-tag">iframe</span> {
+  <span class="cm-property">width</span>: <span class="cm-number">100%</span>;
+  <span class="cm-property">height</span>: <span class="cm-number">100%</span>;
+}</div></code></pre><pre><code class="rdmd-code lang-javascript theme-light" data-lang="javascript"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-keyword">const</span> <span class="cm-def">yousign</span> <span class="cm-operator">=</span> <span class="cm-keyword">new</span> <span class="cm-variable">Yousign</span>({
+  <span class="cm-property">signatureLink</span>: <span class="cm-variable">signature_link</span>,
+  <span class="cm-property">iframeContainerId</span>: <span class="cm-string">'iframe-container'</span>,
+  <span class="cm-property">isSandbox</span>: <span class="cm-atom">true</span>, <span class="cm-comment">//To set if you use the sandbox environment</span>
+});</div></code></pre></div></div>
+<p>For more information about iFrame, you should go to this <a href="/docs/iframe-advanced" target="_self">page about SDK iFraming</a>.</p>
+<br/>
+<blockquote class="callout callout_error" theme="❗️"><span class="callout-icon">❗️</span><p class="callout-heading empty"></p><p>For security reasons, iFrame in production is only available on authorized domains. To authorize your domains, please <a href="/docs/iframe-security-settings#2-authorized-domains-only" target="_self">follow this guide</a>.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="step-6-trigger-actions-during-the-signature-flow"></div><div class="heading-text">Step 6: Trigger actions during the signature flow</div><a aria-label="Skip link to Step 6: Trigger actions during the signature flow" class="heading-anchor-icon fa fa-regular fa-anchor" href="#step-6-trigger-actions-during-the-signature-flow"></a></h1>
+<p>Along the Signer Flow, we send events that you can catch in the parent of the iframe. The SDK provide a set of methods that simplify event usage.</p>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><p class="callout-heading empty"></p><p>See <a href="/docs/iframe-advanced#iframe-sdk-api-reference" target="_self">Iframe SDK reference</a> about how event can be caught.</p></blockquote>
+<p>Most of the time you will wait for the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">success</span></code> event to trigger a following action (closing the iframe or redirecting the user to another page).<br/>
+Here is an example about how to catch the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">success</span></code> event :</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-javascript theme-light" data-lang="javascript"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-variable">yousign</span>.<span class="cm-property">onSuccess</span>((<span class="cm-def">data</span>) <span class="cm-operator">=&gt;</span> {
+  <span class="cm-variable">console</span>.<span class="cm-property">log</span>(<span class="cm-string">"Signer has successfully signed"</span>);
+});</div></code></pre></div></div>
+<p>Events which can be listened :</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">started</span></code>: Signer opened the Signature Flow</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">success</span></code>: Signer has signed successfully the document.</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">error</span></code>: Signer has encountered an error while signing</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">ping</span></code>: (Healthcheck, for debug only) Signature Request is loaded (event sent every 5 seconds)</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">declined</span></code>: When Signer declined the signature</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signature.done</span></code>: When Signature is completed (all Signers have signed the Signature Request)</li>
+</ul></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

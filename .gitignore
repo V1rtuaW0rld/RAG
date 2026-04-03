@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.streamlit/
+nohup.out
+chat_history.db
+langflow_data/langflow.db
+langflow_data/langflow.db-journal
+*.log
+.DS_Store
+Thumbs.db

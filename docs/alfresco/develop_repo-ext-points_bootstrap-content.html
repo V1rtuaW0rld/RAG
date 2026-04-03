@@ -1,0 +1,772 @@
+<html><head><title>
+      Alfresco Docs - Bootstrap Content Extension Point
+    </title></head><body><article>
+<p>For many content management solutions it is useful to have some data populated when the solution is first deployed. 
+This is done by bootstrapping content.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>When implementing a content management solution it is common to have some content, such as sites, that is part of the 
+solution. To load this content into the repository when the solution is first deployed we use bootstrapping. To bootstrap 
+content means to load it once into the repository. Besides bootstrapping sites, it is also common to bootstrap folders, 
+files, categories, rules, permissions, users, and groups. There are two ways in which content can be boostrapped (imported) 
+into the repository via an AMP or JAR module extension. There is <strong>patch</strong> based bootstrapping that is triggered based on 
+the Alfresco schema version and is not linked to the module version. Patch bootstrapping can, for example, be used for 
+database schema upgrades. But it can also be used to bootstrap Share sites and other types of content. Then we have the 
+<strong>importer module component</strong> that is used more often as the bootstrapping happens when the module (i.e. AMP or JAR) is 
+deployed into the repository. The execution of the importer component is tied to a specific version of the module, which 
+is handy when a module evolves incrementally.</p>
+<p>Both the patch approach and the importer module component approach uses a specific XML format to describe what content 
+that should be imported and where it should go in the repository. When you export content from the repository it will be 
+descibed in this XML format. Exported content usually comes packaged in an Alfresco Content Package (ACP), which is just 
+a ZIP file, and it contains this XML file plus the binary files for the content.</p>
+<blockquote>
+<p><strong>Important:</strong> If you mix patches and importer components when bootstrapping content it might not work in all situations as patches are executed before importer components. For example, if you have an importer component that bootstraps some groups that should later be used by a site load patch, it will not work.</p>
+</blockquote>
+<p>The following sections will show the type of XML needed for importing different types of content and the associated 
+Spring beans, in these samples we use the patch approach.</p>
+<p>Let’s start bootstrapping some users and groups as they are usually used also when bootstrapping permissions and sites. 
+Normally users and groups would be imported via a directory sync, but let’s just bootstrap them manually for 
+demonstration purposes. Sometimes you also need special users that aren’t in the directory, such as test users.</p>
+<h3 class="is-collected" data-originalid="bootstrapping-users"><a class="is-hidden" data-header="H3" id="bootstrapping-users"></a>Bootstrapping users<a class="button" href="#bootstrapping-users"></a></h3>
+<p>Bootstrapping users into the repository involves two steps, the first takes care of bootstrapping the User Profile with 
+first name, last name, email etc. This is done with an XML file looking like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+           <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:person</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:alftest1"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:acl</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">view:ace</span> <span class="hljs-attr">view:access</span>=<span class="hljs-string">"ALLOWED"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:authority</span>&gt;</span>alftest1<span class="hljs-tag">&lt;/<span class="hljs-name">view:authority</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:permission</span>&gt;</span>All<span class="hljs-tag">&lt;/<span class="hljs-name">view:permission</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">view:ace</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:acl</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:firstName</span>&gt;</span>Alf Test<span class="hljs-tag">&lt;/<span class="hljs-name">cm:firstName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:lastName</span>&gt;</span>Number 1<span class="hljs-tag">&lt;/<span class="hljs-name">cm:lastName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:email</span>&gt;</span>alftest1@alfresco.com<span class="hljs-tag">&lt;/<span class="hljs-name">cm:email</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:userName</span>&gt;</span>alftest1<span class="hljs-tag">&lt;/<span class="hljs-name">cm:userName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:homeFolder</span>&gt;</span>/app:company_home/app:user_homes/cm:alftest1<span class="hljs-tag">&lt;/<span class="hljs-name">cm:homeFolder</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:organizationId</span>&gt;</span>Alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">cm:organizationId</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:sizeQuota</span>&gt;</span>-1<span class="hljs-tag">&lt;/<span class="hljs-name">cm:sizeQuota</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:sizeCurrent</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">cm:sizeCurrent</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">cm:person</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:person</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:alftest2"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:acl</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">view:ace</span> <span class="hljs-attr">view:access</span>=<span class="hljs-string">"ALLOWED"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:authority</span>&gt;</span>alftest2<span class="hljs-tag">&lt;/<span class="hljs-name">view:authority</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:permission</span>&gt;</span>All<span class="hljs-tag">&lt;/<span class="hljs-name">view:permission</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">view:ace</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:acl</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:firstName</span>&gt;</span>Alf Test<span class="hljs-tag">&lt;/<span class="hljs-name">cm:firstName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:lastName</span>&gt;</span>Number 2<span class="hljs-tag">&lt;/<span class="hljs-name">cm:lastName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:email</span>&gt;</span>alftest2@alfresco.com<span class="hljs-tag">&lt;/<span class="hljs-name">cm:email</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:userName</span>&gt;</span>alftest2<span class="hljs-tag">&lt;/<span class="hljs-name">cm:userName</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:homeFolder</span>&gt;</span>/app:company_home/app:user_homes/cm:alftest2<span class="hljs-tag">&lt;/<span class="hljs-name">cm:homeFolder</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:organizationId</span>&gt;</span>Alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">cm:organizationId</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:sizeQuota</span>&gt;</span>-1<span class="hljs-tag">&lt;/<span class="hljs-name">cm:sizeQuota</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:sizeCurrent</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">cm:sizeCurrent</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">cm:person</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>In this case we are bootstrapping profile information for two users, <code>alftest1</code> and <code>alftest2</code>. We can store this XML 
+file as part of the Repository JAR module extension project in a file name such as <code>import-user-profiles.xml</code>.</p>
+<p>For each user profile we bootstrap, Content Services also needs some internal account information set up, 
+such as password, account expire information etc. This is also done in an XML file as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+           <span class="hljs-attr">xmlns:usr</span>=<span class="hljs-string">"http://www.alfresco.org/model/user/1.0"</span>
+           <span class="hljs-attr">xmlns:sys</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Load the user account information --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">usr:user</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"usr:alftest1"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">sys:referenceable</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">sys:referenceable</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:username</span>&gt;</span>alftest1<span class="hljs-tag">&lt;/<span class="hljs-name">usr:username</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:password</span>&gt;</span>7ce21f17c0aee7fb9ceba532d0546ad6<span class="hljs-tag">&lt;/<span class="hljs-name">usr:password</span>&gt;</span> <span class="hljs-comment">&lt;!-- 1234 --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:accountExpires</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:accountExpires</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:credentialsExpire</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:credentialsExpire</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:accountLocked</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:accountLocked</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:enabled</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">usr:enabled</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">usr:user</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">usr:user</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"usr:alftest2"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">sys:referenceable</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">sys:referenceable</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:username</span>&gt;</span>alftest2<span class="hljs-tag">&lt;/<span class="hljs-name">usr:username</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:password</span>&gt;</span>7ce21f17c0aee7fb9ceba532d0546ad6<span class="hljs-tag">&lt;/<span class="hljs-name">usr:password</span>&gt;</span> <span class="hljs-comment">&lt;!-- 1234 --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:accountExpires</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:accountExpires</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:credentialsExpire</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:credentialsExpire</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:accountLocked</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">usr:accountLocked</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">usr:enabled</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">usr:enabled</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">usr:user</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>The <code>password</code> is stored as an MD4 Hash, which can be generated following the instructions on 
+<a href="https://hub.alfresco.com/t5/alfresco-content-services-hub/security-and-authentication/ba-p/290215#toc-hId-919638868" target="_blank">this page</a>.</p>
+<p>Note that while MD4 is the default encoding format for passwords, there is additional support for Bcrypt. For more information 
+about Bcrypt support, see <a href="/content-services/5.2/admin/security/#bcryptoverview">Cryptographic password hashing</a>.</p>
+<p>We can store this XML file as part of the Repository JAR module extension project in a file name such as <code>import-users.xml</code>.</p>
+<p>These two XML files can be loaded via Spring bean configurations as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.userProfilesLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.GenericBootstrapPatch"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.userProfilesLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.userProfilesLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importerBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"spacesBootstrap"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapView"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${system.system_container.childname}/${system.people_container.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/import-user-profiles.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.usersLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.GenericBootstrapPatch"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.usersLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.usersLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"dependsOn"</span> &gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.userProfilesLoader"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importerBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"userBootstrap"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapView"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${alfresco_user_store.system_container.childname}/${alfresco_user_store.user_container.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/import-users.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Note how the user profile needs to be bootstrapped first. This is enforced with the <code>dependsOn</code> definition above.</p>
+<p>The <code>id</code> and <code>description</code> properties should be specified in a message resource file as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">org.alfresco.tutorial.bootstrap.patch.usersLoader=Load Users
+org.alfresco.tutorial.bootstrap.patch.usersLoader.description=Bootstraps users alftest1 and alftest2
+org.alfresco.tutorial.bootstrap.patch.userProfilesLoader=Load User Profiles
+org.alfresco.tutorial.bootstrap.patch.userProfilesLoader.description=Bootstraps first name, last name, email etc for user alftest1 and alftest2
+
+</code></pre>
+<h3 class="is-collected" data-originalid="bootstrapping-groups"><a class="is-hidden" data-header="H3" id="bootstrapping-groups"></a>Bootstrapping groups<a class="button" href="#bootstrapping-groups"></a></h3>
+<p>This is also done via XML files:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+           <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>
+           <span class="hljs-attr">xmlns:sys</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">sys:children</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">cm:authorityContainer</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Consumers"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sys:referenceable</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sys:node-uuid</span>&gt;</span>Knowledge Base Consumers<span class="hljs-tag">&lt;/<span class="hljs-name">sys:node-uuid</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>GROUP_Knowledge Base Consumers<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">cm:authorityName</span>&gt;</span>GROUP_Knowledge Base Consumers<span class="hljs-tag">&lt;/<span class="hljs-name">cm:authorityName</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">cm:authorityContainer</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">cm:authorityContainer</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Coordinators"</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sys:referenceable</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">sys:node-uuid</span>&gt;</span>Knowledge Base Coordinators<span class="hljs-tag">&lt;/<span class="hljs-name">sys:node-uuid</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>GROUP_Knowledge Base Coordinators<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">cm:authorityName</span>&gt;</span>GROUP_Knowledge Base Coordinators<span class="hljs-tag">&lt;/<span class="hljs-name">cm:authorityName</span>&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">cm:authorityContainer</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">sys:children</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:reference</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Each group is also part of the AUTH.ALF and APP.DEFAULT zones --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.zones_container.childname}/cm:AUTH.ALF"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:inZone</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Consumers"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Consumers"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:inZone</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:inZone</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Coordinators"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Coordinators"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:inZone</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:reference</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.zones_container.childname}/cm:APP.DEFAULT"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:inZone</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Consumers"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Consumers"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:inZone</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:inZone</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Coordinators"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:GROUP_Knowledge Base Coordinators"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:inZone</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:reference</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>Here we are bootstrapping two groups, one called Knowledge Base Consumers and one called Knowledge Base Coordinators. 
+The last bit of the group bootstrapping adds the groups to different Zones. The <code>AUTH.ALF</code> zone is for authorities 
+defined within Content Services and not synchronized from an external source, such as LDAP. The <code>APP.DEFAULT</code> 
+zone is for person and group nodes to be found by a normal search. We can store this XML file as part of the Repository 
+JAR module extension project in a file name such as <code>import-groups.xml</code>.</p>
+<p>The group XML file can be loaded via a Spring bean configuration as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.groupsLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.GenericBootstrapPatch"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.groupsLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.groupsLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importerBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"spacesBootstrap"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapView"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${alfresco_user_store.system_container.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/import-groups.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="adding-users-to-groups"><a class="is-hidden" data-header="H3" id="adding-users-to-groups"></a>Adding users to groups<a class="button" href="#adding-users-to-groups"></a></h3>
+<p>This is done via XML files:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+           <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Consumers"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:member</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.people_container.childname}/cm:admin"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:admin"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:member</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:member</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.people_container.childname}/cm:alftest1"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:alftest1"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:member</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:reference</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.authorities_container.childname}/cm:GROUP_Knowledge_x0020_Base_x0020_Coordinators"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:member</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.people_container.childname}/cm:admin"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:admin"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:member</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:member</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">view:reference</span> <span class="hljs-attr">view:pathref</span>=<span class="hljs-string">"${system.people_container.childname}/cm:alftest2"</span>
+                                <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:alftest2"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">cm:member</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:reference</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>We add the admin user, which we get out-of-the-box, and the two users we bootstrapped previously. We can store this XML 
+file as part of the Repository JAR module extension project in a file name such as <code>import-group-memberships.xml</code>.</p>
+<p>The group membership XML file can be loaded via a Spring bean configuration as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.GenericBootstrapPatch"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"dependsOn"</span> &gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.groupsLoader"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.userProfilesLoader"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.usersLoader"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importerBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"spacesBootstrap"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapView"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${system.system_container.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/import-group-memberships.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Note how it depends on the beans that loads the users and groups.</p>
+<p>The <code>id</code> and <code>description</code> properties for the group loading should be specified in a message resource file as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">org.alfresco.tutorial.bootstrap.patch.groupsLoader=Load Groups
+org.alfresco.tutorial.bootstrap.patch.groupsLoader.description=Bootstraps groups KB Consumer and KB Coordinator
+org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader=Load Group Memberships
+org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader.description=Loads the groups KB Consumer and KB Coordinator with 2 users
+</code></pre>
+<h3 class="is-collected" data-originalid="bootstrapping-sites"><a class="is-hidden" data-header="H3" id="bootstrapping-sites"></a>Bootstrapping sites<a class="button" href="#bootstrapping-sites"></a></h3>
+<p>We will now look at how to bootstrap a site. We can use some of the previously set up users and groups as members for 
+demonstration purposes. First thing we need to do is create the site via Alfresco Share and then export it. 
+We can export the site via the <code>GET /alfresco/s/api/sites/{shortname}/export</code> would use the 
+<code>http://localhost:8080/alfresco/s/api/sites/alfresco-kb/export</code> URL. 
+This will trigger an export of the site as a ZIP file with the following content:</p>
+<ul>
+<li><code>Contents.acp</code>  (Contains all the content created for the site - set this up as bootstrapView “contents”)</li>
+<li><code>Groups.txt</code>    (User/Group -&gt; Site Group mapping - set this up as bootstrapView “groups”)</li>
+<li><code>People.acp</code>    (Contains the User Profile XML - same bootstrap we did above with <code>import-user-profiles.xml</code> or set this up as bootstrapView “people”)</li>
+<li><code>Users.acp</code>     (Contains the User User XML - same bootstrap we did above with <code>import-user.xml</code> or set this up as bootstrapView “users”)</li>
+</ul>
+<p>We have already set up the users above so we need only the <code>Contents.acp</code> and <code>Groups.txt</code> files. We can then bootstrap 
+the site with a special site load patch class as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.alfrescoKBsiteLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.SiteLoadPatch"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.alfrescoKBsiteLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.alfrescoKBsiteLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"dependsOn"</span> &gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"spacesBootstrap"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"siteLoadBootstrap-Spaces"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"usersBootstrap"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"siteLoadBootstrap-Users"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"siteService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"siteService"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"authorityService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"authorityService"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"behaviorFilter"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"policyBehaviourFilter"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"siteName"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco-kb<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"contents"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/alfresco-kb-site-contents.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"groups"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/alfresco-kb-site-groups.txt<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Note that the contents and groups files were renamed. The site load patch also depends on the <code>groupMembershipsLoader</code> 
+so we can be sure that the users have been set up before this patch runs. If we don’t want to set up the users separately 
+we can have the site load patch bootstrap everything like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.alfrescoKBsiteLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.SiteLoadPatch"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span>&gt;</span>
+        ...
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"contents"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/alfresco-kb-site-contents.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"groups"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/alfresco-kb-site-groups.txt<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"users"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/Users.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"people"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/Users.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The <code>id</code> and <code>description</code> properties for the site load patch should be specified in a message resource file as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">org.alfresco.tutorial.bootstrap.patch.groupMembershipsLoader.description=Loads the groups KB Consumer and KB Coordinator with 2 users
+org.alfresco.tutorial.bootstrap.patch.alfrescoKBsiteLoader=Load Alfresco KB Site
+</code></pre>
+<h3 class="is-collected" data-originalid="bootstrapping-folders-and-files"><a class="is-hidden" data-header="H3" id="bootstrapping-folders-and-files"></a>Bootstrapping folders and files<a class="button" href="#bootstrapping-folders-and-files"></a></h3>
+<p>Sometimes it is also necessary to bootstrap folders and files into locations outside sites. This can also be done with 
+the generic bootstrap patch as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.bootstrap.patch.foldersAndFilesLoader"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.admin.patch.impl.GenericBootstrapPatch"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"basePatch"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"id"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.foldersAndFilesLoader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>org.alfresco.tutorial.bootstrap.patch.foldersAndFilesLoader.description<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesFromSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>0<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fixesToSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${version.schema}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"targetSchema"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>99999<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importerBootstrap"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"spacesBootstrap"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- Can be used to check if something already exists, if it does then the patch will not be executed --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"checkPath"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>/${spaces.company_home.childname}/cm:acmedocument.txt<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapView"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${spaces.company_home.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/bootstrap-content-repo/bootstrap/import-folders-and-files.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The content of the <code>import-folders-and-files.xml</code> XML file has the same structure as the XML container in the <code>Contents.acp</code> 
+we get when exporting a site. So to bootstrap a file it will look like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>
+		   <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+		   <span class="hljs-attr">xmlns:sys</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span>
+		   <span class="hljs-attr">xmlns:app</span>=<span class="hljs-string">"http://www.alfresco.org/model/application/1.0"</span>
+		   <span class="hljs-attr">xmlns:acme</span>=<span class="hljs-string">"http://www.acme.org/model/content/1.0"</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">acme:document</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:acmedocument.txt"</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:auditable</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">cm:auditable</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:referenceable</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">sys:referenceable</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:titled</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">cm:titled</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:localized</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">sys:localized</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">app:inlineeditable</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">app:inlineeditable</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">view:acl</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">view:acl</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>acmedocument.txt<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:node-dbid</span>&gt;</span>854<span class="hljs-tag">&lt;/<span class="hljs-name">sys:node-dbid</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:store-identifier</span>&gt;</span>SpacesStore<span class="hljs-tag">&lt;/<span class="hljs-name">sys:store-identifier</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:locale</span>&gt;</span>en_GB_<span class="hljs-tag">&lt;/<span class="hljs-name">sys:locale</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:content</span>&gt;</span>contentUrl=classpath:alfresco/module/bootstrap-content-repo/bootstrap/someacmedoc.txt|mimetype=text/plain|size=30|encoding=UTF-8|locale=en_GB_<span class="hljs-tag">&lt;/<span class="hljs-name">cm:content</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">acme:documentId</span>&gt;</span>DOC001<span class="hljs-tag">&lt;/<span class="hljs-name">acme:documentId</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:title</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">view:mlvalue</span> <span class="hljs-attr">view:locale</span>=<span class="hljs-string">"en"</span>&gt;</span>SomeTitle<span class="hljs-tag">&lt;/<span class="hljs-name">view:mlvalue</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">cm:title</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:modified</span>&gt;</span>2015-09-10T16:11:07.875+01:00<span class="hljs-tag">&lt;/<span class="hljs-name">cm:modified</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:node-uuid</span>&gt;</span>34e4a654-b45e-4be1-80db-25da1e4c82a7<span class="hljs-tag">&lt;/<span class="hljs-name">sys:node-uuid</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">app:editInline</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">app:editInline</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:created</span>&gt;</span>2015-09-10T16:10:49.142+01:00<span class="hljs-tag">&lt;/<span class="hljs-name">cm:created</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">sys:store-protocol</span>&gt;</span>workspace<span class="hljs-tag">&lt;/<span class="hljs-name">sys:store-protocol</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:creator</span>&gt;</span>admin<span class="hljs-tag">&lt;/<span class="hljs-name">cm:creator</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:description</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">view:mlvalue</span> <span class="hljs-attr">view:locale</span>=<span class="hljs-string">"en"</span>&gt;</span>SomeDesc<span class="hljs-tag">&lt;/<span class="hljs-name">view:mlvalue</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">cm:description</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">cm:modifier</span>&gt;</span>admin<span class="hljs-tag">&lt;/<span class="hljs-name">cm:modifier</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">acme:document</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>Besides using patches to bootstrap content there is also the <code>ImporterModuleComponent</code> that can be used to bootstrap/import 
+content into the Repository, for more information about this see <a href="/content-services/5.2/develop/repo-ext-points/module-components/">Module Components</a>.</p>
+<h3 class="is-collected" data-originalid="more-info-on-bootstrapping-folders-and-files"><a class="is-hidden" data-header="H3" id="more-info-on-bootstrapping-folders-and-files"></a>More info on bootstrapping folders and files<a class="button" href="#more-info-on-bootstrapping-folders-and-files"></a></h3>
+<p>It is possible to bootstrap files and spaces (i.e. folders) by using XML files.</p>
+<p>An alternative to the ACP import is to explicitly reference files through XML.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"customSpacesBootstrap"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"spacesStoreImporter"</span> <span class="hljs-attr">singleton</span>=<span class="hljs-string">"true"</span> &gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"useExistingStore"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${yourmodule.bootstrap.data}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${spaces.company_home.childname}/${spaces.dictionary.childname}/${spaces.templates.email.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/yourmodule/bootstrap/config_email_templates.xml<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>In the code sample, <code>config_email_templates.xml</code> contains the actual file references, as well as all file and folder 
+properties. All predetermined files and folders will be placed in the <strong>Company Home/Data Dictionary/Email Templates</strong> space.</p>
+<p><strong>Property values</strong></p>
+<div class="content-table-wrapper"><table>
+<tbody>
+<tr>
+<td>useExistingStore</td>
+<td>If false the content will not be imported if the store exists</td>
+</tr>
+<tr>
+<td>bootstrapViews</td>
+<td>What you want to import and where it comes from</td>
+</tr>
+</tbody>
+</table></div>
+<p>It is convenient to use a global property value for the property <code>useExistingStore</code> in order to control bootstrapping 
+on Content Services startup. If the store does not yet exist (the very first time a new Content Services 
+installation starts up), the data will aways be bootstrapped, no matter the value, but from that moment on the store exists, 
+and setting this to false means the next time Content Services reboots these files will not be overridden with 
+those on the classpath. Set it to true again and on the next reboot the classpath files are loaded.</p>
+<p>XML imports can only replace/update/delete files that have their UUID set.</p>
+<p>Examples of how to bootstrap data to other stores or to see all the available options, can be found in the file 
+<code>import-export-context.xml</code>.</p>
+<p>Another example is shown here:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+  <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">xmlns:app</span>=<span class="hljs-string">"http://www.alfresco.org/model/application/1.0"</span>
+  <span class="hljs-attr">xmlns:emailserver</span>=<span class="hljs-string">"http://www.alfresco.org/model/emailserver/1.0"</span>&gt;</span>
+  
+  <span class="hljs-tag">&lt;<span class="hljs-name">cm:folder</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:My First Folder"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">app:uifacets</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>My First Folder<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">app:icon</span>&gt;</span>space-icon-default<span class="hljs-tag">&lt;/<span class="hljs-name">app:icon</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:title</span>&gt;</span>My First Folder<span class="hljs-tag">&lt;/<span class="hljs-name">cm:title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:description</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">cm:description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:contains</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">cm:content</span> <span class="hljs-attr">view:childName</span>=<span class="hljs-string">"cm:custom_email_template.ftl"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:aspects</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:titled</span> /&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:author</span> /&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">app:inlineeditable</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:aspects</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">app:editInline</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">app:editInline</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:description</span>&gt;</span>This is a custom email template.<span class="hljs-tag">&lt;/<span class="hljs-name">cm:description</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:content</span>&gt;</span>contentUrl=classpath:alfresco/module/yourmodule/bootstrap/custom_email_template.ftl|mimetype=text/plain|size=|encoding=UTF-8|locale=en_US_<span class="hljs-tag">&lt;/<span class="hljs-name">cm:content</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:title</span>&gt;</span>My first email template<span class="hljs-tag">&lt;/<span class="hljs-name">cm:title</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:author</span>&gt;</span>Me<span class="hljs-tag">&lt;/<span class="hljs-name">cm:author</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>custom_email_template.ftl<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">view:associations</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">view:associations</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">cm:content</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">cm:contains</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">cm:folder</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>In the code sample, you see a folder is being added, containing a single FreeMarker template file. You can add multiple 
+files and folders on the top level, or in sub-folders this way. Aspects can also be set on the new folder. 
+Another example can be found in the file <code>config/alfresco/bootstrap/spaces.xml</code>. The bootstrap directory also contains 
+many other examples.</p>
+<h3 class="is-collected" data-originalid="bootstrapping-categories"><a class="is-hidden" data-header="H3" id="bootstrapping-categories"></a>Bootstrapping categories<a class="button" href="#bootstrapping-categories"></a></h3>
+<p>Categories can be bootstrapped by using an XML file.</p>
+<p>Your categories bootstrap XML file must contain only <code>cm:generalclassifiable</code> categories. An example of the XML file 
+is provided as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">view:view</span> <span class="hljs-attr">xmlns:view</span>=<span class="hljs-string">"http://www.alfresco.org/view/repository/1.0"</span>
+  <span class="hljs-attr">xmlns:sys</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span>
+  <span class="hljs-attr">xmlns:cm</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>&gt;</span>
+  
+  <span class="hljs-tag">&lt;<span class="hljs-name">cm:category</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>Your Root Category<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">cm:subcategories</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">cm:category</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>Your Parent Category<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">cm:subcategories</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">cm:category</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">cm:name</span>&gt;</span>Your Child Category<span class="hljs-tag">&lt;/<span class="hljs-name">cm:name</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">cm:category</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">cm:subcategories</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">cm:category</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">cm:subcategories</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">cm:category</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="bootstrapimport-module-data"><a class="is-hidden" data-header="H3" id="bootstrapimport-module-data"></a>Bootstrap/Import Module Data<a class="button" href="#bootstrapimport-module-data"></a></h3>
+<p>As part of your content model and module, you can import some data that the module uses. These can be, for example, 
+Categories, FTL scripts in the data dictionary, project template hierarchies, ACP files.</p>
+<p>For many content models, it is useful to have some data populated when the model is loaded. This is done by bootstrapping 
+some data. One good example is in the Records Management module.</p>
+<p>You can import the data by using an XML file or an ACP file as part of your module’s initialization.</p>
+<p>First place your ACP or XML file somewhere in your module’s classpath. Often this will be within the 
+<code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/bootstrap</code> folder structure. Next add the 
+following configuration to your <code>aio/aio-platform-jar/src/main/resources/alfresco/module/aio-platform-jar/context/bootstrap-context.xml</code> 
+file, specifying either the XML or ACP file by its location on the classpath.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"myModule.bootstrap"</span> 
+  <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.module.ImporterModuleComponent"</span> 
+  <span class="hljs-attr">parent</span>=<span class="hljs-string">"module.baseComponent"</span>&gt;</span>
+  
+  <span class="hljs-comment">&lt;!-- Module Details --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"moduleId"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"myModule"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"name"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"myModuleBootstrap"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"My Modules initial data requirements"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sinceVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"1.0"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"appliesFromVersion"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"1.0"</span> /&gt;</span>
+  
+  <span class="hljs-comment">&lt;!-- Data properties --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"importer"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"spacesBootstrap"</span>/&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${spaces.company_home.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/myModule-123/myACP.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Key property values are shown in the following table:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>moduleId</td>
+<td>The ID of the module that this import component relates to.</td>
+</tr>
+<tr>
+<td>name</td>
+<td>The name of the import component.</td>
+</tr>
+<tr>
+<td>description</td>
+<td>A description of the import component.</td>
+</tr>
+<tr>
+<td>sinceVersion</td>
+<td>The version of the module this import component was introduced.</td>
+</tr>
+<tr>
+<td>appliesFromVersion</td>
+<td>The version of the module from which this import component applies from.</td>
+</tr>
+<tr>
+<td>importer</td>
+<td>The importer to use when importing the data</td>
+</tr>
+<tr>
+<td>bootstrapViews</td>
+<td>A list of the ACP or XML files to be imported and the location in the destination repository where the data should be imported.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="is-collected" data-originalid="import-strategy"><a class="is-hidden" data-header="H3" id="import-strategy"></a>Import strategy<a class="button" href="#import-strategy"></a></h3>
+<p>There are several import strategies that can be used to import module data.</p>
+<p>If you know the UUID(s) of the spaces/files you are importing, you can choose from a number of import strategies.</p>
+<p>If you are using XML, you will have to manually add a <code>sys:node-uuid</code> tag to that node. (Generated ACP files automatically 
+contain the UUIDs.)</p>
+<p>Example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">    <span class="hljs-tag">&lt;<span class="hljs-name">view:properties</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">sys:node-uuid</span>&gt;</span>b7c6b88a-e5fd-4ccf-b134-69a2460c3b89<span class="hljs-tag">&lt;/<span class="hljs-name">sys:node-uuid</span>&gt;</span>
+        ...
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view:properties</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">cm:content</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">cm:contains</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">cm:folder</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">view:view</span>&gt;</span>
+</code></pre>
+<p>You can add the following: <code>CREATE_NEW</code>, <code>CREATE_NEW_WITH_UUID</code>, <code>REMOVE_EXISTING</code>, <code>REPLACE_EXISTING</code>, <code>UPDATE_EXISTING</code>, 
+<code>THROW_ON_COLLISION</code> (<code>org.alfresco.service.cmr.view.ImporterBinding.UUID_BINDING</code>). This can be added globally for entire bean, 
+or per bootstrap view.</p>
+<p><strong>Global for the entire bean:</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"myModule.bootstrap"</span> 
+  <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.module.ImporterModuleComponent"</span> 
+  <span class="hljs-attr">parent</span>=<span class="hljs-string">"module.baseComponent"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"uuidBinding"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>REPLACE_EXISTING<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  ...
+</code></pre>
+<p><strong>Per BootstrapView:</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"bootstrapViews"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"uuidBinding"</span>&gt;</span>UPDATE_EXISTING<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"path"</span>&gt;</span>/${spaces.company_home.childname}/${spaces.dictionary.childname}<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"location"</span>&gt;</span>alfresco/module/yourmodule/bootstrap/myimport.acp<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+      ...
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p><strong>Space Names Reference</strong></p>
+<p>The following are the substitution tokens that can be used for bootstrapping purposes. These tokens can be redefined in 
+the configuration files if needed.</p>
+<div class="content-table-wrapper"><table>
+<tbody>
+<tr>
+<td>spaces.store</td>
+<td>workspace://SpacesStore</td>
+</tr>
+<tr>
+<td>spaces.company_home.childname</td>
+<td>Company Home</td>
+</tr>
+<tr>
+<td>spaces.guest_home.childname</td>
+<td>Guest Home</td>
+</tr>
+<tr>
+<td>spaces.dictionary.childname</td>
+<td>Data Dictionary</td>
+</tr>
+<tr>
+<td>spaces.templates.childname</td>
+<td>Space Templates</td>
+</tr>
+<tr>
+<td>spaces.templates.content.childname</td>
+<td>Content Templates</td>
+</tr>
+<tr>
+<td>spaces.templates.email.childname</td>
+<td>Email Templates</td>
+</tr>
+<tr>
+<td>spaces.templates.rss.childname</td>
+<td>RSS Templates</td>
+</tr>
+<tr>
+<td>spaces.savedsearches.childname</td>
+<td>Saved Searches</td>
+</tr>
+<tr>
+<td>spaces.scripts.childname</td>
+<td>Scripts</td>
+</tr>
+<tr>
+<td>spaces.wcm.childname</td>
+<td>WCM</td>
+</tr>
+<tr>
+<td>spaces.wcm_content_forms.childname</td>
+<td>Web Forms</td>
+</tr>
+<tr>
+<td>spaces.content_forms.childname</td>
+<td>Web Forms</td>
+</tr>
+<tr>
+<td>spaces.user_homes.childname</td>
+<td>User Homes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li>XML, ACP, and content files: <code>tomcat/shared/classes/alfresco/extension/...</code> (File name can be anything you like as long as you refer to it in the Spring context file)</li>
+<li>Spring Beans: <code>tomcat/shared/classes/alfresco/extension/my-content-model-context.xml</code> (File name has to end in -context.xml to be picked up as Spring Bean context file)</li>
+</ul>
+<p>These file locations are untouched by re-deployments and upgrades.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li>XML, ACP, and content files: <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/bootstrap</code></li>
+<li>Spring Beans: <code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/bootstrap-context.xml</code></li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/admin/security/#bcryptoverview">Bcrypt password encryption support</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/bootstrap-content-repo" target="_blank">Sample Repo JAR that bootstraps users, groups, site, file</a></li>
+</ul>
+</article></body></html>

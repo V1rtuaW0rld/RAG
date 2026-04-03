@@ -1,0 +1,278 @@
+<html><head><title>
+      Alfresco Docs - Aikau Pages Extension Point
+    </title></head><body><article>
+<p>The Share web application is built up of a main menu from which you can navigate to a number of pages. These pages are 
+implemented mostly in the Surf development framework. However, a number of pages, such as search, have been converted 
+and implemented with the new Aikau development framework, see architecture section.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Aikau pages are the new type of pages that the Share UI will use in the future. Currently only the following pages are 
+implemented in Aikau:</p>
+<ul>
+<li>Live Search</li>
+<li>Filtered Search Page</li>
+<li>Search Management Page</li>
+<li>Site Management Page</li>
+<li>Analytics and Reporting Widgets</li>
+<li>Document List prototype</li>
+</ul>
+<p>Implementing an Aikau page is greatly simplified compared to creating a <a href="/content-services/5.2/develop/share-ext-points/surf-pages/">Surf page</a>. 
+The only thing you need to do is implement a <a href="/content-services/5.2/develop/share-ext-points/web-scripts/">Surf Web Script</a> and zero or 
+more <a href="/content-services/5.2/develop/share-ext-points/aikau-widgets/">Aikau Widgets</a>.</p>
+<p>The web scripts controller is where all the fun happens. It is where you define your page layout in JSON, including all 
+the Aikau Widgets that make up the page. It will look something like this for a Hello World page:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+    <span class="hljs-attr">widgets</span>: [
+        {
+            <span class="hljs-attr">id</span>: <span class="hljs-string">"SET_PAGE_TITLE"</span>,
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/SetTitle"</span>,
+            <span class="hljs-attr">config</span>: {
+                <span class="hljs-attr">title</span>: <span class="hljs-string">"Hello World"</span>
+            }
+        }
+    ]
+};   
+</code></pre>
+<p>The template will be very simple and the only thing it does is this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">@processJsonModel</span> /&gt;</span>   
+</code></pre>
+<p>It basically just processes the JSON model that we set-up in the controller. Here we have used an out of the box Aikau 
+widget called <code>alfresco/header/SetTitle</code>, and the only thing left to do is to create the web scripts descriptor:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Hello World<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Hello World page definition<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">family</span>&gt;</span>Share<span class="hljs-tag">&lt;/<span class="hljs-name">family</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/helloworld<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>   
+</code></pre>
+<p>Now this is all there is to it. The page can be accessed via the <code>http://localhost:8080/share/page/hdp/ws/helloworld</code> URL. 
+You should see the following page in Share:</p>
+<p></p>
+<p>An Aikau page is processed and generated via the Spring Surf and Spring MVC framework. The following picture gives an 
+overview of how it works:</p>
+<p></p>
+<p>As we can see in the picture, all dynamic content that should go onto the page is fetched indirectly via Aikau Widgets, 
+which can get the content from either the repository or from some other remote Web Service. Worth noting here is that we 
+are actually using a Surf Page when we are invoking an Aikau page, in the Hello World example we are used the hybrid 
+dynamic page (hdp) to get the Share header and footer included.</p>
+<h2 class="is-collected" data-originalid="createpagewithmenu"><a class="is-hidden" data-header="H2" id="createpagewithmenu"></a>Creating Aikau Pages with Menus<a class="button" href="#createpagewithmenu"></a></h2>
+<p>You can add a page to Share using the new Aikau UI framework.</p>
+<h3 class="is-collected" data-originalid="create-a-new-page"><a class="is-hidden" data-header="H3" id="create-a-new-page"></a>Create a new page<a class="button" href="#create-a-new-page"></a></h3>
+<p>To create a new page in Share using the new capabilities added by recent updates you can now do the following:</p>
+<p>Create a new web script (made up of the following files):</p>
+<ul>
+<li><code>new-page.get.desc.xml</code> (web script descriptor)</li>
+<li><code>new-page.get.js</code> (web script controller)</li>
+<li><code>new-page.get.html.ftl</code> (web script template)</li>
+</ul>
+<p>Place these files in any path under <code>&lt;tomcat-home&gt;/webapps/share/WEB-INF/classes/alfresco/site-webscript</code>.</p>
+<p>Add the following content to the web descriptor:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>My New Page<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/my-new-page<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>Add the following content to the JavaScript controller:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+   <span class="hljs-attr">widgets</span>: [{
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/logo/Logo"</span>
+   }]
+};
+</code></pre>
+<p>Add the following content to the template file:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">@processJsonModel</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"share"</span>/&gt;</span>
+</code></pre>
+<p>In your web browser navigate to: <code>http://&lt;server&gt;:&lt;port&gt;/share/page/dp/ws/my-new-page</code> and you will see the Alfresco 
+logo displayed on the page.</p>
+<h3 class="is-collected" data-originalid="widget-creation-configuration"><a class="is-hidden" data-header="H3" id="widget-creation-configuration"></a>Widget creation configuration<a class="button" href="#widget-creation-configuration"></a></h3>
+<p>The <code>alfresco/logo/Logo</code> widget declares a number of different CSS rules that allow us to easily change the logo that 
+is rendered. Update the JavaScript controller to be the following:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+   <span class="hljs-attr">widgets</span>: [{
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/logo/Logo"</span>,
+      <span class="hljs-attr">config</span>: {
+         <span class="hljs-attr">logoClasses</span>: <span class="hljs-string">"surf-logo-large"</span>
+      }
+   }]
+};
+</code></pre>
+<p>If you make the changes to the source files in the deployed web application you can apply these changes simply by 
+refreshing the web scripts by clicking the <strong>Refresh Web Scripts</strong> button on the web scripts home page 
+<code>http://&lt;server&gt;:&lt;port&gt;/share/service/index</code>.</p>
+<p>When you refresh the page you will now see the Surf logo displayed.</p>
+<p>What we have done is to add some instantiation arguments to the <code>alfresco/logo/Logo</code> widget to override the default 
+<code>logoClasses</code> attribute with a different CSS class that a selector was defined in the CSS resource associated with it. 
+In the JSON model the <code>name</code> attribute refers to the name of the widget that you want to instantiate (technically it 
+refers to the Module Identifier or MID) and config attribute is an object passed during instantiation of that widget.</p>
+<h3 class="is-collected" data-originalid="a-simple-menu-bar"><a class="is-hidden" data-header="H3" id="a-simple-menu-bar"></a>A simple menu bar<a class="button" href="#a-simple-menu-bar"></a></h3>
+<p>To create a menu bar:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">   model.jsonModel = {
+   <span class="hljs-attr">widgets</span>: [{
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBar"</span>,
+      <span class="hljs-attr">config</span>: {
+         <span class="hljs-attr">widgets</span>: [{
+               <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarItem"</span>,
+               <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"One"</span>
+            }
+            },{
+               <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarItem"</span>,
+               <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"Two"</span>
+            }
+         }]
+      }
+   }
+]}; 
+</code></pre>
+<p>This creates a basic menu bar with two menu items.</p>
+<p>The key thing to note here is the use of the widgets attribute in the config object of the <code>alfresco/menus/AlfMenuBar</code>. 
+Where one widget can be the parent to several child widgets it is always possible for the model for those children to 
+be defined in an array assigned to the widgets attribute. This repeating pattern is one of the many ways in which Surf 
+is able to establish all the dependencies to load onto the page.</p>
+<h3 class="is-collected" data-originalid="adding-a-menu-list"><a class="is-hidden" data-header="H3" id="adding-a-menu-list"></a>Adding a menu list<a class="button" href="#adding-a-menu-list"></a></h3>
+<p>To make the menu bar a bit more detailed, update the model to be the following:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+   <span class="hljs-attr">widgets</span>: [{
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBar"</span>,
+      <span class="hljs-attr">config</span>: {
+         <span class="hljs-attr">widgets</span>: [{
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarPopup"</span>,
+            <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"One"</span>,
+               <span class="hljs-attr">widgets</span>: [{
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+                  <span class="hljs-attr">config</span>: {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Popup item 1"</span>
+               }
+         },{
+               <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+               <span class="hljs-attr">config</span>: {
+                  <span class="hljs-attr">label</span>: <span class="hljs-string">"Popup item 2"</span>
+               }
+            }]
+         }
+      },{
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarItem"</span>,
+            <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"Two"</span>
+            }
+         }]
+      }
+   }
+]};
+</code></pre>
+<p>The result displays a menu list.</p>
+<h3 class="is-collected" data-originalid="adding-cascading-menus-and-icons"><a class="is-hidden" data-header="H3" id="adding-cascading-menus-and-icons"></a>Adding cascading menus and icons<a class="button" href="#adding-cascading-menus-and-icons"></a></h3>
+<p>The first menu item has been converted to a popup menu containing two more menu items (note again the repeating 
+<code>config/widgets/config/widgets</code> pattern). Now add some icons to the menu items, do some grouping and add a cascading menu. 
+Try this model in your JavaScript controller:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+   <span class="hljs-attr">widgets</span>: [{
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBar"</span>,
+      <span class="hljs-attr">config</span>: {
+         <span class="hljs-attr">widgets</span>: [
+         {
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarPopup"</span>,
+            <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"One"</span>,
+               <span class="hljs-attr">widgets</span>: [
+               {
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+                  <span class="hljs-attr">config</span>: {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Group 1"</span>,
+                     <span class="hljs-attr">widgets</span>: [{
+                        <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+                        <span class="hljs-attr">config</span>: {
+                           <span class="hljs-attr">label</span>: <span class="hljs-string">"Popup item 1"</span>,
+                           <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-edit-icon"</span>
+                        }
+                },{
+                     <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfCascadingMenu"</span>,
+                     <span class="hljs-attr">config</span>: {
+                        <span class="hljs-attr">label</span>: <span class="hljs-string">"Popup item 2"</span>,
+                        <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-cog-icon"</span>,
+                        <span class="hljs-attr">widgets</span>: [
+                        {
+                           <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+                           <span class="hljs-attr">config</span>: {
+                              <span class="hljs-attr">label</span>: <span class="hljs-string">"Cascaded menu item 1"</span>,
+                              <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-leave-icon"</span>
+                           }
+                     },{
+                        <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+                        <span class="hljs-attr">config</span>: {
+                           <span class="hljs-attr">label</span>: <span class="hljs-string">"Cascaded menu item 2"</span>,
+                           <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-help-icon"</span>
+                        }
+                     }]
+                  }
+                 }]
+               }
+               },{
+                  <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuGroup"</span>,
+                  <span class="hljs-attr">config</span>: {
+                     <span class="hljs-attr">label</span>: <span class="hljs-string">"Group 2"</span>,
+                     <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-logout-icon"</span>,
+                     <span class="hljs-attr">widgets</span>: [{
+                        <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuItem"</span>,
+                        <span class="hljs-attr">config</span>: {
+                           <span class="hljs-attr">label</span>: <span class="hljs-string">"Popup item 3"</span>,
+                           <span class="hljs-attr">iconClass</span>: <span class="hljs-string">"alf-profile-icon"</span>
+                        }
+                     }]
+                  }
+               }]
+            }
+         },{
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/menus/AlfMenuBarItem"</span>,
+            <span class="hljs-attr">config</span>: {
+               <span class="hljs-attr">label</span>: <span class="hljs-string">"Two"</span>
+            }
+         }]
+      }
+   }
+]};
+</code></pre>
+<p>When the web scripts are refreshed and the page is reloaded you will see a page displaying a menu with lists, 
+cascaded menus and icons.</p>
+<h3 class="is-collected" data-originalid="the-hybrid-page"><a class="is-hidden" data-header="H3" id="the-hybrid-page"></a>The hybrid page<a class="button" href="#the-hybrid-page"></a></h3>
+<p>There is also the availability of the “hybrid” view of the page. By changing the URL to: 
+<code>http://&lt;server&gt;:&lt;port&gt;/share/page/hdp/ws/my-new-page</code> (note the additional “h”) you will get the page content 
+rendered between the standard Content Services header and footer.</p>
+<h3 class="is-collected" data-originalid="summary-and-next-steps"><a class="is-hidden" data-header="H3" id="summary-and-next-steps"></a>Summary and next steps<a class="button" href="#summary-and-next-steps"></a></h3>
+<p>This information has shown that it is possible to develop widgets using JSON models.</p>
+<p>One of the main advantages of the new header bar in Share is that you can easily change it without copying and pasting 
+all of the XML that defined it.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-webscripts</code> (Untouched by re-deployments and upgrades)</li>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/extensions</code> (Untouched by re-deployments and upgrades)</li>
+<li><code>tomcat/webapps/share/js</code> (when web resources are included, such as Aikau Widgets, you need to put them directly into the exploded webapp, this is <strong>NOT</strong> recommended.)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-webscripts</code> - Aikau page web scripts</li>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/extensions</code> - Extension modules with Dojo package definitions</li>
+<li><code>aio/share-jar/src/main/resources/META-INF/resources/share-jar/js/&lt;dojo package&gt;</code> - web resources, such as Aikau Widgets</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/develop/software-architecture/#aikauintro">Software Architecture - Introduction to Aikau Pages</a> - This page contains a walk-through on how to create an Aikau page, and it also has links to a page that shows how to create the same page with old-school Surf.</li>
+<li><a href="/content-services/5.2/develop/reference/aikau-intro-ref/">Introduction to Aikau</a></li>
+<li><a href="http://dev.alfresco.com/resource/docs/aikau-jsdoc/" target="_blank">Aikau Widget Reference</a> - this is the place to look for widgets that you can use in your pages.</li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/tutorial/share/amd/">Adding new AMD packages for Aikau Widgets</a></li>
+<li><a href="https://github.com/Alfresco/Aikau/blob/master/tutorial/chapters" target="_blank">Aikau Tutorials on GitHub</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="developer-blogs"><a class="is-hidden" data-header="H2" id="developer-blogs"></a>Developer Blogs<a class="button" href="#developer-blogs"></a></h2>
+<ul>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/simple-page-creation-in-share/ba-p/287600" target="_blank">Creating a simple Aikau page with Cascading Menu</a></li>
+<li><a href="http://ohej.github.io/alfresco-tutorials/tutorial/aikau/tutorial.html#part-one-creating-a-page" target="_blank">Creating a simple Aikau page with a button on it.</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/latest-updates-to-share-and-surf/ba-p/289014" target="_blank">Aikau background and concepts</a></li>
+<li><a href="https://docs.google.com/document/d/1q25jA5EQ5PRYekr8tpM3ELlwOQ8Ht3Ng6D4VWsKoZtY/pub" target="_blank">Deep dive into Dojo, Dijit, and Aikau development</a></li>
+<li><a href="http://ohej.github.io/alfresco-tutorials/tutorial/aikau/tutorial.html" target="_blank">Aikau Tutorial</a></li>
+</ul>
+</article></body></html>

@@ -1,0 +1,1162 @@
+<html><head><title>
+      Alfresco Docs - Managing Audit Applications and Logs
+    </title></head><body><article>
+<p>This section walks through how to manage audit applications and their audit logs via the ReST API.</p>
+<p>Audit logging is not enabled by default, but when it is enabled it is essential to be able to manage audit applications
+and their logs.</p>
+<p>The ReST API supports listing audit applications, listing audit entries (logs), deleting audit entries etc.</p>
+<p>If you are not familiar with audit logging in ACS, then have a look at this <a href="/content-services/5.2/admin/audit/">page</a>.</p>
+<h2 class="is-collected" data-originalid="enable-auditing-and-alfresco-access-audit-application"><a class="is-hidden" data-header="H2" id="enable-auditing-and-alfresco-access-audit-application"></a>Enable auditing and Alfresco Access audit application<a class="button" href="#enable-auditing-and-alfresco-access-audit-application"></a></h2>
+<p>Enable auditing in Alfresco repo and enable the out-of-the-box preconfigured “Alfresco Access” Audit Application.</p>
+<p>This section has a lot of examples where the “Alfresco Access” audit application has been enabled. So in order to get a
+better feeling for how the Audit ReST API works, it make sense to enable this audit application before moving on with
+the examples in this section.</p>
+<p>This <a href="/content-services/5.2/admin/audit/#enableauditing">page</a> has all the info you need to enable this
+audit application.</p>
+<h2 class="is-collected" data-originalid="listauditapps"><a class="is-hidden" data-header="H2" id="listauditapps"></a>List audit applications<a class="button" href="#listauditapps"></a></h2>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/listAuditApps" target="_blank">http://localhost:8080/api-explorer/#!/audit/listAuditApps</a></p>
+<p><strong>See also:</strong> <a href="#listauditlogsforapp">How to list audit entries (logs) for an application</a></p>
+<p>To list audit applications you must have admin rights. What this means is that the user that is making the ReST call must
+be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>To list audit applications use the following GET call:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications</code></p>
+<p>Here is how to make the call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   267    0   267    0     0   3985      0 --:--:-- --:--:-- --:--:--  3926
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 2,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 2,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"isEnabled"</span>: <span class="hljs-literal">true</span>,
+          <span class="hljs-string">"name"</span>: <span class="hljs-string">"Alfresco Tagging Service"</span>,
+          <span class="hljs-string">"id"</span>: <span class="hljs-string">"tagging"</span>
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"isEnabled"</span>: <span class="hljs-literal">true</span>,
+          <span class="hljs-string">"name"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: <span class="hljs-string">"alfresco-access"</span>
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>In this case the repository has two audit applications enabled. We can see that they are enabled by looking at the
+<code>isEnabled</code> property.</p>
+<p>When we want to get more data for a specific audit application we will use the <code>id</code>.</p>
+<p>As in many other endpoints you can use the <code>fields</code> parameter to specify what properties you want returned per entry.</p>
+<p>If we wanted to return only the audit app identifier, then we could set <code>fields=id</code> as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications?fields=id'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   174    0   174    0     0  10875      0 --:--:-- --:--:-- --:--:-- 10875
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 2,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 2,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"id"</span>: <span class="hljs-string">"tagging"</span>
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"id"</span>: <span class="hljs-string">"alfresco-access"</span>
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<h2 class="is-collected" data-originalid="get-audit-application-metadata"><a class="is-hidden" data-header="H2" id="get-audit-application-metadata"></a>Get audit application metadata<a class="button" href="#get-audit-application-metadata"></a></h2>
+<p>Get the metadata (i.e. properties) for an audit application in the repository.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/getAuditApp" target="_blank">http://localhost:8080/api-explorer/#!/audit/getAuditApp</a></p>
+<p><strong>See also:</strong> <a href="#listauditapps">How to list audit applications</a></p>
+<p>To get metadata for an audit application you must have admin rights. What this means is that the user that is making the
+ReST call must be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>Getting the metadata (i.e. properties) for an audit application is done with the following GET call:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}</code></p>
+<p>The identifier for the audit application we want to get metadata for is specified with the <code>{id}</code> parameter.</p>
+<p>To get metadata for an audit application with id <code>alfresco-access</code> make the following call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100    76    0    76    0     0   4222      0 --:--:-- --:--:-- --:--:--  4222
+{
+  <span class="hljs-string">"entry"</span>: {
+    <span class="hljs-string">"isEnabled"</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-string">"name"</span>: <span class="hljs-string">"alfresco-access"</span>,
+    <span class="hljs-string">"id"</span>: <span class="hljs-string">"alfresco-access"</span>
+  }
+}
+</code></pre>
+<p>As usual, the <code>fields</code> parameter can be used to return more or less data. If we wanted to only return info about if the
+audit application is enabled or not, then we could set <code>fields=isEnabled</code> as in the following call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access?fields=isEnabled'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100    28    0    28    0     0    848      0 --:--:-- --:--:-- --:--:-* 848
+{
+  <span class="hljs-string">"entry"</span>: {
+    <span class="hljs-string">"isEnabled"</span>: <span class="hljs-literal">true</span>
+  }
+}
+</code></pre>
+<h2 class="is-collected" data-originalid="enabledisableapp"><a class="is-hidden" data-header="H2" id="enabledisableapp"></a>Enable/Disable an audit application<a class="button" href="#enabledisableapp"></a></h2>
+<p>Enabling and disabling an audit application in the repository.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/updateAuditApp" target="_blank">http://localhost:8080/api-explorer/#!/audit/updateAuditApp</a></p>
+<p>To update an audit application you must have admin rights. What this means is that the user that is making the ReST call
+must be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>It’s possible to update the audit app’s <code>isEnabled</code> property. Use the following PUT call:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}</code></p>
+<p>The identifier for the audit app to be updated is specified with the <code>{id}</code> parameter.</p>
+<p>The body for an audit app update call looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{
+    <span class="hljs-attr">"isEnabled"</span>: [<span class="hljs-literal">true</span> | <span class="hljs-literal">false</span>]
+}
+</code></pre>
+<p>To disable an audit application with the id <code>alfresco-access</code> make the following call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X PUT -H <span class="hljs-string">'Content-Type: application/json'</span> -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> -d <span class="hljs-string">'{ "isEnabled": false }'</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100    99    0    77  100    22   1327    379 --:--:-- --:--:-- --:--:--  1706
+{
+  <span class="hljs-string">"entry"</span>: {
+    <span class="hljs-string">"isEnabled"</span>: <span class="hljs-literal">false</span>,
+    <span class="hljs-string">"name"</span>: <span class="hljs-string">"alfresco-access"</span>,
+    <span class="hljs-string">"id"</span>: <span class="hljs-string">"alfresco-access"</span>
+  }
+}
+</code></pre>
+<p>The response shows that the audit app has indeed been disabled.</p>
+<p>New audit entries (logs) will not be created for a disabled audit application until it’s re-enabled (and system-wide
+auditing is also enabled).</p>
+<p>Note, it’s still possible to query and/or delete any existing audit entries (logs) even if auditing is disabled for the
+audit application.</p>
+<h2 class="is-collected" data-originalid="listauditlogsforapp"><a class="is-hidden" data-header="H2" id="listauditlogsforapp"></a>List audit entries (logs) for an audit application<a class="button" href="#listauditlogsforapp"></a></h2>
+<p>List audit entries for an audit application in the repository.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/listAuditEntriesForAuditApp" target="_blank">http://localhost:8080/api-explorer/#!/audit/listAuditEntriesForAuditApp</a></p>
+<p><strong>See also:</strong></p>
+<ul>
+<li><a href="#listauditapps">How to list all audit apps</a></li>
+<li><a href="#listauditlogsnode">How to list audit entries for a node, such as folder or file</a></li>
+</ul>
+<p>To list audit entries you must have admin rights. What this means is that the user that is making the ReST call must be
+a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>To list all audit entries (logs) for an audit application use the following GET call:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}/audit-entries</code></p>
+<p>The <code>id</code> parameter is the audit app identifier.</p>
+<p>For example, to list all audit entries (logs) for an audit application with the identifier <code>alfresco-access</code> the
+following call can be used:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  2403    0  2403    0     0  68657      0 --:--:-- --:--:-- --:--:-- 70676
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 14,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 14,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.037+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 1
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.102+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 2
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.116+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 3
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T10:01:01.475+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 4
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.567+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 5
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.681+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 6
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.860+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 7
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:20.310+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 8
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:23.755+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 9
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:29.067+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 10
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:39.285+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 11
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:36:30.698+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 12
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:52:45.670+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 13
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:53:25.534+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 14
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>The response contains a high level view of the audit entries that have been created for the audit app. However, it doesn’t
+show you any detailed information about what operation that was performed. Was there a login, logout, file created,
+folder created etc?</p>
+<p>We can get more detailed audit log entry information by using the <code>include</code> parameter and setting it to <code>include=values</code>.</p>
+<p>Here is the call again with more info returned:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries?include=values'</span> | jq
+ % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                Dload  Upload   Total   Spent    Left  Speed
+100  6593    0  6593    0     0   109k      0 --:--:-- --:--:-- --:--:--  109k
+{
+ <span class="hljs-string">"list"</span>: {
+   <span class="hljs-string">"pagination"</span>: {
+     <span class="hljs-string">"count"</span>: 14,
+     <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+     <span class="hljs-string">"totalItems"</span>: 14,
+     <span class="hljs-string">"skipCount"</span>: 0,
+     <span class="hljs-string">"maxItems"</span>: 100
+   },
+   <span class="hljs-string">"entries"</span>: [
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.037+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:dictionary/cm:webscripts/cm:org/cm:alfresco/cm:sample/cm:categorysearch.get.desc.xml"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"System"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 1
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.102+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:dictionary/cm:webscripts/cm:org/cm:alfresco/cm:sample/cm:blogsearch.get.desc.xml"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"System"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 2
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.116+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:dictionary/cm:webscripts/cm:org/cm:alfresco/cm:sample/cm:folder.get.desc.xml"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"System"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 3
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T10:01:01.475+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/login/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 4
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.567+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/login/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 5
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.681+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/sys:system/sys:people/cm:admin"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:person"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 6
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:13.860+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/sys:system/sys:people/cm:admin"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:person"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 7
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:20.310+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/sys:system/sys:people/cm:admin"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:person"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 8
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:23.755+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/logout/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 9
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:29.067+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/login/user"</span>: <span class="hljs-string">"martin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 10
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:35:39.285+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/logout/user"</span>: <span class="hljs-string">"martin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 11
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:36:30.698+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/login/user"</span>: <span class="hljs-string">"admin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 12
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:52:45.670+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/login/user"</span>: <span class="hljs-string">"martin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 13
+       }
+     },
+     {
+       <span class="hljs-string">"entry"</span>: {
+         <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T11:53:25.534+0000"</span>,
+         <span class="hljs-string">"createdByUser"</span>: {
+           <span class="hljs-string">"id"</span>: <span class="hljs-string">"martin"</span>,
+           <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Martin Bergljung"</span>
+         },
+         <span class="hljs-string">"values"</span>: {
+           <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"createNode updateNodeProperties createContent updateContent addNodeAspect"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/aspects/add"</span>: [
+             {
+               <span class="hljs-string">"namespaceURI"</span>: <span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>,
+               <span class="hljs-string">"localName"</span>: <span class="hljs-string">"titled"</span>,
+               <span class="hljs-string">"prefixString"</span>: <span class="hljs-string">"titled"</span>
+             },
+             {
+               <span class="hljs-string">"namespaceURI"</span>: <span class="hljs-string">"http://www.alfresco.org/model/application/1.0"</span>,
+               <span class="hljs-string">"localName"</span>: <span class="hljs-string">"inlineeditable"</span>,
+               <span class="hljs-string">"prefixString"</span>: <span class="hljs-string">"inlineeditable"</span>
+             }
+           ],
+           <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:user_homes/cm:martin/cm:Stuff/cm:more-todo.txt"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"CREATE"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/properties/add"</span>: {
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}created"</span>: <span class="hljs-string">"2019-12-20T11:53:25.466+0000"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}title"</span>: {
+               <span class="hljs-string">"en"</span>: <span class="hljs-string">""</span>
+             },
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}description"</span>: {
+               <span class="hljs-string">"en"</span>: <span class="hljs-string">""</span>
+             },
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}creator"</span>: <span class="hljs-string">"martin"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}node-uuid"</span>: <span class="hljs-string">"4b0ea273-e4da-4e74-84a5-007dba3f83a0"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}name"</span>: <span class="hljs-string">"more-todo.txt"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}store-protocol"</span>: <span class="hljs-string">"workspace"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}content"</span>: {
+               <span class="hljs-string">"contentUrl"</span>: <span class="hljs-string">"store://2019/12/20/11/53/d2d9d598-8991-4980-a241-22c7e7fd83ae.bin"</span>,
+               <span class="hljs-string">"mimetype"</span>: <span class="hljs-string">"text/plain"</span>,
+               <span class="hljs-string">"size"</span>: 14,
+               <span class="hljs-string">"encoding"</span>: <span class="hljs-string">"UTF-8"</span>,
+               <span class="hljs-string">"locale"</span>: <span class="hljs-string">"en_GB"</span>,
+               <span class="hljs-string">"id"</span>: 323,
+               <span class="hljs-string">"infoUrl"</span>: <span class="hljs-string">"contentUrl=store://2019/12/20/11/53/d2d9d598-8991-4980-a241-22c7e7fd83ae.bin|mimetype=text/plain|size=14|encoding=UTF-8|locale=en_GB_"</span>
+             },
+             <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}store-identifier"</span>: <span class="hljs-string">"SpacesStore"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}node-dbid"</span>: 974,
+             <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}locale"</span>: <span class="hljs-string">"en_GB"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/application/1.0}editInline"</span>: <span class="hljs-literal">true</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modifier"</span>: <span class="hljs-string">"martin"</span>,
+             <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modified"</span>: <span class="hljs-string">"2019-12-20T11:53:25.466+0000"</span>
+           },
+           <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+           <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"martin"</span>
+         },
+         <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+         <span class="hljs-string">"id"</span>: 14
+       }
+     }
+   ]
+ }
+}
+</code></pre>
+<p>Now we get a much better idea of what has been going on in the repository. Who has been accessing it and when (login,
+logout) and what content that was read. We can also see that a file was created by user martin.</p>
+<p>It’s also possible to fetch logs for a certain time period. Let’s say we just wanted logs between 2019-12-20T09:00:00
+and 2019-12-20T10:00:00, we can achieve this by using the <code>where</code> clause and the <code>BETWEEN</code> keyword. The <code>where</code> clause
+would look like <code>where=(createdAt BETWEEN ('2019-12-20T09:00:00.000+0000','2019-12-20T10:00:00.000+0000'))</code> for our
+example. We can see that the date and time format matches the response above, where the created date has been returned
+in the same format (e.g. <code>"createdAt": "2019-12-20T11:53:25.534+0000"</code>). It’s possible to specify the date and time in
+other formats too, the following works: <code>'2019-12-20T09:00:00.000+00:00','2019-12-20T10:00:00.000+00:00' and '2019-12-20T09:00:00.000Z','2019-12-20T10:00:00.000Z'</code>.</p>
+<p>Here is the call to demonstrate this:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">"http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries?where=(createdAt%20BETWEEN%20('2019-12-20T09%3A00%3A00.000%2B0000'%2C'2019-12-20T10%3A00%3A00.000%2B0000'))"</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   598    0   598    0     0  11074      0 --:--:-- --:--:-- --:--:-- 11074
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 3,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 3,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.037+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 1
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.102+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 2
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.116+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 3
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>Now we got only the 3 log entries back that matches the date range.</p>
+<p>A few things to note here when using <strong>curl</strong> to make this call. Because the date and time format uses single quotes
+(‘) the whole URL string needs to be enclosed with double quotes (“) and the <code>where</code> clause need to be encoded.</p>
+<h2 class="is-collected" data-originalid="listauditlogsnode"><a class="is-hidden" data-header="H2" id="listauditlogsnode"></a>List audit entries (logs) for a node<a class="button" href="#listauditlogsnode"></a></h2>
+<p>List all the audit entries (logs) for a node, such as a folder or file.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/listAuditEntriesForNode" target="_blank">http://localhost:8080/api-explorer/#!/audit/listAuditEntriesForNode</a></p>
+<p><strong>See also:</strong> <a href="#listauditlogsforapp">How to list audit entries (logs) for an audit app</a></p>
+<p>Sometimes you need to list audit entries for a single node, such as a folder or a file. Most other audit log endpoints
+requires the caller to be an admin. Not in this case though, the user just need to have access to the node.</p>
+<p>The following GET call is used for this:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/{id}/audit-entries</code></p>
+<p>The identifier for the node we want to list audit entries (logs) for is specified with the <code>{id}</code> parameter.</p>
+<p>Here is how to get all audit entries for a text file with Node id <code>f0587f6b-f6ec-44ed-a7d2-db18865fd1db</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/f0587f6b-f6ec-44ed-a7d2-db18865fd1db/audit-entries'</span> | jq  
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   586    0   586    0     0  14650      0 --:--:-- --:--:-- --:--:-- 14650
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 3,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 3,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T13:29:09.671+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 26
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:21.862+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 51
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:29.018+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 52
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>The response contains a high level view of the audit entries that have been created for the node, which in this case is
+a text file. However, it doesn’t show you any detailed information about what operation(s) that was performed on the file.
+Was the file just created, updated, or what?</p>
+<p>We can get more detailed audit log entry information by using the <code>include</code> parameter and setting it to <code>include=values</code>.</p>
+<p>Here is the call again with more info returned:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/f0587f6b-f6ec-44ed-a7d2-db18865fd1db/audit-entries?include=values'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  4143    0  4143    0     0  60926      0 --:--:-- --:--:-- --:--:-- 61835
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 3,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 3,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T13:29:09.671+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"values"</span>: {
+            <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"createNode updateNodeProperties createContent updateContent addNodeAspect"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/aspects/add"</span>: [
+              {
+                <span class="hljs-string">"namespaceURI"</span>: <span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span>,
+                <span class="hljs-string">"localName"</span>: <span class="hljs-string">"titled"</span>,
+                <span class="hljs-string">"prefixString"</span>: <span class="hljs-string">"titled"</span>
+              },
+              {
+                <span class="hljs-string">"namespaceURI"</span>: <span class="hljs-string">"http://www.alfresco.org/model/application/1.0"</span>,
+                <span class="hljs-string">"localName"</span>: <span class="hljs-string">"inlineeditable"</span>,
+                <span class="hljs-string">"prefixString"</span>: <span class="hljs-string">"inlineeditable"</span>
+              }
+            ],
+            <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:user_homes/cm:test/cm:somefile.txt"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"CREATE"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/properties/add"</span>: {
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}created"</span>: <span class="hljs-string">"2020-01-02T13:29:09.409+0000"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}title"</span>: {
+                <span class="hljs-string">"en"</span>: <span class="hljs-string">""</span>
+              },
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}description"</span>: {
+                <span class="hljs-string">"en"</span>: <span class="hljs-string">""</span>
+              },
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}creator"</span>: <span class="hljs-string">"test"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}node-uuid"</span>: <span class="hljs-string">"f0587f6b-f6ec-44ed-a7d2-db18865fd1db"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}name"</span>: <span class="hljs-string">"somefile.txt"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}store-protocol"</span>: <span class="hljs-string">"workspace"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}content"</span>: {
+                <span class="hljs-string">"contentUrl"</span>: <span class="hljs-string">"store://2020/1/2/13/29/a3c77bab-9a9d-490a-b85c-6b5f831d99a1.bin"</span>,
+                <span class="hljs-string">"mimetype"</span>: <span class="hljs-string">"text/plain"</span>,
+                <span class="hljs-string">"size"</span>: 9,
+                <span class="hljs-string">"encoding"</span>: <span class="hljs-string">"UTF-8"</span>,
+                <span class="hljs-string">"locale"</span>: <span class="hljs-string">"en_GB"</span>,
+                <span class="hljs-string">"id"</span>: 325,
+                <span class="hljs-string">"infoUrl"</span>: <span class="hljs-string">"contentUrl=store://2020/1/2/13/29/a3c77bab-9a9d-490a-b85c-6b5f831d99a1.bin|mimetype=text/plain|size=9|encoding=UTF-8|locale=en_GB_"</span>
+              },
+              <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}store-identifier"</span>: <span class="hljs-string">"SpacesStore"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}node-dbid"</span>: 975,
+              <span class="hljs-string">"{http://www.alfresco.org/model/system/1.0}locale"</span>: <span class="hljs-string">"en_GB"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/application/1.0}editInline"</span>: <span class="hljs-literal">true</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modifier"</span>: <span class="hljs-string">"test"</span>,
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modified"</span>: <span class="hljs-string">"2020-01-02T13:29:09.409+0000"</span>
+            },
+            <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"test"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 26
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:21.862+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"values"</span>: {
+            <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"readContent"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:user_homes/cm:test/cm:somefile.txt"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"READ"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"test"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 51
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:29.018+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"values"</span>: {
+            <span class="hljs-string">"/alfresco-access/transaction/sub-actions"</span>: <span class="hljs-string">"updateNodeProperties updateContent"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/properties/from"</span>: {
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}content"</span>: {
+                <span class="hljs-string">"contentUrl"</span>: <span class="hljs-string">"store://2020/1/2/13/29/a3c77bab-9a9d-490a-b85c-6b5f831d99a1.bin"</span>,
+                <span class="hljs-string">"mimetype"</span>: <span class="hljs-string">"text/plain"</span>,
+                <span class="hljs-string">"size"</span>: 9,
+                <span class="hljs-string">"encoding"</span>: <span class="hljs-string">"UTF-8"</span>,
+                <span class="hljs-string">"locale"</span>: <span class="hljs-string">"en_GB"</span>,
+                <span class="hljs-string">"id"</span>: 325,
+                <span class="hljs-string">"infoUrl"</span>: <span class="hljs-string">"contentUrl=store://2020/1/2/13/29/a3c77bab-9a9d-490a-b85c-6b5f831d99a1.bin|mimetype=text/plain|size=9|encoding=UTF-8|locale=en_GB_"</span>
+              },
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modified"</span>: <span class="hljs-string">"2020-01-02T13:29:09.409+0000"</span>
+            },
+            <span class="hljs-string">"/alfresco-access/transaction/properties/to"</span>: {
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}content"</span>: {
+                <span class="hljs-string">"contentUrl"</span>: <span class="hljs-string">"store://2020/1/2/14/9/8cf7b50f-ce6a-4ce3-8d40-6324beca0f1e.bin"</span>,
+                <span class="hljs-string">"mimetype"</span>: <span class="hljs-string">"text/plain"</span>,
+                <span class="hljs-string">"size"</span>: 17,
+                <span class="hljs-string">"encoding"</span>: <span class="hljs-string">"UTF-8"</span>,
+                <span class="hljs-string">"locale"</span>: <span class="hljs-string">"en_GB"</span>,
+                <span class="hljs-string">"id"</span>: 328,
+                <span class="hljs-string">"infoUrl"</span>: <span class="hljs-string">"contentUrl=store://2020/1/2/14/9/8cf7b50f-ce6a-4ce3-8d40-6324beca0f1e.bin|mimetype=text/plain|size=17|encoding=UTF-8|locale=en_GB_"</span>
+              },
+              <span class="hljs-string">"{http://www.alfresco.org/model/content/1.0}modified"</span>: <span class="hljs-string">"2020-01-02T14:09:28.975+0000"</span>
+            },
+            <span class="hljs-string">"/alfresco-access/transaction/path"</span>: <span class="hljs-string">"/app:company_home/app:user_homes/cm:test/cm:somefile.txt"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/action"</span>: <span class="hljs-string">"UPDATE CONTENT"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/type"</span>: <span class="hljs-string">"cm:content"</span>,
+            <span class="hljs-string">"/alfresco-access/transaction/user"</span>: <span class="hljs-string">"test"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 52
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>Now we get a much better idea of what has been going on with the file. It was first created by user <strong>test</strong>, then read
+by user <strong>test</strong>, and finally updated by user <strong>test</strong>.</p>
+<p>It’s also possible to fetch logs for a certain time period. Let’s say we just wanted logs for the text file after
+2020-01-02 14:00:00, we can achieve this by using the <code>where</code> clause and the <code>BETWEEN</code> keyword. The <code>where</code> clause would
+look like <code>where=(createdAt BETWEEN ('2020-01-02T14:00:00.000+0000','2020-01-29T00:00:00.000+0000'))</code> for our example.
+We can see that the date and time format matches the response above, where the created date has been returned in the same
+format (e.g. <code>"createdAt": "2020-01-02T14:09:29.018+0000"</code>). It’s possible to specify the date and time in other formats too,
+the following works: <code>'2020-01-02T14:00:00.000+00:00','2020-01-29T00:00:00.000+00:00' and '2020-01-02T14:00:00.000Z','2020-01-29T00:00:00.000Z'</code>.</p>
+<p>Here is the call to demonstrate this:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">"http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/f0587f6b-f6ec-44ed-a7d2-db18865fd1db/audit-entries?where=(createdAt%20BETWEEN%20('2020-01-02T14%3A00%3A00.000%2B0000'%2C'2020-01-29T00%3A00%3A00.000%2B0000'))"</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   428    0   428    0     0    160      0 --:--:--  0:00:02 --:--:-* 160
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 2,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 2,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:21.862+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 51
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:29.018+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 52
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>Now we got only the 2 log entries back that matches the date range.</p>
+<p>A few things to note here when using <strong>curl</strong> to make this call. Because the date and time format uses single quotes (‘)
+the whole URL string needs to be enclosed with double quotes (“) and the <code>where</code> clause need to be encoded.</p>
+<h2 class="is-collected" data-originalid="get-an-audit-entry-log"><a class="is-hidden" data-header="H2" id="get-an-audit-entry-log"></a>Get an audit entry (log)<a class="button" href="#get-an-audit-entry-log"></a></h2>
+<p>Get the metadata (i.e. properties) for an audit entry (i.e. log) in the repository.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/getAuditEntry" target="_blank">http://localhost:8080/api-explorer/#!/audit/getAuditEntry</a></p>
+<p>To get metadata for an audit entry you must have admin rights. What this means is that the user that is making the
+ReST call must be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>Getting the metadata (i.e. properties) for an audit entry is done with the following GET call:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}/audit-entries/{entryId}</code></p>
+<p>The identifier for the audit application we want to get metadata for is specified with the <code>{id}</code> parameter, and the
+audit entry is specified with the <code>{entryId}</code> parameter.</p>
+<h2 class="is-collected" data-originalid="deletemultipleauditentries"><a class="is-hidden" data-header="H2" id="deletemultipleauditentries"></a>Delete audit entries (logs) for an audit application<a class="button" href="#deletemultipleauditentries"></a></h2>
+<p>Permanently delete audit entries (logs) for an audit application.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/deleteAuditEntriesForAuditApp" target="_blank">http://localhost:8080/api-explorer/#!/audit/deleteAuditEntriesForAuditApp</a></p>
+<p><strong>See also:</strong> <a href="#deletesingleentry">How to delete a single audit entry (log) for an app</a></p>
+<p>To permanently delete audit entries for an audit application you must have admin rights. What this means is that the
+user that is making the ReST call must be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>To delete audit entries the following DELETE call is used:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}/audit-entries?where=(datetime range or id range)</code></p>
+<p>The audit application that you want to delete audit entries from is identified with the <code>id</code> parameter.</p>
+<p>It’s mandatory to specify a <code>where</code> clause with a date and time range or an audit entry id range. This range is inclusive.</p>
+<p>To demonstrate deleting audit entries we will work with the <code>alfresco-access</code> audit application and a number of
+audit entries (logs) in a specific time range.</p>
+<p>In this example we just want logs between 2019-12-20T09:00:00 and 2019-12-20T10:00:00, we can achieve this by using the
+<code>where</code> clause and the <code>BETWEEN</code> keyword. The <code>where</code> clause would look like <code>where=(createdAt BETWEEN ('2019-12-20T09:00:00.000+0000','2019-12-20T10:00:00.000+0000'))</code>
+for our example.</p>
+<p>Here is the call to get these logs, so we know how many that would be deleted:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">"http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries?where=(createdAt%20BETWEEN%20('2019-12-20T09%3A00%3A00.000%2B0000'%2C'2019-12-20T10%3A00%3A00.000%2B0000'))"</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   598    0   598    0     0  11074      0 --:--:-- --:--:-- --:--:-- 11074
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 3,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 3,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.037+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 1
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.102+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 2
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2019-12-20T09:42:51.116+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"admin"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Administrator"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 3
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>We got 3 log entries back and if we use the same date and time range when deleting, then these are the logs that will
+be removed permanently. A few things to note here when using <strong>curl</strong> to make this call. Because the date and time format
+uses single quotes (‘) the whole URL string needs to be enclosed with double quotes (“) and the <code>where</code> clause need to be encoded.</p>
+<p>To delete log entries permanently that matches the 2019-12-20T09:00:00 and 2019-12-20T10:00:00 time range for the
+<code>alfresco-access</code> audit application use the following DELETE call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X DELETE -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">"http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries?where=(createdAt%20BETWEEN%20('2019-12-20T09%3A00%3A00.000%2B0000'%2C'2019-12-20T10%3A00%3A00.000%2B0000'))"</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:-*   0
+</code></pre>
+<p>To check that the entries are indeed deleted we can try and get them again:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzIwMTI2NTNhODU1MTFjYWUxNTFmMzM5M2MwMDdiZDYzZjA1NDE2NGM='</span> <span class="hljs-string">"http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries?where=(createdAt%20BETWEEN%20('2019-12-20T09%3A00%3A00.000%2B0000'%2C'2019-12-20T10%3A00%3A00.000%2B0000'))"</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   113    0   113    0     0   6277      0 --:--:-- --:--:-- --:--:--  6277
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 0,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 0,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: []
+  }
+}
+</code></pre>
+<p>We can also remove audit entries for an audit application using audit entries id ranges. The above audit entries we
+just deleted using a date and time range could also have been deleted using the following where clause:
+<code>where=(id BETWEEN ('1', '3')</code>. Both the date and time range and the id range are inclusive.</p>
+<h2 class="is-collected" data-originalid="deletesingleentry"><a class="is-hidden" data-header="H2" id="deletesingleentry"></a>Delete an audit entry (log) for an audit application<a class="button" href="#deletesingleentry"></a></h2>
+<p>Delete a single audit entry (log) for an audit application.</p>
+<p><strong>API Explorer URL:</strong> <a href="http://localhost:8080/api-explorer/#!/audit/deleteAuditEntry" target="_blank">http://localhost:8080/api-explorer/#!/audit/deleteAuditEntry</a></p>
+<p><strong>See also:</strong> <a href="#deletemultipleauditentries">Delete multiple audit entries for an app</a></p>
+<p>To delete an audit entry for an audit application you must have admin rights. What this means is that the user that is
+making the ReST call must be a member of the <code>ALFRESCO_ADMINISTRATORS</code> group.</p>
+<p>To delete an audit entry (log) from an audit app the following DELETE call is used:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/{id}/audit-entries/{auditEntryId}</code></p>
+<p>The audit application that you want to delete the audit entry from is identified with the <code>id</code> parameter. The audit
+entry that you want to delete is identified with the <code>auditEntryId</code>.</p>
+<p>To demonstrate deleting a single audit entry we will fetch a few audit entries for a file node and then delete one of them.</p>
+<p>Here is how to get all audit entries for a text file with Node id <code>f0587f6b-f6ec-44ed-a7d2-db18865fd1db</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/f0587f6b-f6ec-44ed-a7d2-db18865fd1db/audit-entries'</span> | jq  
+% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   586    0   586    0     0  14650      0 --:--:-- --:--:-- --:--:-- 14650
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 3,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 3,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T13:29:09.671+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 26
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:21.862+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 51
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:29.018+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 52
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>To delete the audit entry with the id <code>26</code> from the audit application with id <code>alfresco-access</code> use the following DELETE call:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X DELETE -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/audit-applications/alfresco-access/audit-entries/26'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:-*   0
+</code></pre>
+<p>To verify that the audit entry has indeed been deleted we can get all the audit entries for the node again:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/nodes/f0587f6b-f6ec-44ed-a7d2-db18865fd1db/audit-entries'</span> | jq
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   428    0   428    0     0   8230      0 --:--:-- --:--:-- --:--:--  8230
+{
+  <span class="hljs-string">"list"</span>: {
+    <span class="hljs-string">"pagination"</span>: {
+      <span class="hljs-string">"count"</span>: 2,
+      <span class="hljs-string">"hasMoreItems"</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-string">"totalItems"</span>: 2,
+      <span class="hljs-string">"skipCount"</span>: 0,
+      <span class="hljs-string">"maxItems"</span>: 100
+    },
+    <span class="hljs-string">"entries"</span>: [
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:21.862+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 51
+        }
+      },
+      {
+        <span class="hljs-string">"entry"</span>: {
+          <span class="hljs-string">"createdAt"</span>: <span class="hljs-string">"2020-01-02T14:09:29.018+0000"</span>,
+          <span class="hljs-string">"createdByUser"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"test"</span>,
+            <span class="hljs-string">"displayName"</span>: <span class="hljs-string">"Test User"</span>
+          },
+          <span class="hljs-string">"auditApplicationId"</span>: <span class="hljs-string">"alfresco-access"</span>,
+          <span class="hljs-string">"id"</span>: 52
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+</article></body></html>

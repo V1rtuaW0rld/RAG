@@ -1,0 +1,637 @@
+<html><head><title>
+      Alfresco Docs - Share Document Library reference
+    </title></head><body><article>
+<p>This information provides reference material about the Alfresco Share Document Library; for example, <code>jsNode</code> methods
+and properties, forms, evaluators, and EXIF renderer source code.</p>
+<h2 class="is-collected" data-originalid="jsnoderef"><a class="is-hidden" data-header="H2" id="jsnoderef"></a>jsNode reference<a class="button" href="#jsnoderef"></a></h2>
+<p><code>jsNode</code> is the preferred object to access node properties and aspects by using JavaScript on the browser.</p>
+<p>When dealing with DataTable records, <code>record.jsNode</code> should be available.</p>
+<blockquote>
+<p><strong>Note:</strong> It is the responsibility of any code that updates DataTable records to also ensure the <code>jsNode</code> property is updated (usually within the AJAX success callback).</p>
+</blockquote>
+<p>To create a <code>jsNode</code> instance, use:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">jsNode = <span class="hljs-keyword">new</span> Alfresco.util.Node(p_node)
+</code></pre>
+<p>where <code>p_node</code> can either be a JavaScript object or JSON string. In either case, it should be in the format returned
+by the <code>doclist-v2</code> data web scripts.</p>
+<h3 class="is-collected" data-originalid="methods"><a class="is-hidden" data-header="H3" id="methods"></a>Methods<a class="button" href="#methods"></a></h3>
+<p>The jsNode methods are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getNode</code></td>
+<td>Returns original node object. If a JSON string was passed in, this method returns a JavaScript object</td>
+</tr>
+<tr>
+<td><code>toJSON</code></td>
+<td>Return the JSON string serialization of the node</td>
+</tr>
+<tr>
+<td><code>setNodeRef</code></td>
+<td>Sets a new nodeRef - doesn’t requery node properties however. Used solely when generating new page urls</td>
+</tr>
+<tr>
+<td><code>hasAspect</code></td>
+<td>Returns true if this node has the given aspect</td>
+</tr>
+<tr>
+<td><code>hasTag</code></td>
+<td>Returns true if this node has the given tag applied</td>
+</tr>
+</tbody>
+</table></div>
+<p>The<code>slingshot-documentlibrary-context.xml</code> file contains all bean definitions for web tier evaluators.</p>
+<h3 class="is-collected" data-originalid="properties"><a class="is-hidden" data-header="H3" id="properties"></a>Properties<a class="button" href="#properties"></a></h3>
+<p>The <code>jsNode</code> properties are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core node properties</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>nodeRef</code></td>
+<td>NodeRef</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>The node’s type in short QName format</td>
+</tr>
+<tr>
+<td><code>isContainer</code></td>
+<td>Returns true if the node is a container type</td>
+</tr>
+<tr>
+<td><code>isLink</code></td>
+<td>Returns true if the node is a file or folderlink type</td>
+</tr>
+<tr>
+<td><code>isLocked</code></td>
+<td>Returns true if the node has been locked by any user</td>
+</tr>
+<tr>
+<td><code>linkedNode</code></td>
+<td>If this node is a link, returns a jsNode instance of the linked node</td>
+</tr>
+<tr>
+<td><strong>Content nodes</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>contentURL</code></td>
+<td>Of the format /api/node/content/{nodeRef}/{filename}</td>
+</tr>
+<tr>
+<td><code>mimetype</code></td>
+<td>Content mimetype</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>Content size in bytes</td>
+</tr>
+<tr>
+<td><strong>Properties</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>All properties are available either by using:<code>properties[“my:property”]</code> or <code>properties.my_property</code>. <br/><br/>Note that <code>cm:</code> properties are available without the prefix, i.e. “<code>properties.description</code>”, “<code>properties.title</code>”</td>
+</tr>
+<tr>
+<td><strong>Aspects</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>aspects</code></td>
+<td>Array of aspects present on this node. See also <code>hasAspect()</code></td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>permissions</code></td>
+<td>The permissions the current user has on this node. The list of permissions is defined in the <code>applicationScriptUtils</code> bean configuration.</td>
+</tr>
+<tr>
+<td><strong>Tags</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>Array of tags. See also <code>hasTag()</code></td>
+</tr>
+<tr>
+<td><strong>Categories</strong></td>
+<td> </td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>Returns an array of the format [<code>categoryName</code>, <code>category path</code>]</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="is-collected" data-originalid="predefinedevaluatorsref"><a class="is-hidden" data-header="H2" id="predefinedevaluatorsref"></a>Predefined evaluators<a class="button" href="#predefinedevaluatorsref"></a></h2>
+<p>This information provides a list of the evaluators that are defined in the core Alfresco Share code.</p>
+<p>They are all defined in <code>slingshot-documentlibrary-context.xml</code> and can be reused in customizations as required.</p>
+<h3 class="is-collected" data-originalid="evaluators"><a class="is-hidden" data-header="H3" id="evaluators"></a>Evaluators<a class="button" href="#evaluators"></a></h3>
+<p>These evaluators might need extra configuration before they can be used and form the basis of all metadata and action
+evaluators by using the bean configuration <code>parent</code> attribute.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evaluator.doclib.action.hasAspect</code></td>
+<td><code>aspects</code>: List of aspects the node must have</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.isMimetype</code></td>
+<td><code>mimetypes</code>: The node must match one of the mimetypes</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.propertyNotNull</code></td>
+<td><code>property</code>: the node property must not be null for this evaluator to return <code>true</code></td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.chainedMatchAll</code></td>
+<td><code>evaluators</code>: List of evaluators that are run in turn until one returns false or the end is reached</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.chainedMatchOne</code></td>
+<td><code>evaluators</code>: List of evaluators that are run in turn until one returns true</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.disableAction</code></td>
+<td>Always returns <code>false</code></td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.sitePreset</code></td>
+<td><code>presets</code>: current site must match one of the listed presets</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.siteBased</code></td>
+<td>Returns <code>true</code> if the current node is located within a Share site and the Site Document Library is being used</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.containerType</code></td>
+<td><code>types</code>: Current documentLibrary container folder must match one of the listed types</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.nodeType</code></td>
+<td><code>allow Subtypes</code>: Whether subtypes of the node are also allowed.<br/><br/><code>types</code>: Node must match one of the listed types</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.value</code></td>
+<td>This evaluator is described in further detail in the next topic.<br/><br/> <code>accessor</code>: <code>jsNode</code> property to be tested<br/><br/><code>comparator</code>: Bean definition of class implementing the Comparator interface</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.metadataValue</code></td>
+<td>This evaluator is described in further detail in the next topic.<br/><br/><code>accessor</code>: metadata property to be tested<br/><br/><code>comparator</code>: Bean definition of class implementing the Comparator interface</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.isBrowser</code></td>
+<td><code>regex</code>: Regular expression to match against browser <code>userAgent</code> string</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.isPortlet</code></td>
+<td>Returns <code>true</code> if the application is deployed within a portlet environment</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.notPortlet</code></td>
+<td>Returns the inverse of <code>isPortlet</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="is-collected" data-originalid="comparators"><a class="is-hidden" data-header="H3" id="comparators"></a>Comparators<a class="button" href="#comparators"></a></h3>
+<p>The <code>evaluator.doclib.action.value</code> and <code>evaluator.doclib.action.metadataValue</code> evaluators use comparator helper beans
+in order to test a value against certain conditions. The following comparators are available in a standard install.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>org.alfresco.web.evaluator.StringEqualsComparator</code></td>
+<td><code>aspects</code>: Value to test string against<br/><br/><code>caseInsensitive</code>: Defaults to <code>true</code></td>
+</tr>
+<tr>
+<td><code>org.alfresco.web.evaluator.NullValueComparator</code></td>
+<td><code>value</code>: Boolean to indicate if null should be the pass or fail case</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="is-collected" data-originalid="evaluator-instances"><a class="is-hidden" data-header="H3" id="evaluator-instances"></a>Evaluator Instances<a class="button" href="#evaluator-instances"></a></h3>
+<p>The following lists describe each of the evaluators defined for the v4.0 release.</p>
+<p><strong>Status indicator evaluators</strong></p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evaluator.doclib.indicator.editing</code></td>
+<td>The current user is editing this node (working copy)</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.lockOwner</code></td>
+<td>The current user is the lock owner (original of a working copy pair)</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.locked</code></td>
+<td>The node is locked by another user</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.googleDocsEditing</code></td>
+<td>The node is being edited using Google Docs</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.googleDocsOwner</code></td>
+<td>The current user is editing the node is Google Docs</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.googleDocsLocked</code></td>
+<td>Another user is editing the node using Google Docs</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.activeWorkflows</code></td>
+<td>The node is involved in one or more active (advanced) workflows</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.simpleWorkflow</code></td>
+<td>The node is part of a simple workflow process</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.rules</code></td>
+<td>The node has rules applied</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.exifMetadata</code></td>
+<td>The node has the EXIF metadata aspect applied</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.indicator.geographicMetadata</code></td>
+<td>The node has the Geographic aspect applied</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Metadata template evaluators</strong></p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evaluator.doclib.metadata.hasCategories</code></td>
+<td>The node has the classifiable aspect applied</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.metadata.isWorkingCopy</code></td>
+<td>The node is a working copy</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Action evaluators</strong></p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Evaluator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evaluator.doclib.action.simpleApprove</code></td>
+<td>Uses <code>simpleWorkflowAspect</code> and <code>simpleApproveProperty</code> to check for the simple workflow “Approve” action validity</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.simpleReject</code></td>
+<td>Uses <code>simpleWorkflowAspect</code> and <code>simpleRejectProperty</code> to check for the simple workflow “Reject” action validity</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.locateAction</code></td>
+<td>Checks the current filter is “path”</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.inlineEdit</code></td>
+<td>Uses the <code>inlineEditAspect</code> and <code>inlineEditMimetype</code> evaluators to determine if a content node can be edited inline</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.onlineEdit</code></td>
+<td>Uses <code>onlineEditVtiServer</code>, <code>onlineEditBrowser</code> and <code>onlineEditMimetype</code> evaluators to determine if the “Edit in Microsoft Office” action is valid</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.hasLockableAspect</code></td>
+<td>Used in an inverted state for the “Edit Offline”, “Copy”, “Move” and “Publish” actions</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.siteBased</code></td>
+<td>Enables the site-based permissions dialog. Used in inverted state for the repository-based permissions page action</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.isWorkingCopy</code></td>
+<td>Tests whether a node is a working copy</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.viewInExplorer</code></td>
+<td>Reads the <code>repository-url</code> config value to determine the validity of the “View in Explorer” action</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.googleDocsEditable</code></td>
+<td>Enables “Check out to Google Docs” action</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.googleDocsCheckIn</code></td>
+<td>Tests for the validity of the “Check in from Google Docs” action</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.googleDocsView</code></td>
+<td>Tests whether a node has been checked out to Google Docs</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.googleMaps</code></td>
+<td>Checks for the <code>cm:geographic</code> aspect</td>
+</tr>
+<tr>
+<td><code>evaluator.doclib.action.transferred</code></td>
+<td>Tests for the <code>trx:transferred</code> action for the “View in Source Repository” action</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="is-collected" data-originalid="formref"><a class="is-hidden" data-header="H2" id="formref"></a>Forms reference<a class="button" href="#formref"></a></h2>
+<p>This reference contains detailed information for forms controls and the configuration syntax.</p>
+<h3 class="is-collected" data-originalid="form-controls"><a class="is-hidden" data-header="H3" id="form-controls"></a>Form controls<a class="button" href="#form-controls"></a></h3>
+<p>Controls are represented by a FreeMarker template snippet, and each field has a control and an optional set of parameters.</p>
+<p>The following controls are available.</p>
+<ul>
+<li>
+<p><strong>association.ftl</strong></p>
+<p>The <code>association</code> control is used to allow objects in the repository to be picked and ultimately associated with the node being edited. The control uses the JavaScript <code>Alfresco.ObjectPicker</code> component to allow the user to browse the repository and pick objects.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>compactMode</code>: Determines whether the picker will be shown in compact mode.</li>
+<li><code>showTargetLink</code>: Determines whether a link to the document details page will be rendered to content items.</li>
+</ul>
+</li>
+<li>
+<p><strong>category.ftl</strong></p>
+<p>The <code>category</code> control is used to allow the user to select categories for the node being edited. The control uses the JavaScript <code>Alfresco.ObjectPicker</code> component to allow the user to browse the category hierarchy.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>compactMode</code>: Determines whether the picker will be shown in compact mode.</li>
+</ul>
+</li>
+<li>
+<p><strong>checkbox.ftl</strong></p>
+<p>The <code>checkbox</code> control renders a standard HTML check box control.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li>styleClass: Allows a custom CSS class to be applied to the check box.</li>
+</ul>
+</li>
+<li>
+<p><strong>date.ftl</strong></p>
+<p>The <code>date</code> control renders a date field allowing free form entry of dates, as well as a calendar widget allowing dates to be selected visually. If appropriate a time field is also rendered.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>showTime</code>: Determines whether the time entry field should be displayed.</li>
+</ul>
+</li>
+<li>
+<p><strong>encoding.ftl</strong></p>
+<p>The <code>encoding</code> control renders a selectable list of encodings.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>property</code>: The name of a content property to retrieve the current encoding from; if omitted the <code>field.value</code> value is used.</li>
+<li><code>styleClass</code>: Allows a custom CSS class to be applied to the select list.</li>
+</ul>
+</li>
+<li>
+<p><strong>invisible.ftl</strong></p>
+<p>The <code>invisible</code> control renders nothing at all; it can be used when a form definition needs to be requested and returned but not displayed. This control has no parameters.</p>
+</li>
+<li>
+<p><strong>mimetype.ftl</strong></p>
+<p>The <code>mimetype</code> control renders a selectable list of mime types.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>property</code>: The name of a content property to retrieve the current mime type from, if omitted the field.value value is used.</li>
+<li><code>styleClass</code>: Allows a custom CSS class to be applied to the select list.</li>
+</ul>
+</li>
+<li>
+<p><strong>period.ftl</strong></p>
+<p>The <code>period</code> control renders a selectable list of periods and an expression entry field.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>dataTypeParameters</code>: A JSON object representing the period definitions to show in the list.</li>
+</ul>
+</li>
+<li>
+<p><strong>selectone.ftl</strong></p>
+<p>The <code>selectone</code> control renders a standard HTML select list.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>options</code>: A comma separated list of options to display, for example <code>"First,Second,Third"</code>. If a value for an option also needs to be specified, use the <code>"First|1,Second|2,Third|3"</code> format.</li>
+<li><code>size</code>: The size of the list, that is, how many options are always visible.</li>
+<li><code>styleClass</code>: Allows a custom CSS class to be applied to the select list.</li>
+</ul>
+</li>
+<li>
+<p><strong>selectmany.ftl</strong></p>
+<p>The <code>selectmany</code> control renders a standard HTML select list allowing multiple selections.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li>
+<div class="content-table-wrapper"><table>
+<tbody>
+<tr>
+<td><code>options</code> (mandatory, comma separated string): A comma separated list of options to display, for example “First,Second,Third”. If a value for an option also needs to be specified the “First</td>
+<td>1,Second</td>
+<td>2,Third</td>
+<td>3” format can be used.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li><code>size</code> (optional, int): The size of the list i.e. how many options are always visible, the default is 5.</li>
+<li><code>styleClass</code> (optional, string): Allows a custom CSS class to be applied to the select list.</li>
+<li><code>style</code> (optional, string): Allows CSS rules to applied directly to the select list.</li>
+<li><code>forceEditable</code> (optional, boolean): Forces the control to be editable, default is false.</li>
+</ul>
+</li>
+<li>
+<p><strong>size.ftl</strong></p>
+<p>The <code>size</code> control renders a read only human readable representation of the content size.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>property</code>: The name of a content property to retrieve the current content size from; if omitted the <code>field.value</code> value is used.</li>
+</ul>
+</li>
+<li>
+<p><strong>textarea.ftl</strong></p>
+<p>The <code>textarea</code> control renders a standard HTML text area field.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>rows</code>: The number of rows the text area will have</li>
+<li><code>columns</code>: The number of columns the text area will have</li>
+<li><code>styleClass</code>: Allows a custom CSS class to be applied to the text area</li>
+</ul>
+</li>
+<li>
+<p><strong>textfield.ftl</strong></p>
+<p>The <code>textfield</code> control renders a standard HTML text field.</p>
+<p>The following parameters are available:</p>
+<ul>
+<li><code>styleClass</code>: Allows a custom CSS class to be applied to the text field</li>
+<li><code>maxLength</code>: Defines the maximum number of characters the user can enter</li>
+<li><code>size</code>: Defines the size of the text field</li>
+</ul>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="formsconfigsyntax"><a class="is-hidden" data-header="H3" id="formsconfigsyntax"></a>Forms configuration syntax<a class="button" href="#formsconfigsyntax"></a></h3>
+<p>The share-config-custom.xml file uses an XML configuration syntax.</p>
+<p>The XML syntax is described as follows:</p>
+<ul>
+<li>
+<p><strong>default-controls</strong></p>
+<p>The type element defines what control to use, by default, for each type defined in the content model. The name attribute contains the prefix form of the data type, for example <code>d:text</code>. The template attribute specifies the path to the template snippet to use to represent the field. If the path value should be a relative path, it is relative from the <code>alfresco</code> package. If the path value is absolute, it is looked up relative to the <code>alfresco/web-extension/site-webscripts</code> package, normally found in the application server shared classes location. The <code>control-param</code> element provides a mechanism to pass parameters to control templates, meaning that control templates can be re-used.</p>
+</li>
+<li>
+<p><strong>constraint-handlers</strong></p>
+<p>The constraint element defines what JavaScript function to use to check that fields with constraints are valid before being submitted. The <code>id</code> attribute is the unique identifier given to the model constraint in the content model, for example <code>LIST</code>. The <code>validation-handler</code> attribute represents the name of a JavaScript function that gets called when the field value needs to be validated. The <code>event</code> attribute defines what event will cause the validation handler to get called. This will be a standard DOM event, that is, <code>keyup</code>, <code>blur</code>, and so on. The validation handler called usually has a default message to display when validation fails, the <code>message</code> and <code>message-id</code> attributes provide a way to override this message. However, the validation messages are not shown (the <strong>Submit</strong> button is enabled/disabled).</p>
+</li>
+<li>
+<p><strong>dependencies</strong></p>
+<p>The <code>dependencies</code> element defines the list of JavaScript and CSS files required by any custom controls being used in the application. In order for valid XHTML code to be generated, the dependencies need to be known ahead of time so the relevant links can be generated in the HTML head section. The <code>src</code> attribute of both the JavaScript and CSS elements contains the path to the resource, the path should be an absolute path from the root of the web application (but not including the web application context).</p>
+</li>
+<li>
+<p><strong>form</strong></p>
+<p>The <code>form</code> element represents a form to display. If the form element exists within a config element that provides an evaluator and condition, the form will only be found if the item being requested matches the condition. If the form element exists within a config element without an evaluator and condition, the form is always found. The optional <code>id</code> attribute allows an identifier to be associated with the form, thus allowing multiple forms to be defined for the same item. The <code>submission-url</code> allows the action attribute of the generated form to be overridden so that the contents of the form can be submitted to any arbitrary URL.</p>
+</li>
+<li>
+<p><strong>view-form</strong></p>
+<p>The <code>view-form</code> element allows the default template that auto generates the form UI to be overridden. The <code>template</code> attribute specifies the path to the template to be used when the form is in view mode. The value is usually an absolute path, which is relative to the <code>alfresco/web-extension/site-webscripts</code> package, normally found in the application server shared classes location. If this element is present, the <code>field-visibility</code> element is effectively ignored and therefore does not have to be present.</p>
+</li>
+<li>
+<p><strong>edit-form</strong></p>
+<p>The <code>edit-form</code> element allows the default template that auto generates the form UI to be overridden. The <code>template</code> attribute specifies the path to the template to be used when the form is in edit mode. The value is usually an absolute path, which is relative to the <code>alfresco/web-extension/site-webscripts</code> package, normally found in the application server shared classes location. If this element is present, the <code>field-visibility</code> element is effectively ignored and therefore does not have to be present.</p>
+</li>
+<li>
+<p><strong>create-form</strong></p>
+<p>The <code>create-form</code> element allows the default template that auto generates the form UI to be overridden. The <code>template</code> attribute specifies the path to the template to be used when the form is in create mode. The value is usually an absolute path, which is relative to the <code>alfresco/web-extension/site-webscripts</code> package, normally found in the application server shared classes location. If this element is present, the <code>field-visibility</code> element is effectively ignored and therefore does not have to be present.</p>
+</li>
+<li>
+<p><strong>field-visibility</strong></p>
+<p>The <code>field-visibility</code> element defines which fields are going to appear on the form, unless a custom template is used.</p>
+</li>
+<li>
+<p><strong>show</strong></p>
+<p>The <code>show</code> element specifies a field that should appear on the form. The <code>id</code> attribute represents the unique identifier for a field, for example, <code>cm:name</code>. The optional <code>for-mode</code> attribute indicates when the field should appear. Valid values for the attribute are <code>view</code>, <code>edit</code>, and <code>create</code>. If the attribute is not specified, the field will appear in all modes. If present, the field will only appear for the modes listed. For example, to only show a field in view and edit modes, the <code>for-mode</code> attribute would contain <code>view,edit</code>.</p>
+<p>There are fields that can be optional for an item, and by default they cannot be returned by the server. The <code>force</code> attribute can be used to indicate to the form service that it should do everything it can to find and return a definition for the field. An example might be a property defined on an aspect, if the aspect is not applied to the node, a field definition for the property will not be returned If force is <code>true</code>, it would indicate that server needs to try and find the property on an aspect in the content model.</p>
+</li>
+<li>
+<p><strong>hide</strong></p>
+<p>The <code>hide</code> element normally comes into play when multiple configuration files are combined as it can be used to hide fields previously configured to be shown. The <code>id</code> attribute represents the unique identifier for a field, for example <code>cm:name</code> that should not be displayed. The optional <code>for-mode</code> attribute indicates in which modes the field should not appear. Valid values for the attribute are view, edit, and <code>create</code>. If the attribute is not specified, the field will never appear. If present, the field will be hidden for the modes listed. For example, to hide a field in view and edit modes, the <code>for-mode</code> attribute would contain <code>view,edit</code>.</p>
+<p>The algorithm for determining whether a particular field will be shown or hidden works, as follows:</p>
+<ol>
+<li>If there is no <code>field-visibility</code> configuration (show or hide tags) then all fields are visible in all modes.</li>
+<li>If there are one or more hide tags then the specified field(s) will be hidden in the specified modes. All other fields remain visible as before.</li>
+<li>As soon as a single <code>show</code> tag appears in the configuration XML, this is taken as a signal that all field visibility is to be manually configured. At that point, all fields default to hidden and only those explicitly configured to be shown (with a <code>show</code> tag) will be shown.</li>
+<li>Show and hide rules will be applied in sequence, with later rules potentially invalidating previous rules.</li>
+<li>Show or hide rules, which only apply for specified modes, have an implicit element. For example, <code>&lt;show id="name" for-mode="view"/&gt;</code> would show the name field in view mode and by implication, hide it in other modes.</li>
+</ol>
+</li>
+<li>
+<p><strong>appearance</strong></p>
+<p>The optional <code>appearance</code> element controls the look and feel of the controls that make up the form. Unlike the <code>field-visibility</code> element, this element will be processed and the information available to custom templates defined with the <code>view-form</code>, <code>edit-form</code> and <code>create-form</code> elements, it is up to those templates whether they use the available data.</p>
+<p>The configuration of what fields are present and how they appear has been separated to provide the maximum flexibility, and although it might be slightly more verbose, the separation allows the appearance to be defined for fields that are not explicitly mentioned within the <code>field-visibility</code> element.</p>
+</li>
+<li>
+<p><strong>set</strong></p>
+<p>The optional <code>set</code> element provides the basis of creating groups of fields. The <code>id</code> attribute gives the set a unique identifier that other set definitions and fields can refer to. The <code>parent</code> attribute allows sets to be nested, and the value should reference a valid set definition, previously defined. The <code>appearance</code> attribute specifies how the set will be rendered. The only supported and allowed values are <code>fieldset</code> and <code>panel</code>. If an <code>appearance</code> attribute is not supplied, the set will not be rendered. The <code>label</code> and <code>label-id</code> attributes provide the title for the set when it is rendered. If neither are supplied, the set identifier is used.</p>
+<p>A default set with an identifier of <code>""</code> (empty string) is always present, and any fields without an explicit set membership automatically belong to the default set. The default set will be displayed with a label of <code>Default</code>.</p>
+</li>
+<li>
+<p><strong>field</strong></p>
+<p>The <code>field</code> element allows most aspects of a field’s appearance to be controlled from the label to the control that should be used. The only mandatory attribute is <code>id</code>, which specifies the field to be customized. However, the field identifier does not have to be present within the <code>field-visibility</code> element.</p>
+<p>The <code>label</code> and <code>label-id</code> attributes define the label to be used for the form. If neither attribute is present, the field label returned from the Form Service is used. The <code>description</code> and <code>description-id</code> attributes are used to display a tool tip for the field. If neither is present, the description returned from the Form Service is used (this could also be empty).</p>
+<p>The <code>read-only</code> attribute indicates to the form UI generation template that the field should never be shown in an editable form. Finally, the optional <code>set</code> attribute contains the identifier of a previously defined set. If the attribute is omitted, the field belongs to the default set.</p>
+</li>
+<li>
+<p><strong>control</strong></p>
+<p>The <code>control</code> element allows the control being used for the field to be configured or customized. If present, the <code>template</code> attribute specifies the path to the template snippet to use to represent the field overriding the <code>default-control</code> template. If the path value is relative, it is relative from the <code>alfresco</code> package. If the path value is absolute, it is looked up relative to the <code>&lt;web-extension&gt;/site-webscripts</code> package, normally found in the application server shared classes location.</p>
+<p>The <code>control-param</code> sub-elements provide a mechanism to pass parameters to control templates. This template could either be the one defined locally or the template defined in the <code>default-control</code> element for the data type of the field.</p>
+</li>
+<li>
+<p><strong>constraint-handlers</strong></p>
+<p>The <code>constraint</code> sub-elements define the JavaScript function to use for checking that fields with constraints are valid before being submitted. The main purpose of this element is to allow aspects of the constraint to be overridden for a particular field. Each attribute effectively overrides the equivalent attribute.</p>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="exifrendref"><a class="is-hidden" data-header="H2" id="exifrendref"></a>EXIF renderer source code<a class="button" href="#exifrendref"></a></h2>
+<p>The EXIF renderer source code is as follows.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">/*************************************************************************************
+                                              EXIF
+                                           EXTENSION
+*************************************************************************************/</span>
+(<span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params"></span>)
+</span>{
+  <span class="hljs-comment">/**
+   * Alfresco Slingshot aliases
+   */</span>
+   <span class="hljs-keyword">var</span> $html = Alfresco.util.encodeHTML,
+   $isValueSet = Alfresco.util.isValueSet;
+
+   <span class="hljs-keyword">if</span> (Alfresco.DocumentList)
+   {
+        YAHOO.Bubbling.fire(<span class="hljs-string">"registerRenderer"</span>,
+        {
+           <span class="hljs-attr">propertyName</span>: <span class="hljs-string">"exposure"</span>,
+           <span class="hljs-attr">renderer</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">exif_renderer</span>(<span class="hljs-params">record, label</span>)
+           </span>{
+                 <span class="hljs-keyword">var</span> jsNode = record.jsNode,
+                 properties = jsNode.properties,
+                 html = <span class="hljs-string">""</span>;
+                 
+              <span class="hljs-keyword">var</span> expTime = properties[<span class="hljs-string">"exif:exposureTime"</span>] || <span class="hljs-number">0</span>,
+                 exifObj =
+                {
+                     <span class="hljs-attr">exposureFraction</span>: expTime &gt; <span class="hljs-number">0</span> ? <span class="hljs-string">"1/"</span> + <span class="hljs-built_in">Math</span>.ceil(<span class="hljs-number">1</span>/expTime) : expTime,
+                     <span class="hljs-attr">fNumber</span>: properties[<span class="hljs-string">"exif:fNumber"</span>] || <span class="hljs-number">0</span>,
+                     <span class="hljs-attr">isoSpeedRatings</span>: properties[<span class="hljs-string">"exif:isoSpeedRatings"</span>] || <span class="hljs-number">0</span>
+                 };
+                 
+              html = <span class="hljs-string">'&lt;span class="item"&gt;'</span> + label + <span class="hljs-string">'&lt;b&gt;'</span> +
+YAHOO.lang.substitute(<span class="hljs-built_in">this</span>.msg(<span class="hljs-string">"exif.metadata.exposure"</span>), exifObj) + <span class="hljs-string">'&lt;/b&gt;&lt;/span&gt;'</span>;
+              <span class="hljs-keyword">return</span> html;
+           }
+        });
+   }
+})();
+</code></pre>
+</article></body></html>

@@ -1,0 +1,342 @@
+<html><head><title>
+      Alfresco Docs - Permissions and roles Extension Point
+    </title></head><body><article>
+<p>Permissions and their groupings are defined in XML configuration files. The default files are found in the distribution 
+configuration directory as <code>permissionDefinitions.xml</code> and <code>sitePermissionDefinitions.xml</code>. This configuration can be 
+replaced or extended to create new permissions and roles.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Content Services provides a handful of out-of-the-box roles with different levels of permissions in the repository:</p>
+<ul>
+<li><strong>Consumer</strong> - can read content</li>
+<li><strong>Contributor</strong> - can create and upload content</li>
+<li><strong>Editor</strong> - can read and update content</li>
+<li><strong>Collaborator</strong> - can do everything except moving and deleting other users content</li>
+<li><strong>Coordinator</strong> - full access</li>
+</ul>
+<p>There is also a special role called <strong>owner</strong>, which is assigned the creator of a piece of content. The owner has 
+full access to content he or she has created. We can set up content permissions for users and groups by using these roles. 
+If we are setting up permissions within a site, then we have four site roles to work with:</p>
+<ul>
+<li><strong>Site Consumer</strong> - can read content</li>
+<li><strong>Site Contributor</strong> - can create and upload content</li>
+<li><strong>Site Collaborator</strong> - can do everything except moving and deleting other users content</li>
+<li><strong>Site Manager</strong> - full access</li>
+</ul>
+<p>Now, sometimes these roles are not enough to set up the permissions we need. We can then configure custom permissions 
+(could also be referred to as custom roles). Before creating new permissions and roles it is a good idea to get familiar 
+with the <a href="https://github.com/Alfresco/alfresco-repository/blob/master/src/main/resources/alfresco/model/permissionDefinitions.xml" target="_blank"><strong>permissionDefinitions.xml</strong></a> 
+file format. The element defining a basic low level right is called <strong>permission</strong>. Here are a couple of examples of 
+out-of-the-box permissions:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"all"</span> &gt;</span>
+   ...                     
+   <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"_ReadProperties"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> &gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">grantedToGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadProperties"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"_ReadChildren"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> &gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">grantedToGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadChildren"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"_WriteProperties"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> &gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">grantedToGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WriteProperties"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+   ...
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>   
+...
+</code></pre>
+<p>So we can see that each permission has a <code>name</code> and an <code>expose</code> attribute. By convention a low level permission <code>name</code> 
+will always start with an underscore (<code>_</code>). The full name includes the type <code>uri</code> from the outer <code>permissionSet</code>, such as 
+for example <code>sys:base._ReadProperties</code>.</p>
+<p>The <code>expose</code> attribute tells Content Services if this permission should be visible in the user interface. 
+Note that a permission does not map one-to-one with a menu item or UI action. For example, there is no permission for 
+downloading content. Instead the permissions are focused on what operation you are allowed to execute on a content item 
+(node) in the Repository. To download content you will need the <code>_ReadContent</code> permission.</p>
+<p>When defining permissions we also specify what permission group they should be part of.</p>
+<p>Every permission that we define needs to be associated with a type or an aspect from the content model that it applies to. 
+This is managed by grouping the permission definitions in a so called <code>permissionSet</code>, which specifies the type or aspect 
+via the <code>type</code> attribute, in this case the <code>type</code> is set to <code>sys:base</code>, which is the base type in Content Services 
+out-of-the-box content model, so these low level permissions are applicable to all content nodes.</p>
+<p>Examples of low level <strong>permissionGroup</strong>s from the out-of-the-box ones:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"all"</span> &gt;</span>
+   ... 
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"ReadProperties"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> /&gt;</span>  
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"ReadChildren"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> /&gt;</span>  
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WriteProperties"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> /&gt;</span>  
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"ReadContent"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> /&gt;</span>  
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WriteContent"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> /&gt;</span> 
+   ...
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>   
+...
+</code></pre>
+<p>By convention there is one permission group per low level permission. The full name includes the type <code>uri</code> from the 
+outer <code>permissionSet</code>, such as for example <code>sys:base.ReadProperties</code>.</p>
+<p>We can find out how the public API methods map to the permission configuration by looking in the 
+<code>public-services-security-context.xml</code> file. For example, the Content Service has the following access control set up:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"ContentService_security"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.security.permissions.impl.acegi.MethodSecurityInterceptor"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"authenticationManager"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"authenticationManager"</span>/&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"accessDecisionManager"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">local</span>=<span class="hljs-string">"accessDecisionManager"</span>/&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"afterInvocationManager"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">local</span>=<span class="hljs-string">"afterInvocationManager"</span>/&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"objectDefinitionSource"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>
+         org.alfresco.service.cmr.repository.ContentService.getStoreTotalSpace=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getStoreFreeSpace=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getRawReader=ACL_METHOD.ROLE_ADMINISTRATOR
+         org.alfresco.service.cmr.repository.ContentService.getReader=ACL_NODE.0.sys:base.ReadContent
+         org.alfresco.service.cmr.repository.ContentService.getWriter=ACL_NODE.0.sys:base.WriteContent
+         org.alfresco.service.cmr.repository.ContentService.isTransformable=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getTransformer=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getMaxSourceSizeBytes=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getImageTransformer=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.transform=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.getTempWriter=ACL_ALLOW
+         org.alfresco.service.cmr.repository.ContentService.*=ACL_DENY
+      <span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>   
+...
+</code></pre>
+<p>Here we can see that getting the content for a node with <code>ContentService.getReader</code>, to for example download it, 
+requires the <code>sys:base.ReadContent</code> permission.</p>
+<p>There are also convenience groupings based on high level content operation type, such as <code>read</code>, <code>write</code>, <code>delete</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"all"</span> &gt;</span>
+   ... 
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Read"</span>  <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadProperties"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadChildren"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadContent"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Write"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WriteProperties"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WriteContent"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>  
+   ...
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>   
+...
+</code></pre>
+<p>Here we can also see a <code>type</code> attribute being used when including the low level permission groups. In this case the <code>type</code> 
+attribute specifies from what <code>permissionSet</code> to include the <code>permissionGroup</code>. So far everything has been specified 
+inside one <code>permissionSet</code> with type set to <code>sys:base</code>, so the permission groups will be included from it.</p>
+<p>On top of the convenience groupings we have the groupings that could be said to represent roles, such as a <code>Collaborator</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+   ... 
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> &gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Read"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> &gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"AddChildren"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadPermissions"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Editor"</span>  <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> &gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Consumer"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Write"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:lockable"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"CheckOut"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadPermissions"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Collaborator"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Editor"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Coordinator"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+   ...
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>   
+...
+</code></pre>
+<p>These “role” permission groups are what we work with from the user interface when setting up permissions. And they are 
+applicable to all content of type <code>cm:cmobject</code>, which means files, folder, categories, links etc.</p>
+<p>There are even more specific permission definitions for just file types and folder types:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:content"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Coordinator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Collaborator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Editor"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"RecordAdministrator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:folder"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Coordinator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Collaborator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Editor"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"RecordAdministrator"</span> <span class="hljs-attr">extends</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>
+...
+</code></pre>
+<p>Here we can see another new attribute called <code>extends</code> being used. It can be used when we just want to extend an already 
+existing permission group definition.</p>
+<p>It is also worth having a look at the Alfresco Share site permissions defined in the 
+<a href="https://github.com/Alfresco/alfresco-repository/blob/master/src/main/resources/alfresco/model/sitePermissionDefinitions.xml" target="_blank">sitePermissionDefinitions.xml</a> 
+file, they look like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"st:site"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SiteManager"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SiteCollaborator"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Collaborator"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SiteContributor"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"SiteConsumer"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"ReadPermissions"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"sys:base"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>
+...
+</code></pre>
+<p>Here we can see that the site permissions (roles) basically just re-uses the standard permission groups. However, the 
+<code>permissionSet</code> is targeted only at type <code>st:site</code>, and will not be applicable outside of a site. Also, note that the 
+<code>Editor</code> role will not be available when working with site content.</p>
+<p>Now, let’s <strong>define a custom permission</strong> for publishing web content classified with the ACME Content Model 
+(<a href="/content-services/5.2/develop/repo-ext-points/content-model/">more info</a>). We will assume we have a document library 
+action that can be used to publish web content as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alfresco.tutorials.permissions.publishToWeb"</span>
+        <span class="hljs-attr">icon</span>=<span class="hljs-string">"webpublish"</span>
+        <span class="hljs-attr">type</span>=<span class="hljs-string">"javascript"</span>
+        <span class="hljs-attr">label</span>=<span class="hljs-string">"alfresco.tutorials.permissions.publishToWeb.label"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"function"</span>&gt;</span>onPublishToWeb<span class="hljs-tag">&lt;/<span class="hljs-name">param</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">permissions</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">allow</span>=<span class="hljs-string">"true"</span>&gt;</span>WebPublishPermission<span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">permissions</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+</code></pre>
+<p>As we can see, the document library action will only be available to someone having the <code>WebPublishPermission</code>. 
+This custom permission is defined as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+<span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-meta-keyword">permissions</span> <span class="hljs-meta-keyword">PUBLIC</span> <span class="hljs-meta-string">'-//ALFRESCO//DTD PERMISSIONS//EN'</span> <span class="hljs-meta-string">'permissionSchema.dtd'</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">permissions</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">namespaces</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"sys"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"cm"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.acme.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"acme"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">namespaces</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"acme:document"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- Permission group for base WebPublish permission --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WebPublishPermission"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span>/&gt;</span>
+        <span class="hljs-comment">&lt;!-- Permission group representing Web Publishing role --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WebPublisher"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WebPublishPermission"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"acme:document"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+
+        <span class="hljs-comment">&lt;!-- Base WebPublish permission --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"_WebPublishPermission"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">grantedToGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WebPublishPermission"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissions</span>&gt;</span>
+</code></pre>
+<p>The Web Publishing permission is defined inside a <code>permissionSet</code> for the <code>acme:document</code> type, so the permission will 
+only be available when we <strong>Manage Permissions</strong> for a content node that has this type applied. Inside the permission 
+set we define the permission groups first and then the specific permission, the order is important. Note that only 
+the <code>WebPublisher</code> permission group is exposed and will be available when setting permissions from the 
+<strong>Manage Permissions</strong> dialog in Share. The permission that we use in the document library action definition has to 
+be the low level permission group (i.e. <code>WebPublishPermission</code>) that encloses the basic permission.</p>
+<p>At this point there is no other permissions (roles) available for <code>acme:document</code> content, so we might want to define 
+ACME specific roles for <code>Contributor</code>, <code>Collaborator</code> etc. Otherwise the users will not be able to work with the ACME document 
+content in the way they are used to with <code>cm:content</code>. So let’s add more roles for the <code>acme:document</code> type as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+<span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-meta-keyword">permissions</span> <span class="hljs-meta-keyword">PUBLIC</span> <span class="hljs-meta-string">'-//ALFRESCO//DTD PERMISSIONS//EN'</span> <span class="hljs-meta-string">'permissionSchema.dtd'</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">permissions</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">namespaces</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/system/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"sys"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.alfresco.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"cm"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">namespace</span> <span class="hljs-attr">uri</span>=<span class="hljs-string">"http://www.acme.org/model/content/1.0"</span> <span class="hljs-attr">prefix</span>=<span class="hljs-string">"acme"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">namespaces</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">permissionSet</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"acme:document"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"selected"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WebPublishPermission"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"WebPublisher"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WebPublishPermission"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"acme:document"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+
+        <span class="hljs-comment">&lt;!-- Out-of-the-box content specific roles. --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"AcmeCoordinator"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"true"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"AcmeCollaborator"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Collaborator"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"AcmeEditor"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Editor"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"AcmeContributor"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Contributor"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">permissionGroup</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"AcmeConsumer"</span> <span class="hljs-attr">allowFullControl</span>=<span class="hljs-string">"false"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">includePermissionGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"Consumer"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"cm:cmobject"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permissionGroup</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"_WebPublishPermission"</span> <span class="hljs-attr">expose</span>=<span class="hljs-string">"false"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">grantedToGroup</span> <span class="hljs-attr">permissionGroup</span>=<span class="hljs-string">"WebPublishPermission"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">permissionSet</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">permissions</span>&gt;</span>
+</code></pre>
+<p>Here we have added ACME specific roles for the out-of-the-box standard roles. If we got this new permission model in a 
+file called for example <code>customPermissionDefinitions.xml</code>, then it can be bootstrapped into the Repository with the 
+following Spring bean definition:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.customPermissionDefinitions"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"permissionModelBootstrap"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"model"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"alfresco/module/${project.artifactId}/model/customPermissionDefinitions.xml"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Override to add the new custom Web Publish permission --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"baseJsonConversionComponent"</span> <span class="hljs-attr">abstract</span>=<span class="hljs-string">"true"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"nodeService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"NodeService"</span>/&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"publicServiceAccessService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"PublicServiceAccessService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"namespaceService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"NamespaceService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fileFolderService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"FileFolderService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"lockService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"LockService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"permissionService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"PermissionService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"contentService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"ContentService"</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"userPermissions"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Unlock<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>CancelCheckOut<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>ChangePermissions<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>CreateChildren<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Delete<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Write<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>WebPublishPermission<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+
+</code></pre>
+<p>The <code>WebPublishPermission</code> will unfortunately not be known to the Document Library and the action until we add it to the 
+list of <code>userPermissions</code> by overriding the <code>baseJsonConversionComponent</code> bean as in the above code snippet.</p>
+<p>The UI labels for the ACME roles are controlled by the following properties:</p>
+<pre><div class="copy-pane"></div><code class="hljs">roles.webpublisher=Web Publisher
+roles.acmecoordinator=ACME Coordinator
+roles.acmecollaborator=ACME Collaborator
+roles.acmeeditor=ACME Editor
+roles.acmecontributor=ACME Contributor
+roles.acmeconsumer=ACME Consumer
+</code></pre>
+<p>That is all that is needed to add new custom permissions.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension</code> - Permission model XML file and Spring context file loading it</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/bootstrap-context.xml</code> - Spring bean loading permission model</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/model/customPermissionDefinitions.xml</code> - Custom permission model</li>
+<li>You will also need a Share JAR to set labels for permission roles</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/admin/security/#definingpermissions">Some more info around defining permissions</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-permission-repo" target="_blank">Custom permission (role) implementation (Repo AMP)</a></li>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-permission-share" target="_blank">Custom DocLib Action using custom permission (role) (Share AMP)</a></li>
+</ul>
+</article></body></html>

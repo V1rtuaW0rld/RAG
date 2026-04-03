@@ -1,0 +1,474 @@
+<html><head><title>Fields creation</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Fields creation</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>On this page, you will learn the different ways to add fields to your documents.</p>
+<p>Two methods can be used:</p>
+<ul>
+<li><a href="/docs/fields-creation-new#method-a-using-smart-anchors" target="_self"><strong>Method A</strong></a>: Add fields using <strong>Smart Anchors</strong>: to do so you only have to add <em>text anchors</em> directly in your signable documents when you generate them.</li>
+<li><a href="/docs/fields-creation-new#method-b-manual-field-creation" target="_self"><strong>Method B</strong></a>: Add fields manually within the Signature Request by <strong>providing the coordinates</strong>.</li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="method-a-using-smart-anchors"></div><div class="heading-text">Method A: Using Smart Anchors</div><a aria-label="Skip link to Method A: Using Smart Anchors" class="heading-anchor-icon fa fa-regular fa-anchor" href="#method-a-using-smart-anchors"></a></h1>
+<p>The easiest way to create and position fields is to add <em>text anchors</em> directly in your signable documents, using any word processor (Word, Google Docs, dynamic text generation solution...).</p>
+<p>Those text anchors have a specific pattern to follow to create the desired field. So for each field, there is a pattern to respect to create the dedicated Smart Anchor.</p>
+<p>Those text anchors should be of the same colour as the background to make them invisible on the final document.</p>
+<blockquote class="callout callout_warn" theme="⚠️"><span class="callout-icon">⚠️</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="limits-to-use-smart-anchors"></div><div class="heading-text">Limits to use Smart Anchors</div><a aria-label="Skip link to Limits to use Smart Anchors" class="heading-anchor-icon fa fa-regular fa-anchor" href="#limits-to-use-smart-anchors"></a></h3><p>To maintain performance, the usage of Smart Anchors is only possible on documents fitting the following criteria:</p><ul>
+<li>150 pages or less</li>
+<li>50Mb or less</li>
+<li>We do not support multiline anchors</li>
+<li>If an anchor refers to a <strong>non-existing Signer position the field will not be created</strong></li>
+<li><strong>For better compatibility, we recommend using the Arial font</strong> when adding a Smart Anchor into a document.</li>
+</ul><p>If a document has more than 150 pages, no error will be sent but the Smart Anchors won't be parsed.</p></blockquote>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="document-upload-and-smart-anchors"></div><div class="heading-text">Document upload and Smart Anchors</div><a aria-label="Skip link to Document upload and Smart Anchors" class="heading-anchor-icon fa fa-regular fa-anchor" href="#document-upload-and-smart-anchors"></a></h3><ul>
+<li>
+<p>Additionally you must set the key <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">parse_anchors</span></code> at "true" when uploading the document to indicate you need anchors to be parsed</p>
+</li>
+<li>
+<p>If there are several signers, each of them needs to get its own Signature Field with the dedicated signer index</p>
+</li>
+</ul></blockquote>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/signature_requests/{signatureRequestId}/documents</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/signature_requests/{signatureRequestId}/documents'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'file=@"/Users/user/file_with_smart_anchors.pdf"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'nature="signable_document"'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'parse_anchors="true"'</span></div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"id"</span>: <span class="cm-string">"5e3dad11-a934-468a-8768-010f996da350"</span>,
+    <span class="cm-property">"filename"</span>: <span class="cm-string">"file_with_smart_anchors.pdf"</span>,
+    <span class="cm-property">"nature"</span>: <span class="cm-string">"signable_document"</span>,
+    <span class="cm-property">"content_type"</span>: <span class="cm-string">"application/pdf"</span>,
+    <span class="cm-property">"sha256"</span>: <span class="cm-string">"2d39a22864d7859858bdbe019a02e667a804de5c7791ecb4ca4cc64a44ad63ad"</span>,
+    <span class="cm-property">"is_protected"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"is_signed"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"created_at"</span>: <span class="cm-string">"2022-03-24T11:15:30+00:00"</span>,
+    <span class="cm-property">"total_pages"</span>: <span class="cm-number">5</span>,
+    <span class="cm-property">"is_locked"</span>: <span class="cm-atom">false</span>,
+    <span class="cm-property">"initials"</span>: <span class="cm-atom">null</span>,
+    <span class="cm-property">"total_anchors"</span>: <span class="cm-number">6</span>
+}</div></code></pre></div></div>
+<p>The match with each Signer is done using the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> .... <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code> part of the anchors, where <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> designates the first Signer of the Signature Request (in the order in which the Signers were added to the Signature Request).</p>
+<p>When uploading a document with anchor parsing enabled, the response will contain a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">total_anchors</span></code> attribute equal to the number of anchors found in the document.</p>
+<p>You can now use this document normally to create a signature request, the fields corresponding to the anchors will be automatically created when the signature request is activated.</p>
+<p><strong>Error management:</strong> A Smart Anchor will not be recognized if a field value is not correct.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-field"></div><div class="heading-text">Signature Field</div><a aria-label="Skip link to Signature Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-field"></a></h2>
+<ul>
+<li>Pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|signature|width|height}}</span></code></li>
+<li>Example: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|signature|85|37}}</span></code></li>
+</ul>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Variable</p></th><th><p>Description</p></th><th><p>Value</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer_index</span></code></p></td><td><p>index of the Signer to which the field is related. For instance <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> for the first Signer, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s2</span></code> for the second Signer and so on.</p><p>The signers index is determined in the order in which the Signers were added to the Signature Request.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code>, with n <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">integer</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></p></td><td><p>width of the signature field, starting at the top left of the text anchor.</p></td><td><p>min <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">85</span></code>, max <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">580</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></p></td><td><p>height of the signature field, starting at the top left of the text anchor.</p></td><td><p>min <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">37</span></code>, max <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">253</span></code></p></td></tr></tbody></table></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="mention-field"></div><div class="heading-text">Mention Field</div><a aria-label="Skip link to Mention Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#mention-field"></a></h2>
+<ul>
+<li>Pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|mention|mention_content}}</span></code></li>
+<li>Example: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|mention|Read and approved on the %date%}}</span></code></li>
+</ul>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Variable</p></th><th><p>Description</p></th><th><p>Value</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer_index</span></code></p></td><td><p>index of the Signer to which the field is related. For instance <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> for the first Signer, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s2</span></code> for the second signer and so on.</p><p>The Signers' indexes are determined in the order in which the Signers were added to the Signature Request.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code>, with n <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">integer</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">mention_content</span></code></p></td><td><p>The text you want to be displayed in the mention.</p></td><td><p>You can use dynamic tags when creating the mentions:</p><ul>
+<li>
+<p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">%date%</span></code> will display the current date when the Signer sign the Signature Request (eg. "24-03-2022")</p>
+</li>
+<li>
+<p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">%datetime%</span></code> will display the current date and time when the Signer sign the Signature Request (eg. "24-03-2022 10:30 UTC+0")HTML content is not allowed.</p>
+</li>
+</ul></td></tr></tbody></table></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="checkbox-field"></div><div class="heading-text">Checkbox Field</div><a aria-label="Skip link to Checkbox Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#checkbox-field"></a></h2>
+<ul>
+<li>Pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|checkbox|size|optional|checked|name}}</span></code></li>
+<li>Example: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|checkbox|24|t|f|Checkbox1}}</span></code></li>
+<li>Deprecated pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|checkbox|optional|checked|name}}</span></code></li>
+</ul>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Variable</p></th><th><p>Description</p></th><th><p>Value</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer_index</span></code></p></td><td><p>index of the Signer to which the field is related. For instance <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> for the first Signer, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s2</span></code> for the second Signer and so on.</p><p>The Signers index is determined in the order in which the Signers were added to the Signature Request.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code>, with n <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">integer</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">size</span></code></p></td><td><p>Size of the checkbox.<br/>
+<em>The ommition of this parameter is deprecated and it should be present for all new integrations</em></p></td><td><p>Minimum size is  <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">8px</span></code><br/>
+Maximum size is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">240px</span></code><br/>
+Default size is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24px</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>Set if the checkbox is optional or not. If it is not optional then the Signer can only sign if the checkbox is checked.</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">t</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">f</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">false</span></code></li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">checked</span></code></p></td><td><p>Set if the checkbox is initially checked when the Signer sees the document.</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">t</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">f</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">false</span></code></li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">name</span></code></p></td><td><p>A custom name given to the checkbox to later identify the answers. This attribute will be included in webhooks and when accessing the Signers objects through the API.</p></td><td><p>Custom <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code></p></td></tr></tbody></table></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="text-field-text-input"></div><div class="heading-text">Text Field (Text input)</div><a aria-label="Skip link to Text Field (Text input)" class="heading-anchor-icon fa fa-regular fa-anchor" href="#text-field-text-input"></a></h2>
+<ul>
+<li>Pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|text|max_length|width|height|question|instruction|optional}}</span></code></li>
+<li>Example: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|text|150|100|165|text field with specific width and height?|Important for us|t}}</span></code></li>
+</ul>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Attribute</p></th><th><p>Description</p></th><th><p>Value</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer_index</span></code></p></td><td><p>Index of the Signer to which the field is related. For instance <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> for the first Signer, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s2</span></code> for the second Signer and so on.</p><p>The Signers index is determined in the order in which the Signers were added to the Signature Request.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code>, with n <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">integer</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">max_length</span></code></p></td><td><p>Maximal count of characters in the Text Field.</p></td><td></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></p></td><td><p>Width of the Text Field.</p></td><td><p>In pixel.<br/>
+Minimum width is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code>.<br/>
+Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">198</span></code>.</p><p>The width of the field must be adapted to the maximum length.</p><p>Each character must be <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">6px</span></code> wide and we apply a padding (left and right) of <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">4px</span></code>.</p><p>For example, for a 12 characters text field, the width should be at least <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">80px</span></code>.</p><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width &gt;= (max_length * 6px) + (2 * 4px)</span></code></p><p>The Smart Anchor will not be recognized if this value is not correct.</p><p>Optional.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></p></td><td><p>Height of the Text Field.</p></td><td><p>In pixel.<br/>
+Minimum height is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> (it corresponds to one line).<br/>
+Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code>.</p><p>Value for more that one line = <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">(# of lines + 1) * 15</span></code></p><p>The Smart Anchor will not be recognized if this value is not correct.</p><p>Optional.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">question</span></code></p></td><td><p>Question which is going to be asked to the Signer.</p></td><td><p>Custom <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code>.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">instruction</span></code></p></td><td><p>Can be used to give more instructions to the Signer, for example, a text to copy.</p></td><td><p>Custom <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code>.</p><p>Optional.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>If the text field is optional or not.</p><p>Default to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">false</span></code>.</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">t</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">f</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">false</span></code></li>
+</ul></td></tr></tbody></table></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="radio-button-field"></div><div class="heading-text">Radio Button Field</div><a aria-label="Skip link to Radio Button Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#radio-button-field"></a></h2>
+<ul>
+<li>Pattern: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{signer_index|radio|size|group_name|optional|radio_button_name}}</span></code></li>
+<li>Example: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">{{s1|radio|28|group_name_1|t|my_radio_button_name}}</span></code></li>
+</ul>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Attribute</p></th><th><p>Description</p></th><th><p>Value</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">signer_index</span></code></p></td><td><p>Index of the Signer to which the field is related. For instance <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s1</span></code> for the first Signer, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">s2</span></code> for the second Signer and so on.<br/>
+The Signers index is determined in the order in which the Signers were added to the Signature Request.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">sn</span></code>, with n <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">integer</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">size</span></code></p></td><td><p>Size of the radio field.<br/>
+The size represents both the height and width of a radio field.<br/>
+<em>This parameter is optional, the default value is 24px.</em></p></td><td><p>Minimum size is  <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">8px</span></code><br/>
+Maximum size is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">240px</span></code><br/>
+Default size is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24px</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">group_name</span></code></p></td><td><p>This name will be used to group radio fields belonging to the same radio group.<br/>
+This name is only used during the smart anchors parsing and will not be exposed after.</p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>If the radio field is optional or not.<br/>
+ℹ️  <strong>Only the first radio field of the group determines whether the whole group is optional or not.</strong></p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">t</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code><br/>
+<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">f</span></code> for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">false</span></code></p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">radio_button_name</span></code></p></td><td><p>This name will be used to name the radio button.</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code></p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">not required</span></code></li>
+<li>Max characters allowed is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">128</span></code></li>
+</ul></td></tr></tbody></table></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="method-b-manual-field-creation"></div><div class="heading-text">Method B: Manual Field creation</div><a aria-label="Skip link to Method B: Manual Field creation" class="heading-anchor-icon fa fa-regular fa-anchor" href="#method-b-manual-field-creation"></a></h1>
+<p>The Fields are positioned on your documents by specifying:</p>
+<ul>
+<li>the document on which it should be placed</li>
+<li>the page in the document</li>
+<li>the coordinates of the field in this page</li>
+</ul>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img" height="auto" loading="lazy" src="https://files.readme.io/55528c5-API_v3_Implementation_Schema_-_Frame_3.jpg" title="API v3 Implementation Schema - Frame 3.jpg" width="auto"/></span></span>
+<p><strong>A manual field needs to be attached to a Signer or a Signature Request.</strong></p>
+<p>For each manual field, you should at least set those parameters:</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align: left;">Attribute</th><th style="text-align: left;">Description</th></tr></thead><tbody><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">document_id</span></code></td><td style="text-align: left;">Id of the document on which the field will be added</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">type</span></code></td><td style="text-align: left;">The type of field. See below.</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">page</span></code></td><td style="text-align: left;">The page of the document on which the field is positoned</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">x</span></code></td><td style="text-align: left;">The top-left x coordinates of the field with the x-axis starting at the left of the page</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">y</span></code></td><td style="text-align: left;">The top-left y coordinates of the field with the y-axis starting at the top of the page</td></tr></tbody></table></div></div>
+<p>We will take an example on a PDF document in A4 format which is the norm (A4 layout: width: 596, height: 842)</p>
+<ul>
+<li>Top left of the page: x: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">0</span></code>, y: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">0</span></code></li>
+<li>Bottom right of the page x: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">400</span></code>, y: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">650</span></code></li>
+</ul>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-to-find-x-y-coordinates-for-your-fields"></div><div class="heading-text">How to find x, y coordinates for your Fields</div><a aria-label="Skip link to How to find x, y coordinates for your Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-to-find-x-y-coordinates-for-your-fields"></a></h3><p>If your PDF document is always the same, you can use our tool, <a href="https://placeit.yousign.fr" target="_self">PlaceIt</a>, to find the coordinates of the Fields.</p></blockquote>
+<p>When it comes to creating a manual field, two options are possible:</p>
+<ul>
+<li>Use the dedicated endpoint (option 1 in the examples below).</li>
+<li>Add this field when you create a Signer or a Signature request (option 2 in the example below)</li>
+</ul>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-field-1"></div><div class="heading-text">Signature Field</div><a aria-label="Skip link to Signature Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-field-1"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></p></td><td><p>true</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">37</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">37</span></code> px is the minimum authorized</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">1000</span></code> px is the maximum authorized</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></p></td><td><p>true</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">85</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">85</span></code> px is the minimum authorized</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">2000</span></code> px is the maximum authorized</li>
+</ul></td></tr></tbody></table></div></div>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /fields/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/documents/<span class="cm-meta">{</span>documentId<span class="cm-meta">}</span>/fields
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">    "signer_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{signerId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "height"</span><span class="cm-meta">: </span><span class="cm-number">37</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "width"</span><span class="cm-meta">: </span><span class="cm-number">85</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "page"</span><span class="cm-meta">: </span><span class="cm-number">2</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "x"</span><span class="cm-meta">: </span><span class="cm-number">400</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "y"</span><span class="cm-meta">: </span><span class="cm-number">650</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "type"</span><span class="cm-meta">: </span><span class="cm-string">"signature"</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"John"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"signature"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">2</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">400</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">650</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "height"</span><span class="cm-meta">: </span><span class="cm-number">37</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "width"</span><span class="cm-meta">: </span>180
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="mention-field-1"></div><div class="heading-text">Mention Field</div><a aria-label="Skip link to Mention Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#mention-field-1"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></p></td><td><p>true</p></td><td><p>- If not set, the width is automatically calculated with the mention length</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px is the minimum authorized</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></p></td><td><p>true</p></td><td><p>- If not set, the height will be automatically calculated based on the number of line breaks in the mention content. Otherwise, height should be equal to 24 or a multiple of 15 greater than 24: 24, 30, 45, etc.</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">mention</span></code></p></td><td><p>false</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">255</span></code> is the maximum number of characters allowed</p><ul>
+<li>HTML content is not allowed.</li>
+</ul></td></tr></tbody></table></div></div>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"info"</span>: {
+    <span class="cm-property">"first_name"</span>: <span class="cm-string">"Jane"</span>,
+    <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+    <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@acme.com"</span>,
+    <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+    <span class="cm-property">"locale"</span>: <span class="cm-string">"fr"</span>
+  },
+  <span class="cm-property">"fields"</span>: [
+    {
+      <span class="cm-property">"document_id"</span>: <span class="cm-string">"{{documentId}}"</span>,
+      <span class="cm-property">"type"</span>: <span class="cm-string">"mention"</span>,
+      <span class="cm-property">"page"</span>: <span class="cm-number">1</span>,
+      <span class="cm-property">"x"</span>: <span class="cm-number">20</span>,
+      <span class="cm-property">"y"</span>: <span class="cm-number">700</span>,
+      <span class="cm-property">"width"</span>: <span class="cm-number">20</span>,
+      <span class="cm-property">"height"</span>:<span class="cm-number">24</span>,
+      <span class="cm-property">"mention"</span>: <span class="cm-string">"Read and approved the %date%"</span>
+    }
+  ]
+}</div></code></pre></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="checkbox-field-1"></div><div class="heading-text">Checkbox Field</div><a aria-label="Skip link to Checkbox Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#checkbox-field-1"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">name</span></code></p></td><td><p>true</p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">128</span></code> is the maximum number of characters allowed</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>false</p></td><td><p>- If set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code>, the checkbox has to be checked by the signer in order to sign</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">checked</span></code></p></td><td><p>false</p></td><td><p>- If set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code>, the checkbox will be pre-checked when the signer will open the document</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">size</span></code></p></td><td><p>false</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">8</span></code> px is the minimum authorized</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">240</span></code> px is the maximum authorized</li>
+</ul></td></tr></tbody></table></div></div>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /fields/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/documents/<span class="cm-meta">{</span>documentId<span class="cm-meta">}</span>/fields
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">    "signer_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{signerId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "type"</span><span class="cm-meta">: </span><span class="cm-string">"checkbox"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "y"</span><span class="cm-meta">: </span><span class="cm-number">700</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "name"</span><span class="cm-meta">: </span><span class="cm-string">"Checkbox 1"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">    "checked"</span><span class="cm-meta">: </span>false<span class="cm-meta">,</span>
+<span class="cm-atom">    "size"</span><span class="cm-meta">: </span>24
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"checkbox"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">700</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "name"</span><span class="cm-meta">: </span><span class="cm-string">"Checkbox 1"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">      "checked"</span><span class="cm-meta">: </span>false<span class="cm-meta">,</span>
+<span class="cm-atom">      "size"</span><span class="cm-meta">: </span>24
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="text-field-text-input-1"></div><div class="heading-text">Text Field (Text input)</div><a aria-label="Skip link to Text Field (Text input)" class="heading-anchor-icon fa fa-regular fa-anchor" href="#text-field-text-input-1"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">max_length</span></code></p></td><td><p>false</p></td><td><p>- Maximal count of characters in the Text Field</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>false</p></td><td><p>- If set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code>, the signer has to fill the text in order to sign</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">question</span></code></p></td><td><p>false</p></td><td><p>- The question for the signer</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">255</span></code> is the maximum number of characters allowed</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">instruction</span></code></p></td><td><p>true</p></td><td><p>- Can be used to give more instructions to the Signer</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">10000</span></code> is the maximum number of characters allowed</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></p></td><td><p>true</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">198</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px is the minimum authorized</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></p></td><td><p>true</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px is the minimum authorized</li>
+<li>Value for more that one line = <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">(# of lines + 1) * 15</span></code></li>
+</ul></td></tr></tbody></table></div></div>
+<p>More details about Text Fields can be found in our <a href="https://yousign.readme.io/reference/post-signature_requests-signaturerequestid-signers" target="_self">API reference</a> (Signer &gt; Body Param &gt; Option 1 &gt; Fields &gt; Option 3)</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /fields/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/documents/<span class="cm-meta">{</span>documentId<span class="cm-meta">}</span>/fields
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">    "signer_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{signerId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "type"</span><span class="cm-meta">: </span><span class="cm-string">"text"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "max_length"</span><span class="cm-meta">: </span><span class="cm-number">80</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">    "question"</span><span class="cm-meta">: </span><span class="cm-string">"What is your name?"</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"text"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "max_length"</span><span class="cm-meta">: </span><span class="cm-number">80</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">      "question"</span><span class="cm-meta">: </span><span class="cm-string">"What is your name?"</span>
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"text"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "max_length"</span><span class="cm-meta">: </span><span class="cm-number">10</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">      "question"</span><span class="cm-meta">: </span><span class="cm-string">"What is your name?"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "width"</span><span class="cm-meta">: </span>60
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"text"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "max_length"</span><span class="cm-meta">: </span><span class="cm-number">150</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">      "question"</span><span class="cm-meta">: </span><span class="cm-string">"What is your name?"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "height"</span><span class="cm-meta">: </span>45
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"text"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "max_length"</span><span class="cm-meta">: </span><span class="cm-number">150</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>true<span class="cm-meta">,</span>
+<span class="cm-atom">      "question"</span><span class="cm-meta">: </span><span class="cm-string">"What is your name?"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "width"</span><span class="cm-meta">: </span><span class="cm-number">100</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "height"</span><span class="cm-meta">: </span>165
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre></div></div>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="read-only-text-fields"></div><div class="heading-text">Read-only Text Fields</div><a aria-label="Skip link to Read-only Text Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#read-only-text-fields"></a></h2>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align: left;">Parameter</th><th style="text-align: left;">Optional</th><th style="text-align: left;">Details</th></tr></thead><tbody><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">page</span></code></td><td style="text-align: left;">false</td><td style="text-align: left;">Page in which the Read-only Text Field must be included</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">x</span></code></td><td style="text-align: left;">false</td><td style="text-align: left;">x position of the Read-only Text Field in the Document</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">y</span></code></td><td style="text-align: left;">false</td><td style="text-align: left;">y position of the Read-only Text Field in the Document</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code></td><td style="text-align: left;">true</td><td style="text-align: left;">If not set, the width is automatically calculated with the mention length</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code></td><td style="text-align: left;">true</td><td style="text-align: left;">The height must be 24 or a multiple of 15 greater than 24. If height is not provided, it will be calculated depending on the number of newlines in the mention</td></tr><tr><td style="text-align: left;"><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">text</span></code></td><td style="text-align: left;">false</td><td style="text-align: left;">Text to display</td></tr></tbody></table></div></div>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /fields/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/documents/<span class="cm-meta">{</span>documentId<span class="cm-meta">}</span>/fields
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">    "type"</span><span class="cm-meta">: </span><span class="cm-string">"read-only-text-field"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "x"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "y"</span><span class="cm-meta">: </span><span class="cm-number">20</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "text"</span><span class="cm-meta">: </span><span class="cm-string">"Here is a Read-only Text Field"</span>
+<span class="cm-meta">}</span></div></code></pre></div></div>
+<p>More information about how to create Read-only Text fields can be found in our <a href="/reference/post-signature_requests-signaturerequestid-documents-documentid-fields" target="_self">API Reference</a>.</p>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="radio-button-fields"></div><div class="heading-text">Radio Button Fields</div><a aria-label="Skip link to Radio Button Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#radio-button-fields"></a></h2>
+<p>Radio Group</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">optional</span></code></p></td><td><p>false</p></td><td><p>- If set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code>, the signer has to check at least one radio in order to sign</p></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">name</span></code></p></td><td><p>true</p></td><td><p>- The name of the radio group</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">128</span></code> is the maximum number of characters allowed</li>
+</ul></td></tr></tbody></table></div></div>
+<p>Radio Button (list of)</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">name</span></code></p></td><td><p>true</p></td><td><p>- The name of the radio button</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">128</span></code> is the maximum number of characters allowed</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">size</span></code></p></td><td><p>true</p></td><td><p>- Default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">24</span></code> px</p><ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">8</span></code> px is the minimum authorized</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">240</span></code> px is the maximum authorized</li>
+<li>It applies to all the radio buttons of the same group</li>
+</ul></td></tr></tbody></table></div></div>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /fields/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/documents/<span class="cm-meta">{</span>documentId<span class="cm-meta">}</span>/fields
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">    "signer_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{signerId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"radio_group"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>false<span class="cm-meta">,</span>
+<span class="cm-atom">      "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio group name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "radios"</span><span class="cm-meta">: [</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 1 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">110</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span><span class="cm-number">115</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "size"</span><span class="cm-meta">: </span>26
+        <span class="cm-meta">},</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 2 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">120</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span>125
+        <span class="cm-meta">},</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 3 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">130</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span>135
+        <span class="cm-meta">}</span>
+      <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre><pre><code class="rdmd-code lang-yaml theme-light" data-lang="yaml"><div class="cm-s-neo" data-testid="SyntaxHighlighter">/POST /signature_requests/<span class="cm-meta">{</span>signatureRequestId<span class="cm-meta">}</span>/signers
+
+<span class="cm-meta">{</span>
+<span class="cm-atom">  "info"</span><span class="cm-meta">: {</span>
+<span class="cm-atom">    "first_name"</span><span class="cm-meta">: </span><span class="cm-string">"Jane"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "last_name"</span><span class="cm-meta">: </span><span class="cm-string">"Doe"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "email"</span><span class="cm-meta">: </span><span class="cm-string">"john.doe@acme.com"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "phone_number"</span><span class="cm-meta">: </span><span class="cm-string">"+33700000000"</span><span class="cm-meta">,</span>
+<span class="cm-atom">    "locale"</span><span class="cm-meta">: </span><span class="cm-string">"fr"</span>
+  <span class="cm-meta">},</span>
+<span class="cm-atom">  "fields"</span><span class="cm-meta">: [</span>
+    <span class="cm-meta">{</span>
+<span class="cm-atom">      "document_id"</span><span class="cm-meta">: </span><span class="cm-string">"{{documentId}}"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "page"</span><span class="cm-meta">: </span><span class="cm-number">1</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "type"</span><span class="cm-meta">: </span><span class="cm-string">"radio_group"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "optional"</span><span class="cm-meta">: </span>false<span class="cm-meta">,</span>
+<span class="cm-atom">      "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio group name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">      "radios"</span><span class="cm-meta">: [</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 1 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">110</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span><span class="cm-number">115</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "size"</span><span class="cm-meta">: </span>26
+        <span class="cm-meta">},</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 2 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">120</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span>125
+        <span class="cm-meta">},</span>
+        <span class="cm-meta">{</span>
+<span class="cm-atom">          "name"</span><span class="cm-meta">: </span><span class="cm-string">"Radio 3 name"</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "x"</span><span class="cm-meta">: </span><span class="cm-number">130</span><span class="cm-meta">,</span>
+<span class="cm-atom">          "y"</span><span class="cm-meta">: </span>135
+        <span class="cm-meta">}</span>
+      <span class="cm-meta">]</span>
+    <span class="cm-meta">}</span>
+  <span class="cm-meta">]</span>
+<span class="cm-meta">}</span></div></code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="fields-style-customisation"></div><div class="heading-text">Fields style customisation</div><a aria-label="Skip link to Fields style customisation" class="heading-anchor-icon fa fa-regular fa-anchor" href="#fields-style-customisation"></a></h1>
+<p>It is possible to configure the font family, color, size, and style variant on the following field types: <strong>Mention</strong>, <strong>Text</strong>, and <strong>Read-only Text</strong>. This aims to enhance customization options for text fields.</p>
+<blockquote class="callout callout_warn" theme="⚠️"><span class="callout-icon">⚠️</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="rules-on-using-the-font-object-in-payload"></div><div class="heading-text">Rules on using the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">font</span></code> Object in Payload</div><a aria-label="Skip link to Rules on using the ,[object Object], Object in Payload" class="heading-anchor-icon fa fa-regular fa-anchor" href="#rules-on-using-the-font-object-in-payload"></a></h3><p>Font customization is subject to the following additional rules:</p><ul>
+<li>It is only available through <a href="/reference/post-signature_requests-signaturerequestid-documents-documentid-fields" target="_self">the fields creation endpoints</a> and is not available through Smart Anchors.</li>
+<li>If a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">font</span></code> node is provided, then <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">height</span></code> and <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">width</span></code> properties become mandatory, and field sizes will not be automatically calculated.</li>
+</ul></blockquote>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><p>Parameter</p></th><th><p>Optional</p></th><th><p>Details</p></th></tr></thead><tbody><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">family</span></code></p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p></td><td><p>- <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">string</span></code> of font family name (valid values are available in the  <a href="/reference/post-signature_requests-signaturerequestid-documents-documentid-fields" target="_self">API Reference</a>)</p><ul>
+<li>default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">Inconsolata</span></code></li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">color</span></code></p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p></td><td><p>- hexa string of the desired color</p><ul>
+<li>default value is <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">#000000</span></code></li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">size</span></code></p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p></td><td><p>- integer value of the desired pixel size</p><ul>
+<li>
+<p>Min size: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">7 px</span></code></p>
+</li>
+<li>
+<p>Max size: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">96 px</span></code></p>
+</li>
+<li>
+<p>default values are:</p>
+<ul>
+<li>10px for <strong>Read-only Text</strong> and <strong>Mention</strong></li>
+<li>12px for <strong>Text</strong> fields</li>
+</ul>
+</li>
+</ul></td></tr><tr><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">variants</span></code></p></td><td><p><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">true</span></code></p></td><td><p>object containing the following possible values:\</p><pre><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">"variants": {  
+  "italic": false,  
+  "bold": false  
+}</span></code></pre></td></tr></tbody></table></div></div>
+<p>More information about how to customize text fields can be found in our <a href="/reference/field-1" target="_self">API Reference</a>.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

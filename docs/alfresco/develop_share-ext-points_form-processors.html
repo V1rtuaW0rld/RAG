@@ -1,0 +1,510 @@
+<html><head><title>
+      Alfresco Docs - Form Processors Extension Point
+    </title></head><body><article>
+<p>Custom Form Processor implementations can be implemented and integrated via a small amount of Spring configuration. 
+Typically you will do this to support a new “kind” of form.</p>
+<p>Architecture Information:</p>
+<blockquote>
+<p><strong>Note</strong>: The form processor is implemented on the platform side but invoked from the UI side.</p>
+</blockquote>
+<p><a href="/content-services/6.0/develop/software-architecture/#platformarch">Platform Architecture</a>
+<a href="/content-services/6.0/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>A form processor is a component that lives on the server side (that is, in the <code>alfresco.war</code>) even though it has to do 
+with the user interface. It is responsible for persisting submitted form data and for generating the form template that 
+is the basis for the form view.</p>
+<p>The following figure illustrates:</p>
+<p></p>
+<p>A form processor is associated with a specific item, such as a node, type, task, action etc. The item does not necessarily 
+need to be persisted into the repository. For example, the repository action item is associated with a form processor 
+that will execute the action when the persist method is called.</p>
+<p>When the persist and generate methods are called via web scripts then these calls can be intercepted by so called 
+<a href="/content-services/6.0/develop/share-ext-points/form-processor-filters/">Form Filters</a>. These can be used to for example alter the form data 
+before it is persisted, add a form field before form generation etc.</p>
+<p>Custom form processors can be implemented in Java with a small amount of Spring configuration. Typically you will do this 
+to support a new type of item form. However, if you simply wish to add a few extra fields to a form, or want to support a 
+new type of field, then you should probably consider using a <a href="/content-services/6.0/develop/share-ext-points/form-processor-filters/">Form Filter</a> 
+or a Field Processor rather than implementing a new form processor.</p>
+<p>Form processors have two primary functions:</p>
+<ul>
+<li>To <strong>generate a form</strong> representing an item of a certain kind. This is implemented through the <code>generate(Item, List&lt;String&gt;, List&lt;String&gt;, Map&lt;String, Object&gt;)</code> method.</li>
+<li>To <strong>create or update an item</strong> of a certain kind (for example, node, type, task) based on a form submission. This is implemented through the <code>persist(Item, FormData)</code> method.</li>
+</ul>
+<p>The <code>org.alfresco.repo.forms.processor.FormProcessor</code> interface has two other methods that are required by the 
+<code>org.alfresco.repo.forms.FormService</code>, which is used under the hood to get the form template and save the submitted form data:</p>
+<ul>
+<li>The <code>isApplicable(Item)</code> method is used to determine whether a <code>FormProcessor</code> is able to generate a form template and persist form data for a given item.</li>
+<li>The <code>isActive()</code> method is used to determine if a <code>FormProcessor</code> is currently active and available to generate or persist forms.</li>
+</ul>
+<p>Several extensible <code>FormProcessor</code> implementations are provided out-of-the-box and can be used as the basis for new 
+custom form processor implementations:</p>
+<ul>
+<li><code>TaskFormProcessor</code> - extends <code>AbstractWorkflowFormProcessor</code></li>
+<li><code>WorkflowFormProcessor</code> - extends <code>AbstractWorkflowFormProcessor</code></li>
+<li><code>AbstractWorkflowFormProcessor</code> - extends <code>ContentModelFormProcessor</code></li>
+<li><code>TypeFormProcessor</code> - extends <code>ContentModelFormProcessor</code></li>
+<li><code>NodeFormProcessor</code> - extends <code>ContentModelFormProcessor</code></li>
+<li><code>ContentModelFormProcessor</code> - extends <code>FilteredFormProcessor</code></li>
+<li><code>ActionFormProcessor</code> - extends <code>FilteredFormProcessor</code></li>
+<li><code>FilteredFormProcessor</code> - extends <code>AbstractFormProcessor</code></li>
+<li><code>AbstractFormProcessor</code> - <strong>note.</strong> extending this form processor class does not give access to filters</li>
+</ul>
+<p>As an example of a custom form processor we will implement one that can handle forms that manage global key-value attributes. To represent an attribute item in the form processor we will use the following new class:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttributeItem</span> </span>{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String TYPE = <span class="hljs-string">"attribute"</span>;
+
+    <span class="hljs-keyword">private</span> Serializable[] keys;
+    <span class="hljs-keyword">private</span> Serializable value;
+
+    <span class="hljs-keyword">public</span> Serializable[] getKeys() {
+        <span class="hljs-keyword">return</span> keys;
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setKeys</span><span class="hljs-params">(Serializable[] keys)</span> </span>{
+        <span class="hljs-keyword">this</span>.keys = keys;
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Serializable <span class="hljs-title">getValue</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> value;
+    }
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setValue</span><span class="hljs-params">(Serializable value)</span> </span>{
+        <span class="hljs-keyword">this</span>.value = value;
+    }
+}
+</code></pre>
+<p>This class can be used to store all three keys and the value. It also keeps a constant with the item type, which we 
+have set up as “attribute”. The item type is also known as the <code>itemKind</code> in the form processor world. Now when we got 
+something representing the attribute item type we can define the new attribute form processor as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">import</span> org.alfresco.repo.forms.*;
+<span class="hljs-keyword">import</span> org.alfresco.repo.forms.processor.FilteredFormProcessor;
+<span class="hljs-keyword">import</span> org.alfresco.repo.forms.processor.FormCreationData;
+<span class="hljs-keyword">import</span> org.alfresco.repo.forms.processor.node.FormFieldConstants;
+<span class="hljs-keyword">import</span> org.alfresco.service.ServiceRegistry;
+<span class="hljs-keyword">import</span> org.apache.commons.lang3.StringUtils;
+<span class="hljs-keyword">import</span> org.apache.commons.logging.Log;
+<span class="hljs-keyword">import</span> org.apache.commons.logging.LogFactory;
+
+<span class="hljs-keyword">import</span> java.io.Serializable;
+<span class="hljs-keyword">import</span> java.util.*;
+
+<span class="hljs-comment">/**
+ * Attribute Form Processor that can handle global keys-&gt;value attributes.
+ * These attributes are not associated with any content model neither
+ * stored as nodes in the repository.
+ *
+ * <span class="hljs-doctag">@author</span> martin.bergljung@alfresco.com
+ */</span>
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttributeFormProcessor</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">FilteredFormProcessor</span>&lt;<span class="hljs-title">AttributeItem</span>, <span class="hljs-title">AttributeItem</span>&gt; </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> Log logger = LogFactory.getLog(AttributeFormProcessor.class);
+
+    /**
+     * Form field names
+     */
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String KEY1_FORM_FIELD = "attribute_key1";
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String KEY2_FORM_FIELD = "attribute_key2";
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String KEY3_FORM_FIELD = "attribute_key3";
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String VALUE_FORM_FIELD = "attribute_value";
+
+    /**
+     * Access to all <span class="hljs-keyword">public</span> Alfresco services
+     */
+    ServiceRegistry serviceRegistry;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+        <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+    }
+
+    <span class="hljs-comment">/*
+     * @see org.alfresco.repo.forms.processor.node.FilteredFormProcessor#getLogger()
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> Log <span class="hljs-title">getLogger</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> logger;
+    }
+
+    <span class="hljs-comment">/**
+     * <span class="hljs-doctag">@param</span> item the item.getId() will be the attribute keys as a comma separated string for the edit and view
+     *             form modes, and "create_attribute" for create form mode.
+     * <span class="hljs-doctag">@return</span> the AttributeItem with the separate keys
+     * <span class="hljs-doctag">@see</span> org.alfresco.repo.forms.processor.FilteredFormProcessor#getTypedItem(org.alfresco.repo.forms.Item)
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> AttributeItem <span class="hljs-title">getTypedItem</span><span class="hljs-params">(Item item)</span> </span>{
+        AttributeItem attributeItem = <span class="hljs-keyword">new</span> AttributeItem();
+
+        <span class="hljs-keyword">final</span> String attributeKeys = item.getId();
+
+        <span class="hljs-keyword">if</span> (StringUtils.isNotBlank(attributeKeys) &amp;&amp; !attributeKeys.equals(<span class="hljs-string">"create_attribute"</span>)) {
+            String[] keys = attributeKeys.split(<span class="hljs-string">","</span>);
+            attributeItem.setKeys(keys);
+        }
+
+        <span class="hljs-keyword">return</span> attributeItem;
+    }
+
+    <span class="hljs-comment">/*
+     * Return item type as "attribute"
+     *
+     * @see org.alfresco.repo.forms.processor.FilteredFormProcessor#getItemType(java.lang.Object)
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> String <span class="hljs-title">getItemType</span><span class="hljs-params">(AttributeItem item)</span> </span>{
+        <span class="hljs-keyword">return</span> AttributeItem.TYPE;
+    }
+
+    <span class="hljs-comment">/*
+     * An attribute is not accessible via a URL so this method is not applicable.
+     *
+     * @see org.alfresco.repo.forms.processor.FilteredFormProcessor#getItemURI(java.lang.Object)
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> String <span class="hljs-title">getItemURI</span><span class="hljs-params">(AttributeItem item)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-string">""</span>;
+    }
+
+    <span class="hljs-comment">/**
+     * Creates a data object used by the FormProcessor and FieldProcessors to create {<span class="hljs-doctag">@link</span> Field Fields}
+     *
+     * <span class="hljs-doctag">@return</span>
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> Object <span class="hljs-title">makeItemData</span><span class="hljs-params">(AttributeItem item)</span> </span>{
+        <span class="hljs-keyword">if</span> (item.getKeys() != <span class="hljs-keyword">null</span> &amp;&amp; item.getKeys().length &gt; <span class="hljs-number">0</span>) {
+            <span class="hljs-comment">// Get the attribute value for key(s)</span>
+            Serializable attributeValue = serviceRegistry.getAttributeService().getAttribute(item.getKeys());
+            item.setValue(attributeValue);
+        }
+
+        <span class="hljs-comment">// Return the attribute item with optionally the value set</span>
+        <span class="hljs-keyword">return</span> item;
+    }
+
+    <span class="hljs-comment">/* Store the attribute and return the stored attribute data.
+     * There is no special unique ID generated when we store an attribute so just return it as we stored it.
+     *
+     * @see org.alfresco.repo.forms.processor.FilteredFormProcessor#internalPersist(java.lang.Object, org.alfresco.repo.forms.FormData)
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> AttributeItem <span class="hljs-title">internalPersist</span><span class="hljs-params">(AttributeItem item, FormData data)</span> </span>{
+        <span class="hljs-keyword">if</span> (logger.isDebugEnabled()) {
+            logger.debug(<span class="hljs-string">"Persisting form data for: [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+        }
+
+        <span class="hljs-comment">// We need to find the form field data for the attribute keys and value.</span>
+        <span class="hljs-comment">// However the form service may have added "prop_", "assoc_", "_added" and "_removed"</span>
+        <span class="hljs-comment">// prefixes/suffixes, which we are not interested in.</span>
+        Serializable key1Object = <span class="hljs-keyword">null</span>;
+        FormData.FieldData key1FieldData = data.getFieldData(FormFieldConstants.PROP_DATA_PREFIX + KEY1_FORM_FIELD);
+        <span class="hljs-keyword">if</span> (key1FieldData == <span class="hljs-keyword">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> FormException(<span class="hljs-string">"Missing attribute form data: "</span> + KEY1_FORM_FIELD +
+                    <span class="hljs-string">" [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-keyword">if</span> (key1FieldData.getValue() <span class="hljs-keyword">instanceof</span> Serializable) {
+                key1Object = (Serializable)key1FieldData.getValue();
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> FormException(<span class="hljs-string">"Value for attribute key1 is not Serializable: "</span> +
+                        <span class="hljs-string">" [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+            }
+        }
+        Serializable key2Object = <span class="hljs-keyword">null</span>;
+        Serializable key3Object = <span class="hljs-keyword">null</span>;
+        FormData.FieldData key2FieldData = data.getFieldData(FormFieldConstants.PROP_DATA_PREFIX + KEY2_FORM_FIELD);
+        <span class="hljs-keyword">if</span> (key2FieldData != <span class="hljs-keyword">null</span>) {
+            <span class="hljs-keyword">if</span> (key2FieldData.getValue() <span class="hljs-keyword">instanceof</span> Serializable) {
+                key2Object = (Serializable)key2FieldData.getValue();
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> FormException(<span class="hljs-string">"Value for attribute key2 is not Serializable: "</span> +
+                        <span class="hljs-string">" [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+            }
+            FormData.FieldData key3FieldData = data.getFieldData(FormFieldConstants.PROP_DATA_PREFIX + KEY3_FORM_FIELD);
+            <span class="hljs-keyword">if</span> (key3FieldData != <span class="hljs-keyword">null</span>) {
+                <span class="hljs-keyword">if</span> (key3FieldData.getValue() <span class="hljs-keyword">instanceof</span> Serializable) {
+                    key3Object = (Serializable)key3FieldData.getValue();
+                } <span class="hljs-keyword">else</span> {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> FormException(<span class="hljs-string">"Value for attribute key3 is not Serializable: "</span> +
+                            <span class="hljs-string">" [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+                }
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-comment">// OK, only one key is needed</span>
+            }
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// OK, only one key is needed</span>
+        }
+        Serializable valueObject = <span class="hljs-keyword">null</span>;
+        FormData.FieldData valuefieldData = data.getFieldData(FormFieldConstants.PROP_DATA_PREFIX + VALUE_FORM_FIELD);
+        <span class="hljs-keyword">if</span> (valuefieldData != <span class="hljs-keyword">null</span> &amp;&amp; valuefieldData.getValue() != <span class="hljs-keyword">null</span>) {
+            <span class="hljs-keyword">if</span> (valuefieldData.getValue() <span class="hljs-keyword">instanceof</span> Serializable) {
+                valueObject = (Serializable) valuefieldData.getValue();
+            } <span class="hljs-keyword">else</span> {
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> FormException(<span class="hljs-string">"Value for attribute value is not Serializable: "</span> +
+                        <span class="hljs-string">" [item="</span> + item + <span class="hljs-string">"][data="</span> + data + <span class="hljs-string">"]"</span>);
+            }
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// OK, value can be null</span>
+        }
+
+        Serializable[] keys = { key1Object, key2Object, key3Object };
+
+        <span class="hljs-keyword">if</span> (serviceRegistry.getAttributeService().exists(keys)) {
+            <span class="hljs-comment">// Update the attribute</span>
+            serviceRegistry.getAttributeService().setAttribute(valueObject, keys);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// Create the attribute</span>
+            serviceRegistry.getAttributeService().createAttribute(valueObject, keys);
+        }
+
+        <span class="hljs-keyword">return</span> item;
+    }
+
+    <span class="hljs-comment">/**
+     * Generate default fields if there were none specified via a form configuration.
+     * We know what fields are necessary for creating an attribute (key,key2,key3, and value).
+     *
+     * <span class="hljs-doctag">@param</span> data
+     * <span class="hljs-doctag">@param</span> fieldsToIgnore
+     * <span class="hljs-doctag">@return</span>
+     * <span class="hljs-doctag">@see</span> org.alfresco.repo.forms.processor.FilteredFormProcessor#generateDefaultFields(org.alfresco.repo.forms.processor.FormCreationData, java.util.List)
+     */</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> List&lt;Field&gt; <span class="hljs-title">generateDefaultFields</span><span class="hljs-params">(FormCreationData data, List&lt;String&gt; fieldsToIgnore)</span> </span>{
+        List&lt;Field&gt; fields = <span class="hljs-keyword">new</span> ArrayList&lt;Field&gt;();
+
+        <span class="hljs-comment">// Add the four attribute fields that we need</span>
+        fields.add(<span class="hljs-keyword">new</span> AttributeField(KEY1_FORM_FIELD, <span class="hljs-string">"Attribute key1 - mandatory"</span>, <span class="hljs-string">"Key1"</span>, <span class="hljs-keyword">true</span>));
+        fields.add(<span class="hljs-keyword">new</span> AttributeField(KEY2_FORM_FIELD, <span class="hljs-string">"Attribute key2 - can be null"</span>, <span class="hljs-string">"Key2"</span>, <span class="hljs-keyword">false</span>));
+        fields.add(<span class="hljs-keyword">new</span> AttributeField(KEY3_FORM_FIELD, <span class="hljs-string">"Attribute key3 - can be null"</span>, <span class="hljs-string">"Key2"</span>, <span class="hljs-keyword">false</span>));
+        fields.add(<span class="hljs-keyword">new</span> AttributeField(VALUE_FORM_FIELD, <span class="hljs-string">"Attribute value - can be null"</span>, <span class="hljs-string">"Value"</span>, <span class="hljs-keyword">false</span>));
+
+        <span class="hljs-keyword">return</span> fields;
+    }
+
+    <span class="hljs-comment">/**
+     * Check field definitions coming in from a share-config-custom.xml form configuration.
+     * Might be less than four... as only key1 is necessary.
+     *
+     * <span class="hljs-doctag">@param</span> requestedFields fields requested via form definition
+     * <span class="hljs-doctag">@param</span> data
+     * <span class="hljs-doctag">@return</span>
+     */</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> List&lt;Field&gt; <span class="hljs-title">generateSelectedFields</span><span class="hljs-params">(List&lt;String&gt; requestedFields, FormCreationData data)</span> </span>{
+        List&lt;String&gt; fieldsToIgnore = Collections.emptyList();
+
+        <span class="hljs-comment">// First just generate the four required fields (i.e. keys plus value)</span>
+        List&lt;Field&gt; fields = <span class="hljs-keyword">this</span>.generateDefaultFields(data, fieldsToIgnore);
+
+        List&lt;Field&gt; results = <span class="hljs-keyword">new</span> ArrayList&lt;Field&gt;();
+
+        <span class="hljs-keyword">for</span> (Field f : fields) {
+            <span class="hljs-keyword">if</span> (f.getFieldName().equals(KEY1_FORM_FIELD)) {
+                <span class="hljs-comment">// Mandatory</span>
+                results.add(f);
+            } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (requestedFields.contains(f.getFieldName())) {
+                <span class="hljs-comment">// It was selected via form</span>
+                results.add(f);
+            }
+        }
+
+        <span class="hljs-keyword">return</span> results;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> List&lt;String&gt; <span class="hljs-title">getDefaultIgnoredFields</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> Collections.emptyList();
+    }
+}
+</code></pre>
+<p>The custom attribute form processor extends the out-of-the-box <code>FilteredFormProcessor</code>, which means that users of 
+the <code>AttributeFormProcessor</code> could extend it with more processing via custom filters.</p>
+<p>We then define four constants with the form field names that we will need, three keys and a value. These field names 
+need to match what we use in the form configuration in <code>share-config-custom.xml</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attributeForm"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key1"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key2"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key3"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_value"</span>/&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key1"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.form.field.key1"</span>
+                       <span class="hljs-attr">mandatory</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key2"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.form.field.key2"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_key3"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.form.field.key3"</span>/&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"attribute_value"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.form.field.value"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+
+</code></pre>
+<p>This form configuration does not have an evaluator and condition so the form configuration will always be read and 
+available. Note the form id, which is set to <code>attributeForm</code>, and will be used when we POST a call to generate the 
+attribute form.</p>
+<p>The significant methods in the custom form processor implementation starts with the <code>internalPersist</code> method that will 
+fish out the values for each field in the submitted form field data and then either create a new attribute or update an 
+existing attribute depending on if the key(s) exists or not.</p>
+<p>Then we have the <code>generateDefaultFields</code> method that will set up the four fields that we need. A custom field class 
+called <code>AttributeField</code> is used and it looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AttributeField</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">Field</span> </span>{
+    <span class="hljs-keyword">private</span> FieldDefinition fieldDef;
+    <span class="hljs-keyword">private</span> String name;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AttributeField</span><span class="hljs-params">(String name, String description, String displayLabel, <span class="hljs-keyword">boolean</span> mandatory)</span> </span>{
+        <span class="hljs-keyword">this</span>.name = name;
+
+        <span class="hljs-comment">// All attribute fields are text input</span>
+        QName type = DataTypeDefinition.TEXT;
+
+        <span class="hljs-comment">// Re-use the content model property field definition</span>
+        PropertyFieldDefinition propDef = <span class="hljs-keyword">new</span> PropertyFieldDefinition(<span class="hljs-keyword">this</span>.name, type.getLocalName());
+        propDef.setMandatory(mandatory);
+        <span class="hljs-keyword">this</span>.fieldDef = propDef;
+
+        <span class="hljs-comment">// Set form field display label</span>
+        <span class="hljs-keyword">this</span>.fieldDef.setDescription(description);
+        <span class="hljs-keyword">this</span>.fieldDef.setLabel(displayLabel);
+        <span class="hljs-keyword">this</span>.fieldDef.setDataKeyName(<span class="hljs-keyword">this</span>.name);
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> FieldDefinition <span class="hljs-title">getFieldDefinition</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>.fieldDef;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> String <span class="hljs-title">getFieldName</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>.name;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> Object <span class="hljs-title">getValue</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-comment">// Setting attribute forms fields to null, no edit support</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">null</span>;
+    }
+}
+</code></pre>
+<p>As a field definition we reuse the out-of-the-box <code>PropertyFieldDefinition</code>. The <code>generateDefaultFields</code> method is also 
+where we would set default values for the fields if we would generate a form in <code>edit</code> or <code>view</code> mode.</p>
+<p>When we are finished with the custom form processor it need to be registered with the forms system. This is done via a 
+Spring bean definition as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"org.alfresco.tutorial.formprocessor.attributeFormProcessor"</span>
+	  <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.formprocessor.AttributeFormProcessor"</span>
+	  <span class="hljs-attr">init-method</span>=<span class="hljs-string">"register"</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"processorRegistry"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"formProcessorRegistry"</span> /&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fieldProcessorRegistry"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"fieldProcessorRegistry"</span> /&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"matchPattern"</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>attribute<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>Note here the <code>init-method</code> is set to <code>register</code> and we inject the <code>processorRegistry</code> bean to get the custom processor 
+properly registered. It will be active for any form generation requires with <code>itemKind</code> that matches the <code>matchPattern</code> 
+“attribute”.</p>
+<p>To kick off the attribute form a JavaScript based Document Library action will be used and it will look like this in Share:</p>
+<p></p>
+<p>When the <strong>Create Attribute</strong> action is clicked the form is displayed as above according to the form configuration. 
+The JavaScript code that POST the call to generate the form looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">(<span class="hljs-function"><span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) </span>{
+    YAHOO.Bubbling.fire(<span class="hljs-string">"registerAction"</span>,
+        {
+            <span class="hljs-attr">actionName</span>: <span class="hljs-string">"onCreateAttribute"</span>,
+            <span class="hljs-attr">fn</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">org_alfresco_training_onCreateAttribute</span>(<span class="hljs-params">file</span>) </span>{
+
+                <span class="hljs-keyword">var</span> elementId = <span class="hljs-built_in">this</span>.id + <span class="hljs-string">"-createAttribute"</span>,
+                    createAttributeDlg = <span class="hljs-keyword">new</span> Alfresco.module.SimpleDialog(elementId);
+
+                <span class="hljs-comment">// This is a create scenario, attribute does not exist</span>
+                <span class="hljs-keyword">var</span> keys = <span class="hljs-string">"create_attribute"</span>;
+
+                <span class="hljs-comment">// Create Attribute Dialog Form Template</span>
+                <span class="hljs-keyword">var</span> templateUrl = YAHOO.lang.substitute(
+                    Alfresco.constants.URL_SERVICECONTEXT +
+                    <span class="hljs-string">"components/form?itemKind={itemKind}&amp;itemId={itemId}&amp;mode={mode}&amp;submitType={submitType}&amp;formId={formId}&amp;showCancelButton=true"</span>,
+                    {
+                        <span class="hljs-attr">itemKind</span>: <span class="hljs-string">"attribute"</span>,
+                        <span class="hljs-attr">itemId</span>: keys,
+                        <span class="hljs-attr">mode</span>: <span class="hljs-string">"create"</span>,
+                        <span class="hljs-attr">submitType</span>: <span class="hljs-string">"json"</span>,
+                        <span class="hljs-attr">formId</span>: <span class="hljs-string">"attributeForm"</span>
+                    }
+                );
+
+                <span class="hljs-comment">// Intercept before dialog show</span>
+                <span class="hljs-keyword">var</span> doBeforeDialogShow = <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">org_alfresco_training_onCreateAttribute_doBeforeDialogShow</span>(<span class="hljs-params">p_form, p_dialog</span>) </span>{
+                    Dom.get(elementId + <span class="hljs-string">"-form-container_h"</span>).innerHTML =
+                        <span class="hljs-built_in">this</span>.msg(<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.dialog.title"</span>);
+                };
+
+                <span class="hljs-comment">// Set dialog options and show it</span>
+                createAttributeDlg.setOptions(
+                    {
+                        <span class="hljs-attr">width</span>: <span class="hljs-string">"33em"</span>,
+                        <span class="hljs-attr">templateUrl</span>: templateUrl,
+                        <span class="hljs-attr">actionUrl</span>: <span class="hljs-literal">null</span>,
+                        <span class="hljs-attr">destroyOnHide</span>: <span class="hljs-literal">true</span>,
+                        <span class="hljs-attr">doBeforeDialogShow</span>: {
+                            <span class="hljs-attr">fn</span>: doBeforeDialogShow,
+                            <span class="hljs-attr">scope</span>: <span class="hljs-built_in">this</span>
+                        },
+                        <span class="hljs-attr">onSuccess</span>: {
+                            <span class="hljs-attr">fn</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">org_alfresco_training_onCreateAttribute_success</span>(<span class="hljs-params">response</span>) </span>{
+                                Alfresco.util.PopupManager.displayMessage(
+                                    {
+                                        <span class="hljs-attr">text</span>: <span class="hljs-built_in">this</span>.msg(<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.msg.success"</span>)
+                                    });
+                            },
+                            <span class="hljs-attr">scope</span>: <span class="hljs-built_in">this</span>
+                        },
+                        <span class="hljs-attr">onFailure</span>: {
+                            <span class="hljs-attr">fn</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">org_alfresco_training_onCreateAttribute_failure</span>(<span class="hljs-params">response</span>) </span>{
+                                Alfresco.util.PopupManager.displayMessage(
+                                    {
+                                        <span class="hljs-attr">text</span>: <span class="hljs-built_in">this</span>.msg(<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.msg.failure"</span>)
+                                    });
+                            },
+                            <span class="hljs-attr">scope</span>: <span class="hljs-built_in">this</span>
+                        }
+                    }
+                ).show();
+            }
+        })
+})();
+</code></pre>
+<p>The <strong>components/form</strong> web script call has the important properties <code>itemKind</code> and <code>formId</code> that will get the 
+<code>AttributeFormProcessor</code> invoked and the form configuration that we defined used.</p>
+<p>The document library action that calls the JavaScript function above is defined like this in <code>share-config-custom.xml</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">config evaluator="string-compare" condition="DocLibActions"&gt;
+<span class="hljs-tag">&lt;<span class="hljs-name">actions</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute"</span>
+           <span class="hljs-attr">icon</span>=<span class="hljs-string">"attribute"</span>
+           <span class="hljs-attr">type</span>=<span class="hljs-string">"javascript"</span>
+           <span class="hljs-attr">label</span>=<span class="hljs-string">"alfresco.tutorials.doclib.action.createAttribute.label"</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"function"</span>&gt;</span>onCreateAttribute<span class="hljs-tag">&lt;/<span class="hljs-name">param</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">actions</span>&gt;</span>
+</code></pre>
+<p>Note the function parameter, which has to be set to the same name as <code>actionName</code> in the JavaScript code above.</p>
+<p>For a full sample implementation of this <code>AttributeFormProcessor</code> see code links below.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<p>A custom form processor is implemented in Java, which is not suitable for manual installation into an Content Services 
+installation. Use a platform/repository JAR project instead.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/java/{custom package path}</code> - Java form processor implementation, including supporting classes for field, item etc.</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - Form Processor Spring Bean definition</li>
+</ul>
+<blockquote>
+<p><strong>Note</strong>. invocation of a form processor is done from the Share side, see sample code links below.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/develop/share-ext-points/form-processor-filters/">Form Processor Filters</a></li>
+<li><a href="/content-services/6.0/develop/share-ext-points/form-controls/">Form Controls</a></li>
+<li><a href="/content-services/6.0/develop/share-ext-points/share-config/#shareformsconfig">Forms config</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-form-processor-repo" target="_blank">Attribute Form Processor implementation.</a></li>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-form-processor-share" target="_blank">Share UI DocLib action implementation that displays form generated via the Attribute Form Processor.</a></li>
+</ul>
+</article></body></html>

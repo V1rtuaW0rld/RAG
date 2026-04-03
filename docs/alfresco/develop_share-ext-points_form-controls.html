@@ -1,0 +1,129 @@
+<html><head><title>
+      Alfresco Docs - Form Controls Extension Point
+    </title></head><body><article>
+<p>When defining a form the form controls for each field controls how the field is displayed and handled.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Share comes with form controls for most of the field types that is used in a form, such as integers, dates, text, and 
+so on. However, sometimes it is necessary to define and implement a custom form control. A form control is implemented 
+as a FreeMarker template, here is the one for a standard Text Field (<code>textfield.ftl</code>):</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-field"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.mode</span> == <span class="hljs-string">"view"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-field"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.mandatory</span> &amp;&amp; !(<span class="hljs-attr">field.value</span>?<span class="hljs-attr">is_number</span>) &amp;&amp; <span class="hljs-attr">field.value</span> == <span class="hljs-string">""</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"incomplete-warning"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">img</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"${url.context}/res/components/form/images/warning-16.png"</span> <span class="hljs-attr">title</span>=<span class="hljs-string">"${msg("</span><span class="hljs-attr">form.field.incomplete</span>")}" /&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">span</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-label"</span>&gt;</span>${field.label?html}:<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.control.params.activateLinks</span>?? &amp;&amp; <span class="hljs-attr">field.control.params.activateLinks</span> == <span class="hljs-string">"true"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">fieldValue</span>=<span class="hljs-string">field.value?html?replace(</span>"((<span class="hljs-attr">http</span>|<span class="hljs-attr">ftp</span>|<span class="hljs-attr">https</span>)<span class="hljs-attr">:</span>\/\/[\<span class="hljs-attr">w</span>\<span class="hljs-attr">-_</span>]+(\<span class="hljs-attr">.</span>[\<span class="hljs-attr">w</span>\<span class="hljs-attr">-_</span>]+)+([\<span class="hljs-attr">w</span>\<span class="hljs-attr">-</span>\<span class="hljs-attr">.</span>,@?\^=<span class="hljs-string">%&amp;:\/~\+#]*[\w\-\@?\^</span>=<span class="hljs-string">%&amp;\/~\+#])?)</span>", "&lt;<span class="hljs-attr">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">\</span>"$<span class="hljs-attr">1</span>\" <span class="hljs-attr">target</span>=<span class="hljs-string">\</span>"<span class="hljs-attr">_blank</span>\"&gt;</span>$1<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>", "r")&gt;
+         <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.value</span>?<span class="hljs-attr">is_number</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">fieldValue</span>=<span class="hljs-string">field.value?c</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">fieldValue</span>=<span class="hljs-string">field.value?html</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-value"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">fieldValue</span> == <span class="hljs-string">""</span>&gt;</span>${msg("form.control.novalue")}<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>${fieldValue}<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">"${fieldHtmlId}"</span>&gt;</span>${field.label?html}:<span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.mandatory</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"mandatory-indicator"</span>&gt;</span>${msg("form.required.fields.marker")}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${fieldHtmlId}"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"${field.name}"</span> <span class="hljs-attr">tabindex</span>=<span class="hljs-string">"0"</span>
+             &lt;#<span class="hljs-attr">if</span> <span class="hljs-attr">field.control.params.password</span>??&gt;</span>type="password"<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>type="text"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.control.params.styleClass</span>??&gt;</span>class="${field.control.params.styleClass}"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.control.params.style</span>??&gt;</span>style="${field.control.params.style}"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.value</span>?<span class="hljs-attr">is_number</span>&gt;</span>value="${field.value?c}"<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>value="${field.value?html}"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.description</span>??&gt;</span>title="${field.description}"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.control.params.maxLength</span>??&gt;</span>maxlength="${field.control.params.maxLength}"<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>maxlength="1024"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span> 
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.control.params.size</span>??&gt;</span>size="${field.control.params.size}"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span> 
+             <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.disabled</span> &amp;&amp; !(<span class="hljs-attr">field.control.params.forceEditable</span>?? &amp;&amp; <span class="hljs-attr">field.control.params.forceEditable</span> == <span class="hljs-string">"true"</span>)&gt;</span>disabled="true"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span> /&gt;
+      <span class="hljs-tag">&lt;<span class="hljs-name">@formLib.renderFieldHelp</span> <span class="hljs-attr">field</span>=<span class="hljs-string">field</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre>
+<p>These standard form control implementations can be found in the <code>tomcat/webapps/share/WEB-INF/classes/alfresco/site-webscripts/org/alfresco/components/form/controls</code> 
+directory. The two FreeMarker root objects that contain most of the information that we need when implementing the 
+control is the <code>form</code> object and the <code>field</code> object. These objects get their data from the form and field definitions. 
+And you can also implement <a href="/content-services/5.2/develop/share-ext-points/form-processor-filters/">Form Filters</a> 
+to add extra properties that can be used in the form control implementation.</p>
+<p>The following form definition shows the use of the Text Field form control:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+         <span class="hljs-comment">&lt;!-- Default form configuration for the cm:content type --&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+               ...               
+            <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span>&gt;</span>
+                 <span class="hljs-tag">&lt;<span class="hljs-name">control</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"maxLength"</span>&gt;</span>255<span class="hljs-tag">&lt;/<span class="hljs-name">control-param</span>&gt;</span>
+                 <span class="hljs-tag">&lt;/<span class="hljs-name">control</span>&gt;</span>
+               <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">control</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"/org/alfresco/components/form/controls/textfield.ftl"</span> /&gt;</span>
+               <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+               ...               
+            <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+</code></pre>
+<p>The field <code>cm:title</code> is using the textfield.ftl form control. You can also leave out the form control specification, 
+like is shown here for the <code>cm:name</code> field, and let the forms engine select a matching form control based on field data type.</p>
+<p>Implementing a custom form control is as easy as creating a new FreeMarker template file and putting it somewhere under 
+the <code>alfresco/web-extension/site-webscripts</code> directory. Here is an example of a custom form control for a Due Date field 
+that should be editable sometimes and read-only sometimes, it is stored in <code>org/alfresco/training/components/form/controls/duedate.ftl</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">This</span> <span class="hljs-attr">Date</span> <span class="hljs-attr">control</span> <span class="hljs-attr">implementation</span> <span class="hljs-attr">checks</span> <span class="hljs-attr">a</span> <span class="hljs-attr">property</span> <span class="hljs-attr">that</span> <span class="hljs-attr">is</span> <span class="hljs-attr">set</span> <span class="hljs-attr">up</span> <span class="hljs-attr">in</span> <span class="hljs-attr">a</span> <span class="hljs-attr">Form</span> <span class="hljs-attr">Filter</span> <span class="hljs-attr">to</span> <span class="hljs-attr">see</span>
+     <span class="hljs-attr">if</span> <span class="hljs-attr">the</span> <span class="hljs-attr">due</span> <span class="hljs-attr">date</span> <span class="hljs-attr">should</span> <span class="hljs-attr">be</span> <span class="hljs-attr">displayed</span> <span class="hljs-attr">as</span> <span class="hljs-attr">read-only</span> <span class="hljs-attr">or</span> <span class="hljs-attr">not</span> <span class="hljs-attr">--</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.data</span>['<span class="hljs-attr">prop_dueDateReadOnly</span>'] == <span class="hljs-string">true</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">Bring</span> <span class="hljs-attr">in</span> <span class="hljs-attr">standard</span> <span class="hljs-attr">info.ftl</span> <span class="hljs-attr">--</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "/<span class="hljs-attr">org</span>/<span class="hljs-attr">alfresco</span>/<span class="hljs-attr">components</span>/<span class="hljs-attr">form</span>/<span class="hljs-attr">controls</span>/<span class="hljs-attr">info.ftl</span>" /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">Bring</span> <span class="hljs-attr">in</span> <span class="hljs-attr">standard</span> <span class="hljs-attr">date.ftl</span> <span class="hljs-attr">--</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "/<span class="hljs-attr">org</span>/<span class="hljs-attr">alfresco</span>/<span class="hljs-attr">components</span>/<span class="hljs-attr">form</span>/<span class="hljs-attr">controls</span>/<span class="hljs-attr">date.ftl</span>" /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+</code></pre>
+<p>This custom form control uses a custom property called <code>prop_dueDateReadOnly</code> that would need to be set up in a 
+<a href="/content-services/5.2/develop/share-ext-points/form-processor-filters/">Form Filter</a>. This form control would then 
+be used as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"acme:document"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            ...
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acme:dueDate"</span> /&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+            ...
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"acme:dueDate"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"info"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"acme.due.date"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">control</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"/org/alfresco/training/components/form/controls/duedate.ftl"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>This defines a form for a custom type called <code>acme:document</code>, which contains a property called <code>acme:dueDate</code> that should 
+use the new form control.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-webscripts</code> (Untouched by re-deployments and upgrades)</li>
+</ul>
+<p>Best practice is to put the file in a directory that explains what the file is for, such as for example:</p>
+<p><code>tomcat/shared/classes/alfresco/web-extension/site-webscripts/org/alfresco/training/components/form/controls</code></p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-webscripts/{custom path}</code></li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/develop/reference/share-document-library-ref/#customizeformcontrols">Customizing Form Controls</a></li>
+<li><a href="/content-services/5.2/develop/reference/share-document-library-ref/#formref">Form Control Reference</a></li>
+<li><a href="/content-services/5.2/develop/share-ext-points/share-config/#shareformsconfig">Forms config</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/develop/share-ext-points/share-config/#customformcontrol">Adding a custom Form Control</a></li>
+<li><a href="/content-services/5.2/develop/share-ext-points/share-config/#formcontrolconfig">Configuring a Form Control</a></li>
+</ul>
+</article></body></html>

@@ -1,0 +1,48 @@
+<html><head><title>Failure & Retry Policy</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Failure &amp; Retry Policy</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>This page explains how Yousign handles failed webhook deliveries, including the retry schedule and best practices to make your integration resilient to delays, duplicates, and outages.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>While Yousign webhooks are designed to be fast and reliable, issues can still occur—your server might be unavailable, slow, or return an error. To prevent data loss, Yousign implements a robust automatic retry policy.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-what-counts-as-a-failed-delivery"></div><div class="heading-text">❌ What Counts as a Failed Delivery?</div><a aria-label="Skip link to ❌ What Counts as a Failed Delivery?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-what-counts-as-a-failed-delivery"></a></h1>
+<p>A webhook delivery is considered <strong>failed</strong> if:</p>
+<ul>
+<li>Your server <strong>returns a status code other than 2xx or 3xx</strong></li>
+<li>Your server <strong>doesn’t respond within the timeout window</strong> (see below)</li>
+<li>Your server <strong>redirects more than twice</strong></li>
+</ul>
+<p>When a failure is detected, and if your webhook subscription has <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">auto_retry</span></code> set to true, we’ll <strong>automatically retry the delivery up to 8 times</strong> using an exponential backoff strategy.</p>
+<p>Even if you’ve explicitly set <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">auto_retry</span></code>: false, a <strong>single retry</strong> will still be attempted if the first failure was due to a timeout. This ensures minor response delays don’t silently cause data loss.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-retry-schedule-and-delivery-behaviour"></div><div class="heading-text">🔁 Retry Schedule and Delivery Behaviour</div><a aria-label="Skip link to 🔁 Retry Schedule and Delivery Behaviour" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-retry-schedule-and-delivery-behaviour"></a></h1>
+<p>Here’s how retries are spaced:</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><strong>Attempt</strong></th><th><strong>Delay After Previous</strong></th></tr></thead><tbody><tr><td>1st retry</td><td>2 minutes</td></tr><tr><td>2nd retry</td><td>6 minutes</td></tr><tr><td>3rd retry</td><td>30 minutes</td></tr><tr><td>4th retry</td><td>1 hour</td></tr><tr><td>5th retry</td><td>5 hours</td></tr><tr><td>6th retry</td><td>18 hours</td></tr><tr><td>7th retry</td><td>1 day</td></tr><tr><td>8th retry</td><td>2 days</td></tr></tbody></table></div></div>
+<p>Each webhook includes a header to indicate how many attempts have already occurred:</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-java theme-light" data-lang="java"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-variable">X</span><span class="cm-operator">-</span><span class="cm-variable">Yousign</span><span class="cm-operator">-</span><span class="cm-variable">Retry</span>: <span class="cm-number">0</span> <span class="cm-comment">// First try</span></div></code></pre></div></div>
+<p>This makes it easy to monitor and differentiate retries from first deliveries.</p>
+<ul>
+<li>0 means it’s the <strong>first attempt</strong></li>
+<li>Higher numbers reflect retry attempts</li>
+</ul>
+<p>Use this header to <strong>monitor delivery reliability</strong> or trigger fallback logic on your end.</p>
+<p>If too many retries consistently fail for a specific endpoint, Yousign may <strong>temporarily suspend webhook deliveries</strong> to that endpoint until it becomes stable again. During this period, we’ll <strong>queue and retry deliveries later</strong>, once the endpoint is stable again.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-fail-fast-timeout-strategy"></div><div class="heading-text">⚡ Fail-Fast Timeout Strategy</div><a aria-label="Skip link to ⚡ Fail-Fast Timeout Strategy" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-fail-fast-timeout-strategy"></a></h1>
+<p>To optimize delivery speed and avoid blocking resources, Yousign applies a <strong>fail-fast timeout policy</strong>:</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th><strong>Attempt</strong></th><th><strong>Timeout</strong></th></tr></thead><tbody><tr><td>First attempt</td><td>1 second</td></tr><tr><td>Retry attempts</td><td>10 seconds</td></tr></tbody></table></div></div>
+<blockquote class="callout callout_default" theme="⏳"><span class="callout-icon">⏳</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="if-your-server-responds-after-the-timeout-the-webhook-is-still-considered-failedeven-if-it-returns-a-valid-2xx-or-3xx-response"></div><div class="heading-text">If your server responds <strong>after</strong> the timeout, the webhook is still considered failed—even if it returns a valid 2xx or 3xx response.</div><a aria-label="Skip link to If your server responds ,[object Object], the timeout, the webhook is still considered failed—even if it returns a valid 2xx or 3xx response." class="heading-anchor-icon fa fa-regular fa-anchor" href="#if-your-server-responds-after-the-timeout-the-webhook-is-still-considered-failedeven-if-it-returns-a-valid-2xx-or-3xx-response"></a></h3></blockquote>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-best-practices-for-resilience"></div><div class="heading-text">🧠 Best Practices for Resilience</div><a aria-label="Skip link to 🧠 Best Practices for Resilience" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-best-practices-for-resilience"></a></h1>
+<p>To make sure your system reliably handles webhooks and avoids duplicate processing or missed events, we recommend the following:</p>
+<p><strong>1. Respond quickly</strong></p>
+<p>Send a 2xx HTTP status as fast as possible—even if you haven’t processed the payload yet. Perform any heavy logic (like document downloads or DB writes) asynchronously using queues, background jobs, or workers.</p>
+<p><strong>2. Deduplicate using<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">event_id</span></code></strong></p>
+<p>Webhook events include a globally unique <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">event_id</span></code>. Store this value and check for duplicates before processing to ensure <strong>idempotency</strong>—especially since retries can send the same event multiple times.</p>
+<p><strong>3. Track retry attempts</strong></p>
+<p>Use the X-Yousign-Retry header to monitor how many times a webhook has been retried.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-summary"></div><div class="heading-text">✅ Summary</div><a aria-label="Skip link to ✅ Summary" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-summary"></a></h1>
+<p>To ensure your integration is robust and reliable:</p>
+<ul>
+<li>Always respond quickly (ideally &lt;1s) with a 2xx status</li>
+<li>Use the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">event_id</span></code> to deduplicate repeated messages</li>
+<li>Monitor retries via the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">X-Yousign-Retry</span></code> header</li>
+<li>Expect and handle retry delays (up to 2 days)</li>
+<li>Securely store and retry webhook data on your end if needed</li>
+</ul></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

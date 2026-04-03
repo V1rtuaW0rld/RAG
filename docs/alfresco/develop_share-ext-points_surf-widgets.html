@@ -1,0 +1,390 @@
+<html><head><title>
+      Alfresco Docs - Surf Widgets Extension Point
+    </title></head><body><article>
+<p>The Share web application is built up of a main menu, pages, and dashlets. The pages and dashlets are mainly processed 
+on the server side as web scripts. When client side processing is needed in the form of browser JavaScript and CSS then 
+this is contained in Widgets. The Surf Widgets uses the Yahoo UI library as JavaScript framework and widget library. 
+These widgets will eventually be replaced by Aikau Widgets.</p>
+<p>Architecture Information: <a href="/content-services/6.0/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>We are going to look at implementing a custom Surf widget. To do this we will implement a very simple Hello World Dashlet 
+that uses a Surf Widget.</p>
+<p>Creating a Surf Dashlet is the same thing as creating a Surf Web Script. Before continuing read through the 
+<a href="/content-services/6.0/develop/share-ext-points/web-scripts/">Surf Web Scripts section</a>. The Dashlet will contain a Button that when clicked 
+shows a message. The click handler and pop-up message will be handled by the Surf widget.</p>
+<p>The finished Dashlet will look something like this:</p>
+<p></p>
+<p>When the user clicks the “Click Me!” button it will display a message in grey that fades away. If you hover over the 
+Dashlet it will show a “?” for help in the toolbar. It will also be possible to resize the Dashlet. The Web Script 
+controller looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// Dashlet widgets</span>
+<span class="hljs-keyword">var</span> widgets = [];
+
+<span class="hljs-comment">// Main component</span>
+widgets.push({
+    <span class="hljs-attr">id</span>: <span class="hljs-string">"HelloWorld"</span>,
+    <span class="hljs-attr">name</span>: <span class="hljs-string">"MyCompany.dashlet.HelloWorld"</span>,
+    <span class="hljs-attr">options</span>: {
+        <span class="hljs-attr">componentId</span>: instance.object.id
+    }
+});
+
+<span class="hljs-comment">// Resizer</span>
+widgets.push({
+    <span class="hljs-attr">id</span> : <span class="hljs-string">"DashletResizer"</span>,
+    <span class="hljs-attr">name</span> : <span class="hljs-string">"Alfresco.widget.DashletResizer"</span>,
+    <span class="hljs-attr">initArgs</span> : [<span class="hljs-string">"\""</span> + args.htmlid + <span class="hljs-string">"\""</span>,<span class="hljs-string">"\""</span> + instance.object.id + <span class="hljs-string">"\""</span>],
+    <span class="hljs-attr">useMessages</span>: <span class="hljs-literal">false</span>
+});
+
+<span class="hljs-comment">// Title bar actions</span>
+<span class="hljs-keyword">var</span> actions = [];
+actions.push({
+    <span class="hljs-attr">cssClass</span>: <span class="hljs-string">"help"</span>,
+    <span class="hljs-attr">bubbleOnClick</span>:
+    {
+        <span class="hljs-attr">message</span>: msg.get(<span class="hljs-string">"dashlet.help"</span>)
+    },
+    <span class="hljs-attr">tooltip</span>: msg.get(<span class="hljs-string">"dashlet.help.tooltip"</span>)
+});
+widgets.push({
+    <span class="hljs-attr">id</span> : <span class="hljs-string">"DashletTitleBarActions"</span>,
+    <span class="hljs-attr">name</span> : <span class="hljs-string">"Alfresco.widget.DashletTitleBarActions"</span>,
+    <span class="hljs-attr">useMessages</span> : <span class="hljs-literal">false</span>,
+    <span class="hljs-attr">options</span> : {
+        <span class="hljs-attr">actions</span>: actions
+    }
+});
+
+model.widgets = widgets;   
+</code></pre>
+<p>The controller will put together a list of Spring Surf widgets that we can use. The first one is called 
+<code>MyCompany.dashlet.HelloWorld</code> and this is the custom widget that we need to implement.</p>
+<p>Here is the implementation of the Hello World widget:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">/**
+ * MyCompany root namespace.
+ *
+ * <span class="hljs-doctag">@namespace <span class="hljs-variable">MyCompany</span></span>
+ */</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> MyCompany == <span class="hljs-string">"undefined"</span> || !MyCompany) {
+    <span class="hljs-keyword">var</span> MyCompany = {};
+}
+
+<span class="hljs-comment">/**
+ * MyCompany dashlet namespace.
+ *
+ * <span class="hljs-doctag">@namespace </span>MyCompany.dashlet
+ */</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">typeof</span> MyCompany.dashlet == <span class="hljs-string">"undefined"</span> || !MyCompany.dashlet) {
+    MyCompany.dashlet = {};
+}
+
+<span class="hljs-comment">/**
+ * Sample Hello World dashboard component.
+ *
+ * <span class="hljs-doctag">@namespace </span>MyCompany.dashlet
+ * <span class="hljs-doctag">@class </span>MyCompany.dashlet.HelloWorld
+ * <span class="hljs-doctag">@author</span>
+ */</span>
+(<span class="hljs-function"><span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) </span>{
+    <span class="hljs-comment">/**
+     * YUI Library aliases
+     */</span>
+    <span class="hljs-keyword">var</span> Dom = YAHOO.util.Dom,
+        Event = YAHOO.util.Event;
+
+    <span class="hljs-comment">/**
+     * Alfresco Slingshot aliases
+     */</span>
+    <span class="hljs-keyword">var</span> $html = Alfresco.util.encodeHTML,
+        $combine = Alfresco.util.combinePaths;
+
+
+    <span class="hljs-comment">/**
+     * Dashboard HelloWorld constructor.
+     *
+     * @param {String} htmlId The HTML id of the parent element
+     * @return {MyCompany.dashlet.HelloWorld} The new component instance
+     * @constructor
+     */</span>
+    MyCompany.dashlet.HelloWorld = <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">HelloWorld_constructor</span>(<span class="hljs-params">htmlId</span>) </span>{
+        <span class="hljs-keyword">return</span> MyCompany.dashlet.HelloWorld.superclass.constructor.call(<span class="hljs-built_in">this</span>, <span class="hljs-string">"MyCompany.dashlet.HelloWorld"</span>, htmlId);
+    };
+
+    <span class="hljs-comment">/**
+     * Extend from Alfresco.component.Base and add class implementation
+     */</span>
+    YAHOO.extend(MyCompany.dashlet.HelloWorld, Alfresco.component.Base,
+        {
+            <span class="hljs-comment">/**
+             * Object container for initialization options
+             *
+             * <span class="hljs-doctag">@property <span class="hljs-variable">options</span></span>
+             * <span class="hljs-doctag">@type <span class="hljs-variable">object</span></span>
+             */</span>
+            <span class="hljs-attr">options</span>: {},
+
+            <span class="hljs-comment">/**
+             * Fired by YUI when parent element is available for scripting
+             *
+             * <span class="hljs-doctag">@method <span class="hljs-variable">onReady</span></span>
+             */</span>
+            <span class="hljs-attr">onReady</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">HelloWorld_onReady</span>(<span class="hljs-params"></span>) </span>{
+                <span class="hljs-built_in">this</span>.widgets.testButton = Alfresco.util.createYUIButton(<span class="hljs-built_in">this</span>, <span class="hljs-string">"testButton"</span>, <span class="hljs-built_in">this</span>.onButtonClick);
+            },
+
+            <span class="hljs-comment">/**
+             * Button click event handler
+             *
+             * <span class="hljs-doctag">@method <span class="hljs-variable">onButtonClick</span></span>
+             */</span>
+            <span class="hljs-attr">onButtonClick</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">HelloWorld_onButtonClick</span>(<span class="hljs-params">e</span>) </span>{
+                Alfresco.util.PopupManager.displayMessage(
+                    {
+                        <span class="hljs-attr">text</span>: <span class="hljs-string">"Button clicked in Hello World Dashlet!"</span>
+                    });
+            }
+        });
+})();   
+</code></pre>
+<p>This widget will create a YUI button and attach it to the element in the UI with the <code>testButton</code> id. The UI markup 
+looks like this in the Web Script template:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">JavaScript</span> <span class="hljs-attr">Dependencies</span> <span class="hljs-attr">--</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"js"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">@script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"${url.context}/res/components/dashlets/helloworld.js"</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">Stylesheet</span> <span class="hljs-attr">Dependencies</span>
+&lt;@<span class="hljs-attr">markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"css"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">@link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"stylesheet"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/css"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"${url.context}/res/components/dashlets/helloworld.css"</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+--&gt;
+
+<span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">Widget</span> <span class="hljs-attr">creation</span> <span class="hljs-attr">--</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"widgets"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">@createWidgets</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"html"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">@uniqueIdDiv</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">el</span> = <span class="hljs-string">args.htmlid?html</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">dashboardconfig</span>=<span class="hljs-string">config.scoped[</span>'<span class="hljs-attr">Dashboard</span>']['<span class="hljs-attr">dashboard</span>']&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"dashlet"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"title"</span>&gt;</span>
+            ${msg("hello.world.dashletTitle")}
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"body"</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${el}-testButton"</span>&gt;</span>${msg('hello.world.buttonLabel')}<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+</code></pre>
+<p>Now, to create a Dashlet Web Script you also need a descriptor, which is defined in XML and looks something like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Hello World<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Hello World Dashlet<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">family</span>&gt;</span>dashlet<span class="hljs-tag">&lt;/<span class="hljs-name">family</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/dashlets/helloworld<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>   
+</code></pre>
+<p>Here we are not using any custom client side CSS. Instead we use out-of-the-box styling. In the markup you will see 
+references to i18n labels such <code>${msg("hello.world.buttonLabel")}</code>. These messages are defined in the Web Script properties 
+file as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">hello.world.dashletTitle=Hello World
+hello.world.buttonLabel=Click Me!
+</code></pre>
+<h2 class="is-collected" data-originalid="customizesurfwidgetinit"><a class="is-hidden" data-header="H2" id="customizesurfwidgetinit"></a>Customizing Surf Widget instantiation<a class="button" href="#customizesurfwidgetinit"></a></h2>
+<p>Use this information to understand the mechanisms behind customizing widget instantiation. It is possible to customize 
+any part of Share by making changes to the Surf libraries and Share web scripts.</p>
+<h3 class="is-collected" data-originalid="original-implementation"><a class="is-hidden" data-header="H3" id="original-implementation"></a>Original implementation<a class="button" href="#original-implementation"></a></h3>
+<p>The original implementations of the Share web scripts that instantiated client-side widgets have a common pattern:</p>
+<ol>
+<li>The widget is instantiated (sometimes it is assigned to a variable).</li>
+<li>The <code>${args.htmlid}</code> property is almost always passed as a single instantiation argument.</li>
+<li>A <code>.setOptions(..)</code> function call is chained to the instantiation call. The argument to this call is a single JavaScript object containing all the options to apply to the widget.</li>
+<li>A <code>.setMessages(..)</code> function call is chained to the result of the <code>.setOptions(..)</code> call</li>
+</ol>
+<p>The main variables in this process are:</p>
+<ol>
+<li>The fully-qualified name of the widget instantiated</li>
+<li>The name of the variable that the widget is ultimately assigned to</li>
+<li>The options applied to the widget</li>
+</ol>
+<p>Not all web scripts are coded this way:</p>
+<ol>
+<li>Not all assign the widget to a variable</li>
+<li>Not all widgets are instantiated with a String as the sole argument</li>
+<li>Not all widgets have additional options applied to them</li>
+<li>Not all widgets have messages applied to them</li>
+</ol>
+<p>A template JavaScript object that encapsulated all the metadata that represented the instantiation of a single widget 
+and created a custom FreeMarker directive <code>&lt;@createWidgets/&gt;</code> that could process this object structure and output the 
+JavaScript code that would perform the instantiation.</p>
+<p>There are many web scripts, most commonly those that create dashlets, that instantiate more than one widget. Therefore 
+any custom directive developed in the future would need to be able to process multiple metadata objects. Due to this 
+the controller always adds the metadata objects to a list in the FreeMarker model.</p>
+<p>So for example, if the following objects were constructed and set in the model:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">widgets: [
+   {
+      <span class="hljs-attr">name</span>: <span class="hljs-string">"Alfresco.Widget1"</span>,
+      <span class="hljs-attr">assignTo</span>: <span class="hljs-string">"w1"</span>,
+      <span class="hljs-attr">initArgs</span>: [ <span class="hljs-string">"x"</span>, <span class="hljs-string">"y"</span> ],
+      <span class="hljs-attr">useMessages</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">useOptions</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">options</span>: {
+         <span class="hljs-attr">option1</span>: <span class="hljs-string">"one"</span>,
+         <span class="hljs-attr">option2</span>: two
+      }
+   },
+   {
+      <span class="hljs-attr">name</span>: “Alfresco.Widget2”
+   },
+   {
+      <span class="hljs-attr">name</span>: “Alfresco.Widget3”,
+      <span class="hljs-attr">useOptions</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-attr">useMessages</span>: <span class="hljs-literal">false</span>
+   }
+]
+</code></pre>
+<p>This would result in the following JavaScript output:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span>&gt;</span><span class="javascript">
+   <span class="hljs-keyword">var</span> w1 = <span class="hljs-keyword">new</span> Alfresco.Widget1(<span class="hljs-string">"w"</span>, <span class="hljs-string">"y"</span>).setMessages(${messages}).setOptions({
+   <span class="hljs-attr">option1</span>: <span class="hljs-string">"one"</span>,
+   <span class="hljs-attr">option2</span>: <span class="hljs-string">"two"</span>
+   });
+   <span class="hljs-keyword">new</span> Alfresco.Widget2(${args.htmlId}).setMessages(${messages});
+   <span class="hljs-keyword">new</span> Alfresco.Widget3(${args.htmlId});
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+
+</code></pre>
+<p>In the example it has been possible to control exactly how each widget is instantiated:</p>
+<ul>
+<li><code>Alfresco.Widget1</code> has explicitly set all properties.</li>
+<li><code>Alfresco.Widget2</code> has taken all defaults.</li>
+<li><code>Alfresco.Widget3</code> has taken some defaults but has elected not to set options or messages.</li>
+</ul>
+<p>Here is a list of the properties that can be set on widget instantiation:</p>
+<ul>
+<li><code>name</code>: The fully qualified name of the JavaScript widget to be instantiated.</li>
+<li><code>assignTo (optional)</code>: The name of the variable to assign to. Used if additional JavaScript is required to access the widget after instantiation. This can then be used in the post-instantiation JavaScript code.</li>
+<li><code>initArgs(optional)</code>: The majority of widgets take just the unique id assigned to the outer <code>&lt;div&gt;</code> element of the HTML fragment, but this can be changed by providing alternative arguments. This is limited to String values.</li>
+<li><code>useMessages (optional: defaults to true)</code>: Indicates that the i18n messages associated with the WebScript should be passed to the widget by the <code>.setMessages()</code> function call.</li>
+<li><code>useOptions (optional: defaults to true)</code>: Indicates that the options object should be passed to the widget by the <code>.setOptions()</code> function call.</li>
+<li><code>options (optional: defaults to the empty object)</code>: An object containing all the options to pass to the widget in the <code>.setOptions()</code> function call.</li>
+</ul>
+<h3 class="is-collected" data-originalid="42-style-markup"><a class="is-hidden" data-header="H3" id="42-style-markup"></a>4.2 style markup<a class="button" href="#42-style-markup"></a></h3>
+<p>The following code is from <code>documentlist.get.html.ftl</code> and illustrates how the 4.2 markup is used. All of the web script 
+rendered components will adopt this template to introduce greater consistency.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "<span class="hljs-attr">include</span>/<span class="hljs-attr">documentlist.lib.ftl</span>" /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "<span class="hljs-attr">..</span>/<span class="hljs-attr">form</span>/<span class="hljs-attr">form.dependencies.inc</span>"&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"css"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">CSS</span> <span class="hljs-attr">Dependencies</span> <span class="hljs-attr">--</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"stylesheet"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"${url.context}/res/components/documentlibrary/documentlist.css"</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"documentlibrary"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"js"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#--</span> <span class="hljs-attr">JavaScript</span> <span class="hljs-attr">Dependencies</span> <span class="hljs-attr">--</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"${url.context}/res/components/documentlibrary/documentlist.js"</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"documentlibrary"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"widgets"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@createWidgets</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"documentlibrary"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@uniqueIdDiv</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"html"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@documentlistTemplate</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+</code></pre>
+<p>The template is divided into six separate <code>&lt;@markup&gt;</code> directives:</p>
+<ol>
+<li><code>css</code> declares the CSS files required for the web script</li>
+<li><code>js</code> declares the JavaScript files required for the web script</li>
+<li><code>widgets</code> is used for instantiating all the client-side JavaScript widgets</li>
+<li><code>html</code> defines the HTML fragment that acts as the placeholder for the widget to anchor to.</li>
+</ol>
+<p>By introducing a greater number of <code>&lt;@markup&gt;</code>directives into the template we make it easier to make finer-grained 
+changes to the template; for example, to remove, replace or add new dependencies or to modify the HTML fragment.</p>
+<h3 class="is-collected" data-originalid="directives"><a class="is-hidden" data-header="H3" id="directives"></a>Directives<a class="button" href="#directives"></a></h3>
+<p>There are four directives being used in the templates that replace the <code>&lt;@script&gt;</code> macro that was used in previous 
+versions of Share.</p>
+<p>Surf is able to process dependencies added using the <code>*.html.ftl</code> files by virtue of the extensibility model. Whereas 
+before it would process all of the <code>*.head.ftl</code> WebScript files to gather all the required CSS and JavaScript dependencies 
+before generating the page output, the <code>&lt;@script&gt;</code> and <code>&lt;@link&gt;</code> directives add content into previously processed directives. 
+This facility will ultimately allow us to disable this double-pass processing to improve page rendering performance 
+(although at the moment it is still enabled for backwards compatibility).</p>
+<p>The <code>&lt;@createWidgets&gt;</code> directive is used to generate all of the JavaScript required to instantiate the client-side 
+widgets defined in the model setup by the web script’s controller (<code>documentlist.get.js</code>) which contains the following code:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">&lt;<span class="hljs-keyword">import</span> resource=<span class="hljs-string">"classpath:/alfresco/site-webscripts/org/alfresco/components/documentlibrary/include/documentlist.lib.js"</span>&gt;
+
+doclibCommon();
+
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">main</span>(<span class="hljs-params"></span>)
+</span>{
+
+   <span class="hljs-keyword">var</span> documentList = {
+      <span class="hljs-attr">id</span> : <span class="hljs-string">"DocumentList"</span>,
+      <span class="hljs-attr">name</span> : <span class="hljs-string">"Alfresco.DocumentList"</span>,
+      <span class="hljs-attr">options</span> : {
+         <span class="hljs-attr">siteId</span> : (page.url.templateArgs.site != <span class="hljs-literal">null</span>) ? page.url.templateArgs.site : <span class="hljs-string">""</span>,
+         <span class="hljs-attr">containerId</span> : template.properties.container != <span class="hljs-literal">null</span> ? template.properties.container : <span class="hljs-string">"documentLibrary"</span>,
+         <span class="hljs-attr">rootNode</span> : model.rootNode != <span class="hljs-literal">null</span> ? model.rootNode : <span class="hljs-string">"null"</span>,
+         <span class="hljs-attr">usePagination</span> : args.pagination != <span class="hljs-literal">null</span> ? args.pagination : <span class="hljs-literal">false</span>,
+         <span class="hljs-attr">sortAscending</span> : model.preferences.sortAscending != <span class="hljs-literal">null</span> ? model.preferences.sortAscending : <span class="hljs-literal">true</span>,
+         <span class="hljs-attr">sortField</span> : model.preferences.sortField != <span class="hljs-literal">null</span> ? model.preferences.sortField : <span class="hljs-string">"cm:name"</span>,
+         <span class="hljs-attr">showFolders</span> : model.preferences.showFolders != <span class="hljs-literal">null</span> ? model.preferences.showFolders : <span class="hljs-literal">true</span>,
+         <span class="hljs-attr">simpleView</span> : model.preferences.simpleView != <span class="hljs-literal">null</span> ? model.preferences.simpleView : <span class="hljs-string">"null"</span>,
+         <span class="hljs-attr">viewRendererName</span> : model.preferences.viewRendererName != <span class="hljs-literal">null</span> ? model.preferences.viewRendererName : <span class="hljs-string">"detailed"</span>,
+         <span class="hljs-attr">viewRendererNames</span> : model.viewRendererNames != <span class="hljs-literal">null</span> ? model.viewRendererNames : [<span class="hljs-string">"simple"</span>, <span class="hljs-string">"detailed"</span>],
+         <span class="hljs-attr">highlightFile</span> : page.url.args[<span class="hljs-string">"file"</span>] != <span class="hljs-literal">null</span> ? page.url.args[<span class="hljs-string">"file"</span>] : <span class="hljs-string">""</span>,
+         <span class="hljs-attr">replicationUrlMapping</span> : model.replicationUrlMapping != <span class="hljs-literal">null</span> ? model.replicationUrlMapping : <span class="hljs-string">"{}"</span>,
+         <span class="hljs-attr">repositoryBrowsing</span> : model.repositoryBrowsing != <span class="hljs-literal">null</span>,
+         <span class="hljs-attr">useTitle</span> : model.useTitle != <span class="hljs-literal">null</span> ? model.useTitle : <span class="hljs-literal">true</span>,
+         <span class="hljs-attr">userIsSiteManager</span> : model.userIsSiteManager != <span class="hljs-literal">null</span> ? model.userIsSiteManager : <span class="hljs-literal">false</span>
+      }
+   };
+
+   <span class="hljs-keyword">if</span> (model.repositoryUrl != <span class="hljs-literal">null</span>)
+   {
+      documentList.options.repositoryUrl = model.repositoryUrl;
+   }
+   
+   model.widgets = [documentList];
+}
+
+main();
+</code></pre>
+<p>The call to <code>doclibCommon()</code> defined in the <code>documentlist.lib.js</code> library file implements the basic controller setup and 
+the remainder of the code defines the metadata object to instantiate the <code>Alfresco.DocumentList</code> widget.</p>
+<p>To sum it up, widget instantiation metadata is set in the JavaScript controller and rendered using a custom directive 
+into the FreeMarker template.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-webscripts</code> (Untouched by re-deployments and upgrades)</li>
+<li><code>tomcat/webapps/share/components</code> (when web resources are included you need to put them directly into the exploded webapp, this is <strong>NOT</strong> recommended.)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-webscripts/{custom path}</code></li>
+<li><code>aio/share-jar/src/main/resources/META-INF/resources/share-jar/components</code> (when web resources such as CSS and JS are included)</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-surf-dashlet-and-page-share" target="_blank">Custom Surf Pages, Surf Dashlets, and Surf Web Scripts</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/tutorial/share/doclib/#customizesurfwidget">Customizing Surf Widget Instantiation</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="alfresco-developer-blogs"><a class="is-hidden" data-header="H2" id="alfresco-developer-blogs"></a>Alfresco Developer Blogs<a class="button" href="#alfresco-developer-blogs"></a></h2>
+<ul>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/customizing-share-javascript-widget-instantiation-part-1/ba-p/292916" target="_blank">Display pop-up a message every time that a Document Library filter is changed</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/customizing-share-javascript-widget-instantiation-part-2/ba-p/292988" target="_blank">The technique behind customizing Share widgets</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/customizing-share-javascript-widget-instantiation-part-3/ba-p/293009" target="_blank">Referencing JavaScript objects declared in the FreeMarker template in the widget instantiation metadata</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/customizing-share-javascript-widget-instantiation-part-4/ba-p/292998" target="_blank">More on FreeMarker directives affecting widget instantiation</a></li>
+</ul>
+</article></body></html>

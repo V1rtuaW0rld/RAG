@@ -1,0 +1,241 @@
+<html><head><title>Custom Experience</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Custom Experience</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="what-is-a-custom-experience"></div><div class="heading-text">What is a Custom Experience?</div><a aria-label="Skip link to What is a Custom Experience?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#what-is-a-custom-experience"></a></h1>
+<p>You can customise the look and feel of your signing experience with the Custom Experience feature.</p>
+<p>To personalise the signature process and adapt it to your brand identity, it is possible to:</p>
+<ul>
+<li>Customise the signature experience appearance (logo, colours, start screen, list of the Signature Request recipients, left panel).</li>
+<li>Personalise the user's journey with the redirect redirect URLs in case of signature success, error or decline.</li>
+<li>Manage email notifications triggered when an event occurs on the Signature Request (ie. "Request is -approved", "Request is rejected").</li>
+<li>Manage emails settings (ie. show the due date, the introduction, your logo or the sender)</li>
+</ul>
+<p>The set-up of custom experiences can be done from the application and the API.</p>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><p>This feature is available for plans :</p><ul>
+<li><strong>PRO</strong> up to 2 custom experiences</li>
+<li><strong>SCALE</strong> up to 20,000 custom experiences</li>
+</ul></blockquote>
+<p>Overview</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/18e9a8ca61e74dc356d9f367c382de01b1382e4e3cc79112b0e95b6b0a6168b9-image.png" title="" width="90% "/></span></span>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="set-up-a-custom-experience-in-the-application"></div><div class="heading-text">Set up a Custom Experience in the application</div><a aria-label="Skip link to Set up a Custom Experience in the application" class="heading-anchor-icon fa fa-regular fa-anchor" href="#set-up-a-custom-experience-in-the-application"></a></h1>
+<p>A Custom Experience can be created <a href="https://yousign.app/auth/settings/customexperiences/" target="_blank">on the Application</a> and requires Admin or Owner access.</p>
+<p>Once the Custom Experience is created, you can retrieve its 'id' using the dedicated menu item as shown below.</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/fb4ace764385f1507c4eb78bf14f3cabb1d639c4e385dadbf871cde9bcce3f92-image.png" title="" width="90% "/></span></span>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="sandbox-and-custom-experience"></div><div class="heading-text">Sandbox and Custom Experience</div><a aria-label="Skip link to Sandbox and Custom Experience" class="heading-anchor-icon fa fa-regular fa-anchor" href="#sandbox-and-custom-experience"></a></h3><p>If you are testing the API, you only have access to the Sandbox environment. You are limited in the Custom experience creation: you can create a Custom Experience only from the application, and not from the API.</p></blockquote>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="associate-the-custom-experience-to-a-signature-request"></div><div class="heading-text">Associate the Custom Experience to a Signature Request</div><a aria-label="Skip link to Associate the Custom Experience to a Signature Request" class="heading-anchor-icon fa fa-regular fa-anchor" href="#associate-the-custom-experience-to-a-signature-request"></a></h3>
+<p>Once the Custom Experience is created and the 'id' retrieved, you can use the Custom Experience to personalise a Signature Request.</p>
+<p>To do so, you must set the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">custom_experience_id</span></code> parameter with the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">customExperienceId</span></code> when you initiate the Signature Request.</p>
+<p><strong>POST /signature_requests</strong></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"name"</span>: <span class="cm-string">"The name of your Signature Request"</span>,
+    <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+    <span class="cm-property">"timezone"</span>: <span class="cm-string">"Europe/Paris"</span>,
+    <span class="cm-property">"custom_experience_id"</span>: <span class="cm-string">"{{customExperienceId}}"</span>
+}</div></code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="set-up-a-custom-experience-from-the-api"></div><div class="heading-text">Set up a Custom Experience from the API</div><a aria-label="Skip link to Set up a Custom Experience from the API" class="heading-anchor-icon fa fa-regular fa-anchor" href="#set-up-a-custom-experience-from-the-api"></a></h1>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="create-a-custom-experience"></div><div class="heading-text">Create a Custom Experience</div><a aria-label="Skip link to Create a Custom Experience" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-a-custom-experience"></a></h2>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/custom_experiences</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"My first custom experience"</span>,
+  <span class="cm-property">"landing_page_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"side_panel_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"text_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"background_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"text_button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"disabled_notifications"</span>: [
+    <span class="cm-string">"approver.notified"</span>,
+    <span class="cm-string">"approver.approved"</span>,
+    <span class="cm-string">"approver.rejected"</span>,
+    <span class="cm-string">"approver.canceled"</span>,
+    <span class="cm-string">"approver.declined"</span>,
+    <span class="cm-string">"approver.expiration_date_reminder"</span>,
+    <span class="cm-string">"approver.expiration_date_updated"</span>,
+
+    <span class="cm-string">"follower.approved"</span>,
+    <span class="cm-string">"follower.canceled"</span>,
+    <span class="cm-string">"follower.completed"</span>,
+    <span class="cm-string">"follower.expired"</span>,
+    <span class="cm-string">"follower.rejected"</span>,
+    <span class="cm-string">"follower.activated"</span>,
+    <span class="cm-string">"follower.signed"</span>,
+    <span class="cm-string">"follower.declined"</span>,
+
+    <span class="cm-string">"sender.approved"</span>,
+    <span class="cm-string">"sender.canceled"</span>,
+    <span class="cm-string">"sender.completed"</span>,
+    <span class="cm-string">"sender.rejected"</span>,
+    <span class="cm-string">"sender.signed"</span>,
+    <span class="cm-string">"sender.declined"</span>,
+
+    <span class="cm-string">"signer.expiration_date_reminder"</span>,
+    <span class="cm-string">"signer.canceled"</span>,
+    <span class="cm-string">"signer.completed"</span>,
+    <span class="cm-string">"signer.signed"</span>,
+    <span class="cm-string">"signer.expiration_date_updated"</span>,
+    <span class="cm-string">"signer.signature_requested"</span>,
+    <span class="cm-string">"signer.declined"</span>
+  ],
+  <span class="cm-property">"email_logo_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_header_text_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_footer_signature_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_expiration_text_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"recipients_activity_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"download_documents_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"document_navigation_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"redirect_urls"</span>: {
+    <span class="cm-property">"success"</span>: <span class="cm-string">"https://www.example.com/success"</span>,
+    <span class="cm-property">"error"</span>: <span class="cm-string">"https://www.example.com/error"</span>,
+    <span class="cm-property">"decline"</span>: <span class="cm-string">"https://www.example.com/decline"</span>
+  }
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"id"</span>: <span class="cm-string">"5e5d8cc7-91b7-4866-bc4e-a9a2c874a848"</span>,
+  <span class="cm-property">"name"</span>: <span class="cm-string">"My first custom experience"</span>,
+  <span class="cm-property">"landing_page_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"side_panel_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"background_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"text_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"text_button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"redirect_urls"</span>: {
+    <span class="cm-property">"success"</span>: <span class="cm-string">"https://www.example.com/success"</span>,
+    <span class="cm-property">"error"</span>: <span class="cm-string">"https://www.example.com/error"</span>,
+    <span class="cm-property">"decline"</span>: <span class="cm-string">"https://www.example.com/decline"</span>
+  },
+  <span class="cm-property">"disabled_notifications"</span>: [
+    <span class="cm-string">"approver.notified"</span>,
+    <span class="cm-string">"approver.approved"</span>,
+    <span class="cm-string">"approver.rejected"</span>,
+    <span class="cm-string">"approver.canceled"</span>,
+    <span class="cm-string">"approver.expiration_date_reminder"</span>,
+    <span class="cm-string">"approver.expiration_date_updated"</span>,
+    <span class="cm-string">"approver.declined"</span>,
+
+    <span class="cm-string">"follower.approved"</span>,
+    <span class="cm-string">"follower.canceled"</span>,
+    <span class="cm-string">"follower.completed"</span>,
+    <span class="cm-string">"follower.expired"</span>,
+    <span class="cm-string">"follower.rejected"</span>,
+    <span class="cm-string">"follower.activated"</span>,
+    <span class="cm-string">"follower.signed"</span>,
+    <span class="cm-string">"follower.declined"</span>,
+
+    <span class="cm-string">"sender.approved"</span>,
+    <span class="cm-string">"sender.canceled"</span>,
+    <span class="cm-string">"sender.completed"</span>,
+    <span class="cm-string">"sender.rejected"</span>,
+    <span class="cm-string">"sender.signed"</span>,
+    <span class="cm-string">"sender.declined"</span>,
+
+    <span class="cm-string">"signer.expiration_date_reminder"</span>,
+    <span class="cm-string">"signer.canceled"</span>,
+    <span class="cm-string">"signer.completed"</span>,
+    <span class="cm-string">"signer.signed"</span>,
+    <span class="cm-string">"signer.expiration_date_updated"</span>,
+    <span class="cm-string">"signer.declined"</span>
+  ],
+  <span class="cm-property">"email_header_text_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"email_expiration_text_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_logo_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"recipients_activity_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"download_documents_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"logo"</span>: <span class="cm-atom">null</span>,
+  <span class="cm-property">"source"</span>: <span class="cm-string">"public_api"</span>,
+  <span class="cm-property">"is_default"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"created_at"</span>: <span class="cm-string">"2023-02-20T08:33:58+00:00"</span>
+}</div></code></pre></div></div>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="choose-which-notifications-should-be-sent"></div><div class="heading-text">Choose which notifications should be sent</div><a aria-label="Skip link to Choose which notifications should be sent" class="heading-anchor-icon fa fa-regular fa-anchor" href="#choose-which-notifications-should-be-sent"></a></h3>
+<p>All notifications are sent by default, but you can choose to disable some of them with the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">disabled_notications</span></code> entry. Here is the list of all notifications you can act on:</p>
+<div class="rdmd-table"><div class="rdmd-table-inner"><table><thead><tr><th style="text-align: left;">Notification name</th><th style="text-align: left;">Description</th></tr></thead><tbody><tr><td style="text-align: left;">approver.notified</td><td style="text-align: left;">The Approver is notified that the Signature Request has been sent</td></tr><tr><td style="text-align: left;">approver.approved</td><td style="text-align: left;">The Approver is notified that the Signature Request has been approved</td></tr><tr><td style="text-align: left;">approver.rejected</td><td style="text-align: left;">The Approver is notified that the Signature Request has been rejected</td></tr><tr><td style="text-align: left;">approver.cancelled</td><td style="text-align: left;">The Approver is notified that the Signature Request has been cancelled</td></tr><tr><td style="text-align: left;">approver.declined</td><td style="text-align: left;">The Approver is notified that the Signature Request has been declined</td></tr><tr><td style="text-align: left;">approver.expiration_date_reminder</td><td style="text-align: left;">The Approver is notified that the Signature Request expires soon</td></tr><tr><td style="text-align: left;">approver.expiration_date_updated</td><td style="text-align: left;">The Approver is notified that the Signature Request expiration date has changed or has been reactivated</td></tr><tr><td style="text-align: left;">follower.approved</td><td style="text-align: left;">The Follower is notified that the Signature Request has been approved</td></tr><tr><td style="text-align: left;">follower.rejected</td><td style="text-align: left;">The Follower is notified that the Signature Request has been rejected</td></tr><tr><td style="text-align: left;">follower.activated</td><td style="text-align: left;">The Follower is notified that the Signature Request has been activated</td></tr><tr><td style="text-align: left;">follower.signed</td><td style="text-align: left;">The Follower is notified that a Signer just signed the Signature Request</td></tr><tr><td style="text-align: left;">follower.completed</td><td style="text-align: left;">The Follower is notified that the Signature Request is completed which means that all Signers signed</td></tr><tr><td style="text-align: left;">follower.cancelled</td><td style="text-align: left;">The Follower is notified that the Signature Request has been cancelled</td></tr><tr><td style="text-align: left;">follower.expired</td><td style="text-align: left;">The Follower is notified that the Signature Request has expired</td></tr><tr><td style="text-align: left;">follower.declined</td><td style="text-align: left;">The Follower is notified that the Signature Request has been declined</td></tr><tr><td style="text-align: left;">sender.approved</td><td style="text-align: left;">The Sender is notified that the Signature Request has been approved</td></tr><tr><td style="text-align: left;">sender.rejected</td><td style="text-align: left;">The Sender is notified that the Signature Request has been rejected</td></tr><tr><td style="text-align: left;">sender.signed</td><td style="text-align: left;">The Sender is notified that a Signer just signed the Signature Request</td></tr><tr><td style="text-align: left;">sender.completed</td><td style="text-align: left;">The Sender is notified that all Signers signed the Signature Request</td></tr><tr><td style="text-align: left;">sender.cancelled</td><td style="text-align: left;">The Sender is notified that the Signature Request has been cancelled</td></tr><tr><td style="text-align: left;">sender.declined</td><td style="text-align: left;">The Sender is notified that the Signature Request has been declined</td></tr><tr><td style="text-align: left;">signer.signed</td><td style="text-align: left;">The Signer is notified that a Signer just signed the Signature Request</td></tr><tr><td style="text-align: left;">signer.completed</td><td style="text-align: left;">The Signer is notified that all Signers signed the Signature Request</td></tr><tr><td style="text-align: left;">signer.canceled</td><td style="text-align: left;">The Signer is notified that the Signature Request is canceled</td></tr><tr><td style="text-align: left;">signer.expiration_date_reminder</td><td style="text-align: left;">The Signer is notified that the Signature Request expires soon</td></tr><tr><td style="text-align: left;">signer.expiration_date_updated</td><td style="text-align: left;">The Signer is notified that the Signature Request expiration date has changed or has been reactivated</td></tr><tr><td style="text-align: left;">signer.signature_requested</td><td style="text-align: left;">The Signer is invited to sign a document with a signature link</td></tr><tr><td style="text-align: left;">signer.declined</td><td style="text-align: left;">The Signer is notified that the Signature Request has been declined</td></tr></tbody></table></div></div>
+<br/>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="custom-redirect-url"></div><div class="heading-text">Custom Redirect URL</div><a aria-label="Skip link to Custom Redirect URL" class="heading-anchor-icon fa fa-regular fa-anchor" href="#custom-redirect-url"></a></h3>
+<p>You can set custom URLs to which the signer will be redirected at the end of the signing flow.</p>
+<ul>
+<li>Redirect URL <strong>on success</strong>: redirect the signer to a page of your choice when they successfully complete the signature</li>
+<li>Redirect URL <strong>on error</strong>: redirect the signer to a page of your choice in case of error or signature failure</li>
+<li>Redirect URL <strong>on signature decline</strong>: redirect the signer to a page of your choice if they decline the signature</li>
+</ul>
+<blockquote class="callout callout_info" theme="ℹ️"><span class="callout-icon">ℹ️</span><p>Custom Redirect URLs are not available during the Trial period</p></blockquote>
+<br/>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="add-or-replace-a-custom-experience-logo"></div><div class="heading-text">Add or replace a Custom Experience logo</div><a aria-label="Skip link to Add or replace a Custom Experience logo" class="heading-anchor-icon fa fa-regular fa-anchor" href="#add-or-replace-a-custom-experience-logo"></a></h2>
+<p><strong>POST</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/custom_experiences/{customExperienceId}/logo</span></code> (see <a href="/reference/patch-custom-experience-logo-1" target="_self">API reference</a>)</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-curl theme-light" data-lang="curl"><div class="cm-s-neo" data-testid="SyntaxHighlighter"><span class="cm-builtin">curl</span> <span class="cm-attribute">--location</span> <span class="cm-attribute">--request</span> POST <span class="cm-string">'{baseUrl}/custom_experiences/{customExperienceId}/logo'</span> \
+<span class="cm-attribute">--header</span> <span class="cm-string">'Authorization: Bearer {apiKey}'</span> \
+<span class="cm-attribute">--form</span> <span class="cm-string">'file=@"/path/to/the/logo.png"'</span></div></code></pre></div></div>
+<p>Accepted file requirements:</p>
+<ul>
+<li>Format : .jpg, .jpeg, .gif, .png</li>
+<li>Dimensions : min. 200x200 pixels / max. 1000x1000 pixels</li>
+<li>Maximum weight: 500 Kb.</li>
+</ul>
+<p>You can choose how your logo will be displayed by using the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">logo_layout</span></code> parameter in the <a href="/reference/post-custom-experience-1" target="_self">Create a Custom Experience</a> and <a href="/reference/patch-custom_experiences-customexperienceid-1" target="_self">Update a Custom Experience</a> endpoints.</p>
+<p>Two layout modes are available:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">round</span></code>: the logo will be framed inside a circle (default layout)</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">original</span></code>: the logo will be displayed in its original shape and ratio</li>
+</ul>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-left" height="auto" loading="lazy" src="https://files.readme.io/5f1bf2e564b711437292457d03e75415facc0add8ca527e806715d73cbca97ea-logo.png" title="" width="350px"/></span></span>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<h2 class="heading heading-2 header-scroll"><div class="heading-anchor anchor waypoint" id="fetch-the-logo-url"></div><div class="heading-text">Fetch the logo url</div><a aria-label="Skip link to Fetch the logo url" class="heading-anchor-icon fa fa-regular fa-anchor" href="#fetch-the-logo-url"></a></h2>
+<p><strong>GET</strong> <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">/custom_experiences/{customExperienceId}</span></code></p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"id"</span>: <span class="cm-string">"5e5d8cc7-91b7-4866-bc4e-a9a2c874a848"</span>,
+  <span class="cm-property">"name"</span>: <span class="cm-string">"My first custom experience"</span>,
+  <span class="cm-property">"landing_page_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"side_panel_disabled"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"background_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"text_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"text_button_color"</span>: <span class="cm-string">"#420023"</span>,
+  <span class="cm-property">"redirect_urls"</span>: {
+    <span class="cm-property">"success"</span>: <span class="cm-string">"https://www.example.com/success"</span>,
+    <span class="cm-property">"error"</span>: <span class="cm-string">"https://www.example.com/error"</span>,
+    <span class="cm-property">"decline"</span>: <span class="cm-string">"https://www.example.com/decline"</span>
+  },
+  <span class="cm-property">"disabled_notifications"</span>: [
+    <span class="cm-string">"approver.notified"</span>,
+    <span class="cm-string">"approver.approved"</span>,
+    <span class="cm-string">"approver.rejected"</span>,
+    <span class="cm-string">"approver.canceled"</span>,
+    <span class="cm-string">"approver.expiration_date_reminder"</span>,
+    <span class="cm-string">"approver.expiration_date_updated"</span>,
+    <span class="cm-string">"approver.declined"</span>,
+
+    <span class="cm-string">"follower.approved"</span>,
+    <span class="cm-string">"follower.canceled"</span>,
+    <span class="cm-string">"follower.completed"</span>,
+    <span class="cm-string">"follower.expired"</span>,
+    <span class="cm-string">"follower.rejected"</span>,
+    <span class="cm-string">"follower.activated"</span>,
+    <span class="cm-string">"follower.signed"</span>,
+    <span class="cm-string">"follower.declined"</span>,
+
+    <span class="cm-string">"sender.approved"</span>,
+    <span class="cm-string">"sender.canceled"</span>,
+    <span class="cm-string">"sender.completed"</span>,
+    <span class="cm-string">"sender.rejected"</span>,
+    <span class="cm-string">"sender.signed"</span>,
+    <span class="cm-string">"sender.declined"</span>,
+
+    <span class="cm-string">"signer.expiration_date_reminder"</span>,
+    <span class="cm-string">"signer.canceled"</span>,
+    <span class="cm-string">"signer.completed"</span>,
+    <span class="cm-string">"signer.signed"</span>,
+    <span class="cm-string">"signer.expiration_date_updated"</span>,
+    <span class="cm-string">"signer.declined"</span>
+  ],
+  <span class="cm-property">"email_logo_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_header_text_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_footer_signature_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"email_expiration_text_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"recipients_activity_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"download_documents_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"document_navigation_disabled"</span>: <span class="cm-atom">true</span>,
+  <span class="cm-property">"logo"</span>: <span class="cm-string">"http://yousign.app/custom_experiences/5e5d8cc7-91b7-4866-bc4e-a9a2c874a848/logo?s=e53b536315e76218983a7ce6c40f23b0095ae16c78c2539702c3347481191ece5bc5227a7a7131c9e9469f12c3a443af23a516e4791f25633120dce57f7f7232&amp;t=1676882038&amp;expiration=1676918252"</span>,
+  <span class="cm-property">"source"</span>: <span class="cm-string">"public_api"</span>,
+  <span class="cm-property">"is_default"</span>: <span class="cm-atom">false</span>,
+  <span class="cm-property">"created_at"</span>: <span class="cm-string">"2023-02-20T08:33:58+00:00"</span>
+}</div></code></pre></div></div></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 27 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

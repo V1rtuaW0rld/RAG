@@ -1,0 +1,1926 @@
+<html><head><title>
+      Alfresco Docs - Share Configuration Extension Point
+    </title></head><body><article>
+<p>Alfresco Share provides a rich web-based collaboration environment for managing documents, wiki content, blogs and more. 
+Share leverages the repository to provide content services and uses the Surf platform to provide the underlying 
+presentation framework.</p>
+<p>A number of options are available to developers and administrators for configuring Share to better fit into their environment. 
+Many of these mechanisms are provided by the underlying Surf framework, therefore a knowledge of 
+<a href="/content-services/5.2/develop/software-architecture/#surf-framework">Surf</a> is considered useful 
+for anyone wishing to implement substantial customizations.</p>
+<p>A lot of the customizations that you might want to do to the Share user interface does not require coding. They can be 
+handled by XML configuration and a simple restart of Content Services.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>The configurations typically goes into the <code>share-config-custom.xml</code> file. The following is an example of stuff that 
+you can configure in this file:</p>
+<ul>
+<li>Visibility of Aspects and Types (from custom content models)</li>
+<li>Metadata forms (from custom content model)</li>
+<li>Workflow task forms</li>
+<li>Document Library indicators, views, actions, and metadata templates</li>
+<li>Visibility of workflow process definitions (that is, what workflows can be started)</li>
+<li>Advanced Search</li>
+<li>Themes</li>
+<li>Menu bar</li>
+<li>Repository location</li>
+<li>Sorting fields and labels</li>
+<li>Web Framework settings</li>
+<li>Data Lists</li>
+<li>Cross-site request forgery (CSRF) policy</li>
+</ul>
+<p>Note that a lot of the other extension points that require coding also involve configuration, so it is a good idea to 
+read up on the configuration bit before starting any development with the other extension points.</p>
+<h2 class="is-collected" data-originalid="share-configuration-files"><a class="is-hidden" data-header="H2" id="share-configuration-files"></a>Share configuration files<a class="button" href="#share-configuration-files"></a></h2>
+<p>Share can be configured through a number of configuration files.</p>
+<p>The main Share configuration file is <code>share-config.xml</code>. This can be found at <code>tomcat/webapps/share/WEB-INF/classes/alfresco/share-config.xml</code>. 
+While it is possible to change configuration through direct changes to this file this is not recommended as any 
+customizations will be lost if the Share WAR is re-exploded, or you install a new version of Content Services.</p>
+<p>To get around this issue it is advisable to make configuration changes to a file outside of the Share WAR. This can be 
+done through the file <code>share-config-custom.xml</code>, which can be found at <code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code>
+in the default Alfresco installation. Any changes made here will be applied once the changes have been saved, and 
+Content Services restarted. Further, your configuration changes can be saved between reinstalls and if the 
+Share WAR re-explodes at any point your configuration file will be unaffected.</p>
+<blockquote>
+<p><strong>Note:</strong> If you are overriding a configuration section, you must apply the <code>replace="true"</code> attribute to replace the existing Content Services configuration.</p>
+</blockquote>
+<p>It should also be noted that it is possible to package a <code>share-config-custom.xml</code> file in a JAR or AMP. In this way you 
+can have multiple <code>share-config-custom.xml</code> files packaged in JARs or AMPs if necessary. JARs will be loaded from the 
+classpath, for example <code>./tomcat/shared/lib</code>. AMPs will be applied to the Share WAR file.</p>
+<blockquote>
+<p>CAUTION: The order in which multiple <code>share-config-custom.xml</code> files are applied is not guaranteed in the case where multiple files override the same section of configuration.</p>
+</blockquote>
+<p>Another key Share configuration file is <code>slingshot-application-context.xml</code> which can be found at 
+<code>tomcat/webapps/share/WEB-INF/classes/alfresco/slingshot-application-context.xml</code> in the default Alfresco installation. 
+This loads a number of other configuration files:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">﻿    <span class="hljs-comment">&lt;!-- Spring Web Scripts --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:org/springframework/extensions/webscripts/spring-webscripts-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:META-INF/spring-webscripts-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>jar:*!/META-INF/spring-webscripts-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Alfresco Surf --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:org/springframework/extensions/surf/spring-surf-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:org/springframework/extensions/surf/spring-surf-config-remote.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:META-INF/spring-surf-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>jar:*!/META-INF/spring-surf-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Surf Autowire Support --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>webapp:WEB-INF/surf.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Common form config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/form-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share default config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share help url config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-help-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share form config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-form-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share Document Library config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-documentlibrary-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share Data List form config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-datalist-form-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share workflow form config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-workflow-form-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share CMIS config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-cmis-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share Security config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/share-security-config.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Share custom config --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/web-extension/share-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>jar:*!/META-INF/share-config-custom.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath:alfresco/web-extension/share-config-custom-dev.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>jar:*!/META-INF/share-config-custom-dev.xml<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+</code></pre>
+<p>Note that the custom configuration files are loaded last, so that they can override existing configuration.</p>
+<blockquote>
+<p>CAUTION: configuration files with the same base file name must have different effective paths in order to be loaded. For example, if you tried to load <code>classes/alfresco/web-extension/share-config-custom.xml</code> and <code>WEB-INF/classes/alfresco/web-extension/share-config-custom.xml</code>, only one of them would be loaded, as these both have the effective path <code>alfresco/web-extension/share-config-custom.xml</code>. Note that where files are loaded from multiple JAR files, such as through <code>&lt;value&gt;jar:*!/META-INF/share-config-custom.xml&lt;/value&gt;</code>, they have different effective paths, and so multiple configuration files with the same base file name can be successfully loaded in this case.</p>
+</blockquote>
+<p>The following table summarizes the main Share configuration files:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Configuration file</th>
+<th>Description</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>share-config.xml</td>
+<td>Default Share configuration file.</td>
+<td><code>classpath:alfresco</code></td>
+</tr>
+<tr>
+<td>slingshot-application-context.xml</td>
+<td>Spring beans file which also loads various configuration files.</td>
+<td><code>tomcat/webapps/share/WEB-INF/classes/alfresco</code></td>
+</tr>
+<tr>
+<td>share-form-config.xml</td>
+<td>Default configuration for the <code>cm:content</code> and <code>cm:folder</code> forms.</td>
+<td><code>classpath:alfresco</code></td>
+</tr>
+<tr>
+<td>share-datalist-form-config.xml</td>
+<td>Default configuration for datalists.</td>
+<td><code>classpath:alfresco</code></td>
+</tr>
+<tr>
+<td>share-documentlibrary-config.xml</td>
+<td>Default configuration for the document library, my files, shared files and repository pages.</td>
+<td><code>classpath:alfresco</code></td>
+</tr>
+<tr>
+<td>share-workflow-config.xml</td>
+<td>Default configuration file for the Alfresco Process Services Workflow forms.</td>
+<td><code>classpath:alfresco</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> Usually, once you have changed a configuration file, you will need to restart Content Services for the changes to take effect.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="setting-minimum-length-for-username-and-password"><a class="is-hidden" data-header="H2" id="setting-minimum-length-for-username-and-password"></a>Setting minimum length for username and password<a class="button" href="#setting-minimum-length-for-username-and-password"></a></h2>
+<p>This information describes how to change the minimum length of the Share user name and password.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;/share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Search for the text “username”. You see the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Users"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">users</span>&gt;</span>
+     <span class="hljs-comment">&lt;!-- minimum length for username and password --&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">username-min-length</span>&gt;</span>2<span class="hljs-tag">&lt;/<span class="hljs-name">username-min-length</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">password-min-length</span>&gt;</span>3<span class="hljs-tag">&lt;/<span class="hljs-name">password-min-length</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">users</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>                                 
+</code></pre>
+</li>
+<li>
+<p>Change the value of <code>&lt;username-min-length&gt;</code> and <code>&lt;password-min-length&gt;</code>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="enable-mixed-username-types"><a class="is-hidden" data-header="H2" id="enable-mixed-username-types"></a>Enable mixed username types<a class="button" href="#enable-mixed-username-types"></a></h2>
+<p>When there is a mix of username types, for example, some using the <code>@domain</code> in their username, this may have an impact 
+on the use of Share.</p>
+<p>For example, there may be users with both the <code>@domain</code> and without:</p>
+<ul>
+<li><code>user2@domain.com</code></li>
+<li><code>user1</code></li>
+</ul>
+<p>This configuration enables Share to function correctly when using mixed users types.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;/share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Add the following bean:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webframework.slingshot.persister.remote"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.springframework.extensions.surf.persister.PathStoreObjectPersister"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"webframework.sitedata.persister.abstract"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"store"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webframework.webapp.store.remote"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"pathPrefix"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>alfresco/site-data/${objectTypeIds}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"tenantObjectCache"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>           
+</code></pre>
+</li>
+<li>
+<p>Save the file, and restart the Alfresco server.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="setting-default-port"><a class="is-hidden" data-header="H2" id="setting-default-port"></a>Setting default port<a class="button" href="#setting-default-port"></a></h2>
+<p>Use this information to configure the default port configuration for Share.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;/share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Uncomment the following section by removing the begin comment <code>&lt;--</code> and end comment <code>--&gt;</code> lines surrounding this section.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Remote"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">remote</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco-noauth<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco - unauthenticated access<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Access to Alfresco Repository WebScripts that do not require authentication<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/s<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>none<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span>
+    
+      <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco - user access<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Access to Alfresco Repository WebScripts that require user authentication<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/s<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span>
+    
+      <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco-feed<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco Feed<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Alfresco Feed - supports basic HTTP authentication via the EndPointProxyServlet<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>http<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/s<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">basic-auth</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">basic-auth</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span>  
+                
+      <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco-api<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">parent-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">parent-id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco Public API - user access<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Access to Alfresco Repository Public API that require user authentication.
+           This makes use of the authentication that is provided by parent 'alfresco' endpoint.<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/api<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">remote</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Uncomment the following section if you are using Kerberos, or external SSO, or an HTTP load balancer.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"> <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Remote"</span>&gt;</span> 
+      <span class="hljs-tag">&lt;<span class="hljs-name">remote</span>&gt;</span> 
+        <span class="hljs-tag">&lt;<span class="hljs-name">ssl-config</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">keystore-path</span>&gt;</span>alfresco/web-extension/alfresco-system.p12<span class="hljs-tag">&lt;/<span class="hljs-name">keystore-path</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">keystore-type</span>&gt;</span>pkcs12<span class="hljs-tag">&lt;/<span class="hljs-name">keystore-type</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">keystore-password</span>&gt;</span> alfresco-system<span class="hljs-tag">&lt;/<span class="hljs-name">keystore-password</span>&gt;</span>
+    
+             <span class="hljs-tag">&lt;<span class="hljs-name">truststore-path</span>&gt;</span> alfresco/web-extension/ssl-truststore<span class="hljs-tag">&lt;/<span class="hljs-name">truststore-path</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">truststore-type</span>&gt;</span>JCEKS<span class="hljs-tag">&lt;/<span class="hljs-name">truststore-type</span>&gt;</span>
+             <span class="hljs-tag">&lt;<span class="hljs-name">truststore-password</span>&gt;</span>password<span class="hljs-tag">&lt;/<span class="hljs-name">truststore-password</span>&gt;</span>
+    
+             <span class="hljs-tag">&lt;<span class="hljs-name">verify-hostname</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">verify-hostname</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">ssl-config</span>&gt;</span>
+              
+         <span class="hljs-tag">&lt;<span class="hljs-name">connector</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfrescoCookie<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco Connector<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Connects to an Alfresco instance using cookie-based authentication<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">class</span>&gt;</span>org.alfresco.web.site.servlet.SlingshotAlfrescoConnector<span class="hljs-tag">&lt;/<span class="hljs-name">class</span>&gt;</span> 
+         <span class="hljs-tag">&lt;/<span class="hljs-name">connector</span>&gt;</span> 
+              
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco - user access<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Access to Alfresco Repository WebScripts that require user authentication<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>alfrescoCookie<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/wcs<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span> 
+            <span class="hljs-tag">&lt;<span class="hljs-name">external-auth</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">external-auth</span>&gt;</span> 
+         <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span> 
+                
+         <span class="hljs-tag">&lt;<span class="hljs-name">endpoint</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>alfresco-api<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">parent-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">parent-id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Alfresco Public API - user access<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Access to Alfresco Repository Public API that require user authentication.
+              This makes use of the authentication that is provided by parent 'alfresco' endpoint.<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">connector-id</span>&gt;</span>alfresco<span class="hljs-tag">&lt;/<span class="hljs-name">connector-id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">endpoint-url</span>&gt;</span>http://localhost:8080/alfresco/api<span class="hljs-tag">&lt;/<span class="hljs-name">endpoint-url</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">identity</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">identity</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">external-auth</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">external-auth</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">endpoint</span>&gt;</span> 
+      <span class="hljs-tag">&lt;/<span class="hljs-name">remote</span>&gt;</span> 
+   <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span> 
+</code></pre>
+</li>
+<li>
+<p>Replace all instances of 8080 with the required port number.</p>
+</li>
+<li>
+<p>Save the file.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="removing-persistent-cookies"><a class="is-hidden" data-header="H2" id="removing-persistent-cookies"></a>Removing persistent cookies<a class="button" href="#removing-persistent-cookies"></a></h2>
+<p>Use this information to turn off cookies that store a username after a session expires.</p>
+<p>By default, a cookie is stored that allows you to repopulate the user name after a user logs out, or the session expires. 
+Follow these instructions if you do not want this user name stored.</p>
+<ol>
+<li>
+<p>Open the following file: <code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code></p>
+</li>
+<li>
+<p>Set the <code>enableCookie</code> property to <code>false</code>.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Cookie"</span> <span class="hljs-attr">replace</span>=<span class="hljs-string">"true"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">cookie</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">enableCookie</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">enableCookie</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">cookie</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+    
+</code></pre>
+<p>and disable the login cookie:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"WebFramework"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">web-framework</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">defaults</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">login-cookies-enabled</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">login-cookies-enabled</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">defaults</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">web-framework</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Save the edited file.</p>
+</li>
+<li>
+<p>Restart Alfresco.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="enable-actions-when-using-smart-folders"><a class="is-hidden" data-header="H2" id="enable-actions-when-using-smart-folders"></a>Enable actions when using Smart Folders<a class="button" href="#enable-actions-when-using-smart-folders"></a></h2>
+<p>Share actions are disabled by default when using Smart Folders in Content Services.</p>
+<p>If you need to enable Share actions, these must be explicitly set in the following files:</p>
+<ul>
+<li><code>&lt;configRootShare&gt;/classes/alfresco/share-documentlibrary-config.xml</code>: these are Share standard defaults, do not modify them</li>
+<li><code>&lt;classpathRoot&gt;/alfresco/web-extension/share-config-custom.xml</code>: for standard Share actions</li>
+<li><code>&lt;classpathRoot&gt;/alfresco/web-extension/smartfolders-amp-actions-config.xml</code>: for custom module actions and Google Docs</li>
+</ul>
+<p>For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"100"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"document-download"</span> <span class="hljs-attr">appendEvaluators</span>=<span class="hljs-string">"true"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.action.DocumentEnableInSmartFolder<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span> 
+<span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span> 
+</code></pre>
+<p>In each file, you can find the new evaluators to enable actions in the <code>actionGroups</code> section:</p>
+<ul>
+<li><code>DocumentEnableInSmartFolder</code>: enable action for documents in a Smart Folder</li>
+<li><code>FolderEnableInSmartFolder</code>: enable action for folders in a Smart Folder</li>
+<li><code>SmartFolderEnable</code>: enable action for Smart Folders</li>
+<li><code>FolderAndSmartFolderEnable</code>: enable action for folders and Smart Folders</li>
+</ul>
+<p>Action limitations on Smart Folders include:</p>
+<ul>
+<li>Alfresco permissions apply when viewing objects in a Smart Folder (permissions on the object are required)</li>
+<li>Alfresco permissions apply when viewing a Smart Folder (permissions on the physical parent folder are required)</li>
+<li>Suppressed actions in Share: Comment, Like, Favorite</li>
+<li>Unsupported actions: Delete, Edit Properties, Unzip To, Sync, Locate To, Move, and Copy</li>
+<li>Rules can’t be used on a Smart Folder</li>
+<li>Permissions can’t be set on a Smart Folder</li>
+</ul>
+<h2 class="is-collected" data-originalid="enabling-external-users-panel"><a class="is-hidden" data-header="H2" id="enabling-external-users-panel"></a>Enabling External Users panel<a class="button" href="#enabling-external-users-panel"></a></h2>
+<p>The External Users panel is disabled by default in Alfresco Share. Use this information to enable this panel to add external users.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;/share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Add the following section to the <code>share-config-custom.xml</code> file.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Users"</span> <span class="hljs-attr">replace</span>=<span class="hljs-string">"true"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">enable-external-users-panel</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">enable-external-users-panel</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+</ol>
+<p>This implementation enables the External Users panel in the Share user interface.</p>
+<blockquote>
+<p><strong>Note:</strong> External users are a way for users without Administrator permissions to add a user to Content Services. When they accept the invite they will have the same access as a standard user, and will be counted against licensing.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="sharedoclib"><a class="is-hidden" data-header="H2" id="sharedoclib"></a>Share Document Library<a class="button" href="#sharedoclib"></a></h2>
+<p>The Share document library is a feature that gives full access to the Content Services repository.</p>
+<p>The default content structure for Share is based on sites, and this does not give full visibility of the content in the 
+repository. By enabling the document library configuration setting, you have access to multiple navigation options, for 
+example, folders and categories, tags, and filters. This feature also allows you to recreate and edit text files, 
+for example, within the Data Dictionary.</p>
+<p>It is possible to copy or move files to the document library without any repository permissions.</p>
+<p>The document library is accessed in Share through the <strong>Repository</strong>, <strong>My Files</strong>, and <strong>Shared Files</strong> links in the 
+header, and through the <strong>Document Library</strong> link in a site. These all kind different views of the complete content repository.</p>
+<h3 class="is-collected" data-originalid="configuring-the-repository-link"><a class="is-hidden" data-header="H3" id="configuring-the-repository-link"></a>Configuring the Repository link<a class="button" href="#configuring-the-repository-link"></a></h3>
+<p>It is possible to control the visibility of the <strong>Repository</strong> link in Share through configuration. Note the <strong>Repository</strong> 
+link is always visible to Administrators.</p>
+<ol>
+<li>
+<p>Load the file <code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code> into your favorite editor (assuming you are using the Tomcat application server).</p>
+</li>
+<li>
+<p>Locate the <code>Repository Library config</code> section:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">   <span class="hljs-comment">&lt;!-- Repository Library config section --&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"RepositoryLibrary"</span> <span class="hljs-attr">replace</span>=<span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-comment">&lt;!--
+         Root nodeRef or xpath expression for top-level folder.
+         e.g. alfresco://user/home, /app:company_home/st:sites/cm:site1
+         If using an xpath expression, ensure it is properly ISO9075 encoded here.
+      --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">root-node</span>&gt;</span>alfresco://company/home<span class="hljs-tag">&lt;/<span class="hljs-name">root-node</span>&gt;</span>
+    
+      <span class="hljs-tag">&lt;<span class="hljs-name">tree</span>&gt;</span>
+         <span class="hljs-comment">&lt;!--
+            Whether the folder Tree component should enumerate child folders or not.
+            This is a relatively expensive operation, so should be set to "false" for Repositories with broad folder structures.
+         --&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">evaluate-child-folders</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">evaluate-child-folders</span>&gt;</span>
+             
+         <span class="hljs-comment">&lt;!--
+            Optionally limit the number of folders shown in treeview throughout Share.
+         --&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">maximum-folder-count</span>&gt;</span>500<span class="hljs-tag">&lt;/<span class="hljs-name">maximum-folder-count</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">tree</span>&gt;</span>
+    
+      <span class="hljs-comment">&lt;!--
+         Whether the link to the Repository Library appears in the header component or not.
+      --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">visible</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">visible</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>The configuration that can make the <strong>Repository</strong> link visible or invisible for non-administrators is the following:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-tag">&lt;<span class="hljs-name">visible</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">visible</span>&gt;</span>                
+</code></pre>
+<p>Set to <code>true</code> to have the Repository link available to all users.</p>
+</li>
+<li>
+<p>Restart the Content Services server.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="configaspects"><a class="is-hidden" data-header="H3" id="configaspects"></a>Configuring aspects<a class="button" href="#configaspects"></a></h3>
+<p>Aspects can be configured in the file <code>./tomcat/webapps/share/WEB-INF/classes/alfresco/share-documentlibrary-config.xml</code>.</p>
+<p>Aspects can be added to any document in the repository. Examples of aspects include <code>taggable</code>, <code>exif</code>, and <code>versionable</code>. 
+There are many others. Each aspect can be configured as visible, hidden, addable, and removable.</p>
+<ol>
+<li>
+<p>Load the file <code>share-documentlibrary-config.xml</code> into your favorite editor.</p>
+</li>
+<li>
+<p>Search for the text “aspects”. You will find the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-comment">&lt;!--
+     Used by the "Manage Aspects" action and Rules pages
+
+     For custom aspects, remember to also add the relevant i18n string(s)
+        aspect.cm_myaspect=My Aspect
+  --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">aspects</span>&gt;</span>
+
+     <span class="hljs-comment">&lt;!--
+        Aspects that a user can see in UI.
+        Used by Rules, aspects are the listed aspects for rule's "has-aspect" action condition.
+     --&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">visible</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:generalclassifiable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:complianceable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:dublincore"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:effectivity"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:summarizable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:versionable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:templatable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:emailed"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"emailserver:aliasable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:taggable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"app:inlineeditable"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:geographic"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"exif:exif"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"audio:audio"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"cm:indexControl"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">aspect</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"dp:restrictable"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">visible</span>&gt;</span>
+
+     <span class="hljs-comment">&lt;!--
+        Aspects that a user can add in UI.
+        Used by Rules, aspects are the listed aspects for rule's "add-features" action.
+        Same as "visible" if left empty.
+     --&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">addable</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">addable</span>&gt;</span>
+
+     <span class="hljs-comment">&lt;!--
+        Aspects that a user can remove in UI.
+        Used by Rules, aspects are the listed aspects for rule's "remove-features" action.
+        Same as "visible" if left empty
+     --&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">removeable</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">removeable</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">aspects</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Modify the configuration of aspects as required.</p>
+</li>
+</ol>
+<p>You have seen how to configure aspects via the document library configuration file. You can also add similar 
+configurations to <code>share-config-custom.xml</code>.</p>
+<h3 class="is-collected" data-originalid="extending-the-alfresco-share-document-library"><a class="is-hidden" data-header="H3" id="extending-the-alfresco-share-document-library"></a>Extending the Alfresco Share Document Library<a class="button" href="#extending-the-alfresco-share-document-library"></a></h3>
+<p>Alfresco Share offers a number of extension points for the document library. </p>
+<p>This includes:</p>
+<ul>
+<li>Repository tier</li>
+<li>Web tier</li>
+<li>Status indicators</li>
+<li>Metadata templates</li>
+<li>Actions</li>
+<li>Client-side extension points</li>
+</ul>
+<p>This documentation also includes a <code>jsNode</code> client-side help object reference and a list of out-of-the-box evaluators.</p>
+<h4 class="is-collected" data-originalid="document-library-repository-tier"><a class="is-hidden" data-header="H4" id="document-library-repository-tier"></a>Document Library repository tier<a class="button" href="#document-library-repository-tier"></a></h4>
+<p>In order to preserve existing customizations and third party add-ons, a parallel set of data web scripts has been 
+developed to coexist with the previous data web scripts. These web scripts are located in the <code>remote-api</code> project and 
+have URLs starting with <code>/slingshot/doclib2/</code>.</p>
+<p>There are three extension points supported by the repository data web scripts.</p>
+<h5 class="is-collected" data-originalid="document-library-custom-response"><a class="is-hidden" data-header="H5" id="document-library-custom-response"></a>Document Library custom response<a class="button" href="#document-library-custom-response"></a></h5>
+<p>A custom response appears within the <code>metadata.custom</code> section of the JSON response. An example of a cleanly installed 
+service is the <code>vtiServer</code> configuration, defined within the slingshot-context.xml file.</p>
+<p>The <code>customResponses</code> property defines a map of JSON key to custom response bean within the 
+<code>SlingshotDocLibCustomerResponse</code> bean definition.</p>
+<p>Default <code>slingshotDocLibCustomResponse</code> bean configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"slingshotDocLibCustomResponse"</span>
+       <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseJavaScriptExtension"</span>
+       <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.jscript.SlingshotDocLibCustomResponse"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"extensionName"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>slingshotDocLib<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"&lt;b&gt;customResponses&lt;/b&gt;"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"vtiServer"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"doclibCustomVtiServer"</span>/&gt;</span>
+       <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The bean for returning the <strong>vtiServer</strong> configuration is defined as:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"doclibCustomVtiServer"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.jscript.app.VtiServerCustomResponse"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"scriptUtils"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"utilsScript"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"sysAdminParams"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"sysAdminParams"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"port"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${vti.server.external.port}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"host"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${vti.server.external.host}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The <code>VtiServerCustomResponse</code> class (which implements <code>CustomResponse</code>) returns a Serializable object (for example a <code>LinkedHashMap</code>) 
+that is serialized into the JSON response by the DocLib web scripts.</p>
+<p>This extension point is designed to return useful information that is not specific to any node, for example, the presence 
+of an optional module; whether a subsystem is active or not, etc.</p>
+<h5 class="is-collected" data-originalid="property-decorators"><a class="is-hidden" data-header="H5" id="property-decorators"></a>Property decorators<a class="button" href="#property-decorators"></a></h5>
+<p>The other place the data web scripts may be extended is via the property decorator extension mechanism.</p>
+<p>To add a new property decorator, the baseDecorator bean needs to be extended with the property decorator you wish to use. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"customPropertyDecorator"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseDecorator"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.jscript.app.UsernamePropertyDecorator"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"nodeService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"nodeService"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"personService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"PersonService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"propertyNames"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">set</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>ds:uploader<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">set</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>  
+</code></pre>
+<h5 class="is-collected" data-originalid="permissions-list"><a class="is-hidden" data-header="H5" id="permissions-list"></a>Permissions list<a class="button" href="#permissions-list"></a></h5>
+<p>The third place the data web script response can be extended is by using the list of permissions that are returned for 
+each node. These are defined by using the <code>userPermissions</code> property on the <code>applicationScriptUtils</code> bean. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"&lt;b&gt;userPermissions&lt;/b&gt;"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>CancelCheckOut<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>ChangePermissions<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>CreateChildren<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Delete<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span> 
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Write<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+</code></pre>
+<p>The default set of permissions should not be reduced without fully understanding the impact on actions, indicators, and 
+metadata evaluators already in use throughout Share.</p>
+<h4 class="is-collected" data-originalid="doclibconfig"><a class="is-hidden" data-header="H4" id="doclibconfig"></a>Document Library web tier<a class="button" href="#doclibconfig"></a></h4>
+<p>In versions of Alfresco Share previous to 4.0, the client-side JavaScript requested JSON data from the repository directly 
+by using the proxy servlet. From 4.0 onwards, there is a new data web script (at <code>/components/documentlibrary/data/</code>) that 
+requests data from the repository and processes the response based on a configurable set of evaluators before finally 
+returning JSON data to the browser.</p>
+<p>All configuration for, and evaluation of, Document Library status indicators, metadata templates, and actions is on the 
+web tier instead of split between the repository and the browser.</p>
+<h5 class="is-collected" data-originalid="web-tier-configuration-overview"><a class="is-hidden" data-header="H5" id="web-tier-configuration-overview"></a>Web tier configuration overview<a class="button" href="#web-tier-configuration-overview"></a></h5>
+<p>The individual action configuration files (for example <code>documentlist.get.config.xml</code>, <code>document-details.get.config.xml</code>) 
+have been removed and all actions are now defined within common configuration sections.</p>
+<p>The new or altered areas of configuration in <code>share-documentlibrary-config.xml</code> are:</p>
+<ul>
+<li><strong>DocumentLibrary</strong>
+<ul>
+<li>New <code>&lt;indicators&gt;</code> section for configuring status indicators</li>
+<li>New <code>&lt;metadata templates&gt;</code> for configuring the metadata displayed within the Document Library’s “browse” view</li>
+</ul>
+</li>
+<li><strong>DocLibActions</strong>
+<ul>
+<li><code>&lt;actions&gt;</code> section defining all available actions across the various Document Library view pages</li>
+<li><code>&lt;actionGroups&gt;</code> that define which (and in what order) actions are to appear on the Document Library pages</li>
+</ul>
+</li>
+<li><strong>DocLibCustom</strong>
+<ul>
+<li><code>&lt;dependencies&gt;</code> section for defining custom client-side functionality and stylesheets</li>
+</ul>
+</li>
+</ul>
+<p>The <code>slingshot-documentlibrary-context.xml</code> file contains all bean definitions for web tier evaluators.</p>
+<h5 class="is-collected" data-originalid="status-indicators"><a class="is-hidden" data-header="H5" id="status-indicators"></a>Status indicators<a class="button" href="#status-indicators"></a></h5>
+<p>Defined within the <code>DocumentLibrary</code> config section, status indicators are small icons 
+typically used to indicate the presence of a marker aspect, or whether a document is in a particular state, for example checked out for editing.</p>
+<p>(</p>
+<p>Indicator images by default are referenced by id: <code>/res/components/documentlibrary/indicators/{id}-16.png</code> unless the 
+name is overridden by the “icon” attribute. Tooltip labels are also defaulted by id: <code>status.{id}</code> and can be overridden 
+by the <code>label</code> attribute.</p>
+<p>The status indicators are located in the <code>&lt;indicators&gt;</code> config container element with the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">indicator</span> <span class="hljs-attr">id</span> (<span class="hljs-attr">index</span>) (<span class="hljs-attr">icon</span>) (<span class="hljs-attr">label</span>)&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">labelParam</span> <span class="hljs-attr">index</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">override</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">indicator</span>&gt;</span>
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>&lt;indicator&gt;</code>: Status indicator element with the following attributes:
+    <ul>
+<li><code>id</code>: Unique indicator id</li>
+<li><code>index</code>: Determines display order of this indicator</li>
+<li><code>icon</code>: Icon filename; if not specified, <code>id</code> is used</li>
+<li><code>label</code>: Tooltip i18 label; if not specified, <code>id</code> is used</li>
+</ul>
+</li>
+<li><code>&lt;evaluator&gt;</code>: Bean id of evaluator that determines the visibility of the image. The Evaluator extends <code>org.alfresco.web.evaluator.BaseEvaluator</code></li>
+<li><code>&lt;labelParam&gt;</code>: Allows placeholder values within i18n label to be replace at runtime with node properties. The value is the replacement string or dot notation path to a node property. The attribute is:
+    <ul>
+<li><code>index</code>: Index of placeholder value with i18n message.</li>
+</ul>
+</li>
+<li><code>&lt;override&gt;</code>: Allows this indicator to override (hide) other indicators that would otherwise be visible. The value is the id of another indicator to override.</li>
+</ul>
+<p><strong>Example config</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span>&gt;</span>
+...
+    <span class="hljs-tag">&lt;<span class="hljs-name">indicator</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"google-docs-locked"</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"10"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.indicator.googleDocsLocked<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">labelParam</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"0"</span>&gt;</span>{jsNode.properties.owner.displayName}<span class="hljs-tag">&lt;/<span class="hljs-name">labelParam</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">labelParam</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"1"</span>&gt;</span>{jsNode.properties.owner.userName}<span class="hljs-tag">&lt;/<span class="hljs-name">labelParam</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">override</span>&gt;</span>locked<span class="hljs-tag">&lt;/<span class="hljs-name">override</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">indicator</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>A note about the <code>labelParam</code> <code>value</code>: refactoring on the client-side (JavaScript code) means that a common helper object 
+is available for each node within the Document Library during the rendering cycle, namely <code>jsNode</code>. A full reference for 
+this new resource is in <a href="/content-services/6.0/develop/reference/share-document-library-ref/#jsnoderef">jsNode reference.</a></p>
+<h5 class="is-collected" data-originalid="metadata-templates"><a class="is-hidden" data-header="H5" id="metadata-templates"></a>Metadata templates<a class="button" href="#metadata-templates"></a></h5>
+<p>The metadata template refers to the section of the document “browse” page under the file name. This area can be customized 
+with node properties and/or by custom rendering functions.</p>
+<p></p>
+<p>In a clean install, there are two templates defined: the <code>default</code> (fallback) template and one used when rendering 
+working copies. These are both defined within <code>share-documentlibrary-config.xml</code> and can be extended or overridden as 
+required (by using <code>share-config-custom.xml</code>).</p>
+<p>The metadata templates are located in the <code>&lt;metadata-templates&gt;</code> config container element with the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">template</span> <span class="hljs-attr">id</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">id</span> (<span class="hljs-attr">index</span>) (<span class="hljs-attr">simpleView</span>) (<span class="hljs-attr">evaluator</span>) /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">override</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>&lt;template&gt;</code>: Template element with the following attribute:
+    <ul>
+<li><code>id</code>: Unique template id</li>
+</ul>
+</li>
+<li><code>&lt;evaluator&gt;</code>: Bean id of evaluator that determines whether the template is to be used for this node or not. The Evaluator extends <code>org.alfresco.web.evaluator.BaseEvaluator</code></li>
+<li><code>&lt;line&gt;</code>: Allows placeholder values within i18n label to be replace at runtime with node properties. The value refers either to a node property (such as <code>cm_description</code>) or a customer JavaScript renderer. To add a label in front of the property, add the label’s i18n messageId after the property value, separated by a space (such as {<code>cm_description details.description</code>}. The attributes are:
+    <ul>
+<li><code>id</code>: Id of the line within the template. Must be unique within this template.</li>
+<li><code>index</code>: Optional index for ordering the lines when rendering.</li>
+<li><code>view</code>: If set to “simple” or “detailed”, then this line will only be rendered when either the simple or detailed view is toggled on, respectively. Leave empty, or omit the attribute for both views.</li>
+<li><code>evaluator</code>: Optional evaluator to determine whether this line will be rendered for a node when using the template.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Example config</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocumentLibrary"</span>&gt;</span>
+...
+    <span class="hljs-tag">&lt;<span class="hljs-name">template</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"isPhoto"</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.metadata.hasExif<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"10"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"date"</span> <span class="hljs-attr">view</span>=<span class="hljs-string">"detailed"</span>&gt;</span>{date}{size}<span class="hljs-tag">&lt;/<span class="hljs-name">line</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"20"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"exposure"</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"evaluator.doclib.metadata.hasExposure"</span>&gt;</span>
+          {exposure exif.label.exposure}
+       <span class="hljs-tag">&lt;/<span class="hljs-name">line</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"30"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"description"</span> <span class="hljs-attr">view</span>=<span class="hljs-string">"detailed"</span>&gt;</span>{description}<span class="hljs-tag">&lt;/<span class="hljs-name">line</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"40"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"social"</span> <span class="hljs-attr">view</span>=<span class="hljs-string">"detailed"</span>&gt;</span>{social}<span class="hljs-tag">&lt;/<span class="hljs-name">line</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p><strong>Custom JavaScript renderers</strong></p>
+<p>A renderer can either be a simple property value, or use a custom JavaScript renderer. To register a custom renderer, 
+fire a Bubbling (global) event, passing-in the renderer id and the rendering function:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">if</span> (Alfresco.DocumentList)
+{
+    YAHOO.Bubbling.fire(<span class="hljs-string">"registerRenderer"</span>,
+    {
+        <span class="hljs-attr">propertyName</span>: <span class="hljs-string">"renderer id"</span>,
+        <span class="hljs-attr">renderer</span>: <span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params">record, label</span>)
+        </span>{
+           <span class="hljs-keyword">return</span> <span class="hljs-string">"..."</span>;
+        }
+    });
+}
+</code></pre>
+<p>The rendering function should return property escaped HTML.</p>
+<h5 class="is-collected" data-originalid="actions"><a class="is-hidden" data-header="H5" id="actions"></a>Actions<a class="button" href="#actions"></a></h5>
+<p>Actions are defined globally in the <code>share-documentlibrary-config.xml</code> file, in the <code>DocLibActions</code> config section. 
+This means they can be overridden and extended by using a <code>share-config-custom.xml</code> file. These customizations can be 
+by using the AMP, JAR or web-extension folder mechanism, or a mixture of all three.</p>
+<p>Actions are also now grouped by view type instead of node “state”.</p>
+<p></p>
+<p>The actions are located in the <code>&lt;actions&gt;</code> config container element with the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span> <span class="hljs-attr">type</span> (<span class="hljs-attr">icon</span>) <span class="hljs-attr">label</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">param</span> <span class="hljs-attr">name</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> <span class="hljs-attr">negate</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">permissions</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">permissions</span> <span class="hljs-attr">allow</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">permissions</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">override</span> /&gt;</span>    
+<span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>        
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>&lt;action&gt;</code>: Action config container element with the following attributes:
+    <ul>
+<li><code>id</code>: Unique action id</li>
+<li><code>type</code>: Action type. Javascript, link, and pagelink are supported</li>
+<li><code>icon</code>: Optionally, override the icon name. If not set, the ID is used</li>
+<li><code>label</code>: The action’s i18n message ID</li>
+</ul>
+</li>
+<li><code>&lt;param&gt;</code>: Action parameter elements with the following attribute:
+    <ul>
+<li><code>name</code>: Parameter name</li>
+</ul>
+</li>
+<li><code>&lt;evaluator&gt;</code>: Bean ID of evaluator that determines whether the action is valid for this node or not. Evaluator extends <code>org.alfresco.web.evaluator.BaseEvaluator</code> and contains the following attribute:
+    <ul>
+<li><code>negate</code>: If set to <code>true</code>, the output of the evaluator is inverted.</li>
+</ul>
+</li>
+<li><code>&lt;permissions&gt;</code>: Permission config container element.</li>
+<li><code>&lt;permission&gt;</code>: List of permissions required for the actions, as defined in the <code>applicationScriptUtils</code> bean config with the following attributes:
+    <ul>
+<li><code>allow</code>: If the permission specifies, the action is allowed.</li>
+<li><code>deny</code>: If the permission specifies, the action is hidden.</li>
+<li>Only one of the “allow” or “deny” permissions can be specified</li>
+</ul>
+</li>
+<li><code>&lt;override&gt;</code>: If this action should override the visibility of other actions, they are specified using this element.</li>
+</ul>
+<p><strong>Example config</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibActions"</span>&gt;</span>
+...
+    <span class="hljs-comment">&lt;!-- Inline edit --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"document-inline-edit"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"pagelink"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"actions.document.inline-edit"</span>&gt;</span>   
+       <span class="hljs-tag">&lt;<span class="hljs-name">param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"page"</span>&gt;</span>inline-edit?nodeRef={node.nodeRef}<span class="hljs-tag">&lt;/<span class="hljs-name">param</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">permissions</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">permission</span> <span class="hljs-attr">allow</span>=<span class="hljs-string">"true"</span>&gt;</span>Write<span class="hljs-tag">&lt;/<span class="hljs-name">permission</span>&gt;</span>   
+       <span class="hljs-tag">&lt;/<span class="hljs-name">permissions</span>&gt;</span>  
+       <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.action.inlineEdit<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-comment">&lt;!-- Checkin from Google Docs --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibActions"</span>&gt;</span>
+...
+    <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"document-checkin-from-googledocs"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"javascript"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"actions.document.checkin-google"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"function"</span>&gt;</span>onActionCheckinFromGoogleDocs<span class="hljs-tag">&lt;/<span class="hljs-name">param</span>&gt;</span>  
+         <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.action.googleDocsCheckIn<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>  
+         <span class="hljs-tag">&lt;<span class="hljs-name">override</span>&gt;</span>document-checkout-to-googledocs<span class="hljs-tag">&lt;/<span class="hljs-name">override</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>An action can be disabled across the whole application using the following configuration. 
+For example the following config removes the “Upload New Version” action from users.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibActions"</span>&gt;</span>
+...
+   <span class="hljs-tag">&lt;<span class="hljs-name">actions</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"document-upload-new-version"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span>&gt;</span>evaluator.doclib.action.disableAction<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">actions</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>Add an evaluator, used on an out-of-the-box action:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibActions"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">actions</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"document-publish"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">evaluator</span> <span class="hljs-attr">negate</span>=<span class="hljs-string">"true"</span>&gt;</span>wcmqs.evaluator.doclib.action.isWebsiteContainerType<span class="hljs-tag">&lt;/<span class="hljs-name">evaluator</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">action</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">actions</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<h5 class="is-collected" data-originalid="action-groups"><a class="is-hidden" data-header="H5" id="action-groups"></a>Action groups<a class="button" href="#action-groups"></a></h5>
+<p>Actions are grouped using the <code>actionGroup</code> elements. The type of node and also the view currently in use determines 
+the actual group used. The group is calculated by the <code>calculateActionGroupId()</code> function in <code>surf-doclist.lib.js</code> and is 
+designed to be overridden if many new and/or altered actions are required.</p>
+<p>The action groups defined in a default installation are:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Action Group ID</th>
+<th>Default Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>document-browse</td>
+<td>Documents on the browse page</td>
+</tr>
+<tr>
+<td>document-details</td>
+<td>Document on the document details page</td>
+</tr>
+<tr>
+<td>folder-browse</td>
+<td>Folders on the browse page</td>
+</tr>
+<tr>
+<td>folder-details</td>
+<td>Folders on the folder details page</td>
+</tr>
+<tr>
+<td>document-link-browse</td>
+<td>Links to documents on the browse page</td>
+</tr>
+<tr>
+<td>document-link-details</td>
+<td>Links to folders on the document details page</td>
+</tr>
+<tr>
+<td>folder-link-browse</td>
+<td>Links to folders on the browse page</td>
+</tr>
+<tr>
+<td>folder-link-details</td>
+<td>Links to folders on the folder details page</td>
+</tr>
+</tbody>
+</table></div>
+<p>The action groups are located in the <code>&lt;actionGroups&gt;</code> config container element with the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">actionGroup</span> <span class="hljs-attr">id</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">action</span> /&gt;</span>  
+<span class="hljs-tag">&lt;/<span class="hljs-name">actionGroup</span>&gt;</span>
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>&lt;actionGroup&gt;</code>: Action group config container element with the following attribute:
+    <ul>
+<li><code>id</code>: Unique action group ID</li>
+</ul>
+</li>
+<li><code>&lt;action&gt;</code>: Action element with the following mandatory attribute:
+    <ul>
+<li><code>id</code>: Reference to action as defined in <code>&lt;actions&gt;</code> config section</li>
+</ul>
+</li>
+</ul>
+<p>Other actions properties can be overridden here, although it is recommended from a maintenance view to only override 
+“simple” properties like the icon and label. These make it possible to reuse an action with document-biased icon and 
+label to be used for folders.</p>
+<p><strong>Example config</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibActions"</span>&gt;</span>
+...
+    <span class="hljs-tag">&lt;<span class="hljs-name">actionGroup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"folder-browse"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"100"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"folder-view-details"</span> /&gt;</span>  
+        <span class="hljs-tag">&lt;<span class="hljs-name">action</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"110"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"folder-edit-properties"</span> <span class="hljs-attr">icon</span>=<span class="hljs-string">"folder-edit-properties"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label="actions.folder.edit-metadata"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">actionGroup</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>        
+</code></pre>
+<h5 class="is-collected" data-originalid="custom-client-extensions"><a class="is-hidden" data-header="H5" id="custom-client-extensions"></a>Custom client extensions<a class="button" href="#custom-client-extensions"></a></h5>
+<p>The <code>DocLibCustom</code> config section is where dependencies on custom client-side assets can be defined. These are defined 
+in exactly the same way as for custom Forms dependencies.</p>
+<p>The client-side dependencies are located in the <code>&lt;dependencies&gt;</code> config container element with the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">css</span> <span class="hljs-attr">src</span> /&gt;</span>  
+<span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span> /&gt;</span>        
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>&lt;css&gt;</code>: Stylesheet dependencies element with the following attribute:
+    <ul>
+<li><code>src</code>: Path to the css file, relative to the <code>/res</code> servlet</li>
+</ul>
+</li>
+<li><code>&lt;js&gt;</code>: JavaScript dependencies element with the following attribute:
+    <ul>
+<li><code>src</code>: Path to the js file, relative to the <code>/res</code> servlet</li>
+</ul>
+</li>
+</ul>
+<p>Other actions properties can be overridden here, although it is recommended from a maintenance point of view to only 
+override “simple” properties like the icon and label. These make it possible to reuse an action with document-biased 
+icon and label to be used for folders.</p>
+<p><strong>Example config</strong></p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"DocLibCustom"</span>&gt;</span>   
+    <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">css</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"/custom/my-customization.css"</span> /&gt;</span>  
+        <span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"/custom/my-customization.js"</span> /&gt;</span> 
+    <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<h4 class="is-collected" data-originalid="client-side-template-and-action-extensions"><a class="is-hidden" data-header="H4" id="client-side-template-and-action-extensions"></a>Client-side template and action extensions<a class="button" href="#client-side-template-and-action-extensions"></a></h4>
+<p>Two global events are available to make it easier to add new metadata template renderers and client-side action handlers.</p>
+<h5 class="is-collected" data-originalid="metadata-template-renderer"><a class="is-hidden" data-header="H5" id="metadata-template-renderer"></a>Metadata template renderer<a class="button" href="#metadata-template-renderer"></a></h5>
+<p>Custom client renderers are registered with the Document Library using the new <code>registerRenderer</code> Bubbling event.</p>
+<p>Ensure the client-side assets are loaded onto the page using the <code>DocLibCustom</code> / dependencies configuration section.</p>
+<p>Using the example to add a new EXIF metadata renderer to produce the output as follows.</p>
+<p></p>
+<p>Giving the renderer an <code>id</code> of exposure also extends the metadata templates using a custom line config:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">line</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"20"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"exposure"</span>&gt;</span>{exposure exif.label.exposure}<span class="hljs-tag">&lt;/<span class="hljs-name">line</span>&gt;</span>
+</code></pre>
+<p>The JavaScript to register the custom renderer is then as follows. Note the event name, the event property names and 
+where the custom renderer id is specified.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">YAHOO.Bubbling.fire(<span class="hljs-string">"registerRenderer"</span>,
+{
+  <span class="hljs-attr">propertyName</span>: <span class="hljs-string">"exposure"</span>,
+  <span class="hljs-attr">renderer</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">exif_renderer</span>(<span class="hljs-params">record, label</span>)
+  </span>{      
+  ...      
+     return html;
+  }
+  });
+</code></pre>
+<p>See <a href="/content-services/6.0/develop/reference/share-document-library-ref/#exifrendref">EXIF renderer source code</a> for the complete source for this example.</p>
+<h5 class="is-collected" data-originalid="custom-action-handler"><a class="is-hidden" data-header="H5" id="custom-action-handler"></a>Custom action handler<a class="button" href="#custom-action-handler"></a></h5>
+<p>In a very similar way to metadata renderers, new client-side actions are registered using the <strong>registerAction</strong> 
+Bubbling event message.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">YAHOO.Bubbling.fire(<span class="hljs-string">"**registerAction**"</span>,
+{   
+  <span class="hljs-attr">actionName</span>: <span class="hljs-string">"onActionPreviewWebAsset"</span>,
+  <span class="hljs-attr">fn</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">WCMQS_onActionPreviewWebAsset</span>(<span class="hljs-params">record</span>)
+  </span>{      
+  ...      
+  }
+});
+</code></pre>
+<h4 class="is-collected" data-originalid="customizedoclibviews"><a class="is-hidden" data-header="H4" id="customizedoclibviews"></a>Customizing document library views<a class="button" href="#customizedoclibviews"></a></h4>
+<p>Within the document library it is possible to select from a number of views. It is also possible to add custom views to 
+the document library through configuration in the <code>share-documentlibrary-config.xml</code> file.</p>
+<p>When browsing content in the document library it is possible to select from a variety of views including:</p>
+<ul>
+<li>Simple</li>
+<li>Detailed</li>
+<li>Gallery</li>
+<li>Filmstrip</li>
+<li>Table</li>
+<li>Audio</li>
+<li>Media</li>
+</ul>
+<p>These views are selected from the <strong>Options</strong> button.</p>
+<p>The <code>share-documentlibrary-config.xml</code> file controls what views will be available as options when browsing the 
+Document Library, My Files, Shared Files, and repository pages. It is also possible to use a module that provides 
+evaluated configuration to have the options change based on criteria such as site name, site preset, user group, and so on.</p>
+<p>It is possible to customize these views, and also add additional view types through configuration in the 
+<code>share-documentlibrary-config.xml</code> file. These views are also present in the My Files, Shared Files and repository pages.</p>
+<p>The views are rendered by view renderers, which have various attributes and also a block of configuration (in JSON) 
+associated with them. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">view-renderer</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"email"</span> <span class="hljs-attr">iconClass</span>=<span class="hljs-string">"table"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"button.view.email"</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"50"</span> <span class="hljs-attr">widget</span>=<span class="hljs-string">"Alfresco.DocumentListTableViewRenderer"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-detailed.js"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-table.js"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">css</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-table.css"</span> /&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">json-config</span>&gt;</span>
+        {
+           "actions": {
+              "show": "true"
+           },
+           "indicators": {
+              "show": "true"
+           },
+           "selector": {
+              "show": "true"
+           },
+           "thumbnail": {
+              "show": "false"
+           },
+           "propertyColumns": [
+              {
+                 "property": "cm:originator",
+                 "label": "table.email.label.originator",
+                 "link": "true"
+              },
+              {
+                 "property": "cm:subjectline",
+                 "label": "table.email.label.subjectline",
+                 "link": "true"
+              },
+              {
+                 "property": "cm:sentdate",
+                 "label": "table.email.label.sentdate"
+              },
+              {
+                 "property": "cm:addressee",
+                 "label": "table.email.label.addressee"
+              },
+              {
+                 "property": "cm:addressees",
+                 "label": "table.email.label.addressees"
+              },
+              {
+                 "property": "cm:attachments",
+                 "label": "table.email.label.attachments"
+              }
+           ]
+        }
+     <span class="hljs-tag">&lt;/<span class="hljs-name">json-config</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">view-renderer</span>&gt;</span>  
+</code></pre>
+<p>The following snippet shows a custom simplified view called “minimalist”:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">    <span class="hljs-tag">&lt;<span class="hljs-name">view-renderer</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"minimalist"</span> <span class="hljs-attr">iconClass</span>=<span class="hljs-string">"table"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"button.view.minimalist"</span> <span class="hljs-attr">index</span>=<span class="hljs-string">"60"</span> <span class="hljs-attr">widget</span>=<span class="hljs-string">"Alfresco.DocumentListTableViewRenderer"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-simple.js"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">js</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-table.js"</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">css</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"components/documentlibrary/documentlist-view-table.css"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">json-config</span>&gt;</span>
+        {
+           "actions": {
+              "show": "false"
+           },
+           "indicators": {
+              "show": "false"
+           },
+           "selector": {
+              "show": "true"
+           },
+           "thumbnail": {
+              "show": "false"
+           },
+           "propertyColumns": [
+              {
+                 "property": "cm:name",
+                 "label": "table.minimalist.label.name",
+                 "link": "true"
+              }
+           ]
+        }
+      <span class="hljs-tag">&lt;/<span class="hljs-name">json-config</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">view-renderer</span>&gt;</span>      
+</code></pre>
+<p>Note that the value of labels such as <code>table.minimalist.label.name</code> are set in properties files, so that multiple 
+translations can be provided.</p>
+<p>The minimalist custom view uses the Table View renderer.</p>
+<p>There are four columns that are always present in the table, which can be hidden if required:</p>
+<ul>
+<li>actions: the menu of actions that can be performed on the document</li>
+<li>indicators: the set of icons that visually communicate information about the document</li>
+<li>selector: the check box to use when selecting multiple documents</li>
+<li>thumbnail: the thumbnail-sized preview of the document</li>
+</ul>
+<p>All other columns must be defined in the <code>propertyColumns</code> array. The property attribute can be set to either a document 
+property, such as <code>cm:name</code> or a metadata template renderer such as <code>size</code>, <code>tags</code> or <code>date</code>.</p>
+<h2 class="is-collected" data-originalid="sharethemeconfig"><a class="is-hidden" data-header="H2" id="sharethemeconfig"></a>Share themes<a class="button" href="#sharethemeconfig"></a></h2>
+<p>When you run Share, the look and feel is set by a default theme. Use this information to select one of the alternative 
+themes available in Share, and also how to create and use your own themes for corporate branding.</p>
+<p>Share themes consist of a directory containing a CSS and images files, and they can be located in the theme directory 
+(<code>&lt;TOMCAT_HOME&gt;/webapps/share/WEB-INF/classes/alfresco/site-data/themes</code>). The default theme is called default.xml.</p>
+<p>The following themes are available:</p>
+<ul>
+<li>Blue theme (default)</li>
+<li>Light theme</li>
+<li>Yellow theme</li>
+<li>Green theme</li>
+<li>High contrast black</li>
+<li>Google Docs theme</li>
+</ul>
+<p>The default theme, which comprises the CSS and image assets used across all pages, displays in a new installation.</p>
+<p>You can also create your own themes. Take a look at the <a href="/content-services/6.0/develop/share-ext-points/share-themes/">Share Theme Extension Point</a> 
+and the <a href="/content-services/6.0/tutorial/share/style/#addcustomtheme">Adding a custom Share Theme</a> tutorial.</p>
+<h3 class="is-collected" data-originalid="selecting-share-themes"><a class="is-hidden" data-header="H3" id="selecting-share-themes"></a>Selecting Share themes<a class="button" href="#selecting-share-themes"></a></h3>
+<p>Only an Administrator user can select the Share theme. Any change to the theme will affect all users of the 
+Content Services instance from the next time that they log in or from a browser refresh.</p>
+<p>The available themes are installed in the <code>&lt;configRootShare&gt;/classes/alfresco/site-data/themes</code> directory.</p>
+<ol>
+<li>
+<p>On the toolbar, select the <strong>Admin Tools</strong> menu option and click <strong>Application</strong> in the Tools list.</p>
+<p>The Options page appears.</p>
+</li>
+<li>
+<p>Select the required theme from the menu:</p>
+<ul>
+<li><strong>Green Theme</strong></li>
+<li><strong>Yellow Theme</strong></li>
+<li><strong>High Contrast Theme</strong></li>
+<li><strong>Default Theme</strong></li>
+<li><strong>Google Docs Theme</strong></li>
+</ul>
+</li>
+<li>
+<p>Click <strong>Apply</strong>.</p>
+</li>
+</ol>
+<p>The new theme displays in Share. The new theme persists across sessions.</p>
+<h3 class="is-collected" data-originalid="editing-a-share-theme"><a class="is-hidden" data-header="H3" id="editing-a-share-theme"></a>Editing a Share theme<a class="button" href="#editing-a-share-theme"></a></h3>
+<p>A theme consists of some CSS files, an image directory, and a directory for assets for YUI. To create a new look, 
+change the presentation.css file and, if required, replace or add images to the <code>/images</code> directory.</p>
+<ol>
+<li>
+<p>Open the <code>presentation.css</code> file.</p>
+</li>
+<li>
+<p>Locate the properties at the end of the <code>presentation.css</code> file.</p>
+</li>
+<li>
+<p>Edit the following four properties:</p>
+<ol>
+<li><code>color</code></li>
+<li><code>background</code></li>
+<li><code>background-color</code></li>
+<li><code>border</code></li>
+</ol>
+<p>Any change to these properties will change the theme.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">/ Theme colors /
+.theme-color-1,
+a.theme-color-1,
+a.theme-color-1:visited,
+a.theme-color-1:hover
+{
+   color: #6CA5CE;
+}
+    
+.theme-color-2,
+a.theme-color-2,
+a.theme-color-2:visited,
+a.theme-color-2:hover
+{
+   color: #038603;
+}
+    
+.theme-color-3,
+a.theme-color-3,
+a.theme-color-3:visited,
+a.theme-color-3:hover
+{
+   color: #C7DBEB;
+}
+    
+.theme-color-4,
+a.theme-color-4,
+a.theme-color-4:visited,
+a.theme-color-4:hover
+{
+   color: #0D3B57;
+}
+    
+/ Theme background colors /
+ .theme-bg-color-1,
+div.theme-bg-color-1
+{
+   background-color: #6CA5CE;
+}
+    
+ .theme-bg-color-2,
+div.theme-bg-color-2
+{
+   background-color: #fffbdd;
+}
+    
+ .theme-bg-color-3,
+div.theme-bg-color-3
+{
+   background-color: #DEE8ED;
+}
+    
+ .theme-bg-color-4,
+div.theme-bg-color-4
+{
+   background-color: #EBEFF1;
+}
+    
+.theme-bg-color-5,
+div.theme-bg-color-5
+{
+   background-color: #2B6EB5;
+}
+    
+ .theme-bg-1
+{
+   / background-image: url(images/navbar-bg.png); /
+}
+    
+ .theme-bg-2
+{
+   / background-image: url(images/navbar-bg-2.png); /
+}
+    
+ / Theme border type/colors /
+ .theme-border-1
+{
+   border-color: #457f63;
+   border-style: dotted;
+}
+    
+ .theme-border-2
+{
+   border-color: #2B6EB5;
+}
+</code></pre>
+</li>
+<li>
+<p>Locate the <code>YUI Theme Changes</code> section.</p>
+<p>This section allows changes to the YUI components.</p>
+</li>
+<li>
+<p>Edit the properties in this section to change the theme.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="shareformsconfig"><a class="is-hidden" data-header="H2" id="shareformsconfig"></a>Share Forms<a class="button" href="#shareformsconfig"></a></h2>
+<p>Alfresco Share presents data view and entry forms throughout its user interface, which are built on the Surf framework. 
+This framework provides a convention for implementing forms.</p>
+<p>Content Services uses only one configuration syntax and one set of UI controls for forms throughout.</p>
+<h3 class="is-collected" data-originalid="use-of-forms-in-share"><a class="is-hidden" data-header="H3" id="use-of-forms-in-share"></a>Use of forms in Share<a class="button" href="#use-of-forms-in-share"></a></h3>
+<p>Forms are used in the <strong>View Metadata</strong> and <strong>Edit Metadata</strong> pages within Share.</p>
+<p>The following screen shot shows the form component on the <strong>Edit Metadata</strong> page:</p>
+<p></p>
+<p>The content of the form is completely driven from configuration custom types, custom aspects. Their properties and 
+associations can be displayed.</p>
+<h3 class="is-collected" data-originalid="forms-architecture"><a class="is-hidden" data-header="H3" id="forms-architecture"></a>Forms architecture<a class="button" href="#forms-architecture"></a></h3>
+<p>The forms engine consists of four major parts; the form service, form component, form configuration, and the JavaScript 
+for UI component (which includes the forms runtime).</p>
+<p>The following diagram shows a high-level architecture diagram of the forms engine.</p>
+<p></p>
+<p>The forms runtime is responsible for the execution of a form. It manages all input, validation (client or call-back), 
+events, submission, and it consists of a small, lightweight JavaScript library. An unobtrusive JavaScript pattern is used, 
+where behavior is added to the HTML form elements when the page loads. The forms runtime provides the following capabilities:</p>
+<ul>
+<li>Mandatory property handling</li>
+<li>Validation (enforceable at submission, as the user types or when a field loses focus), which includes:
+    <ul>
+<li>Regular expression matching</li>
+<li>String length</li>
+<li>Email address</li>
+<li>Is number</li>
+<li>Numeric range</li>
+<li>Date range</li>
+<li>List of values</li>
+</ul>
+</li>
+<li>Repeating fields (for handling multi-valued properties)</li>
+</ul>
+<h3 class="is-collected" data-originalid="forms-event-sequence"><a class="is-hidden" data-header="H3" id="forms-event-sequence"></a>Forms event sequence<a class="button" href="#forms-event-sequence"></a></h3>
+<p>When a request is made to a page containing the form component, the following sequence of events occurs.</p>
+<ol>
+<li>The form component looks up the form configuration for the item being requested.</li>
+<li>The form component retrieves the list of fields to display (if any) and requests a form definition for those fields and the item from the form service by using its REST API.</li>
+<li>The form service looks for a form processor that can process the kind of item.</li>
+<li>The form processor is asked to generate a form definition.</li>
+<li>The form processor executes any registered filters before and after the main processing.</li>
+<li>The REST API takes the result from the form processor/form service and constructs the form definition JSON response.</li>
+<li>The form component receives the result from the form service and combines it with the form configuration to produce the form UI model.</li>
+<li>The form component FreeMarker template iterates around the fields and includes the relevant controls.</li>
+<li>The form component FreeMarker template instantiates the FormUI JavaScript component.</li>
+<li>The FormUI JavaScript instantiates the forms runtime and registers all validation handlers.</li>
+</ol>
+<p>For a description of the available form controls, refer to <a href="/content-services/6.0/develop/reference/share-document-library-ref/#formref">Forms reference</a>.</p>
+<p>At this point, the form is ready for the user to interact. When the user interacts with the form, the forms runtime constantly checks the validation rules enabling and disabling the <strong>Submit</strong> button appropriately. When the user submits the form, the following sequence of events occurs.</p>
+<ol>
+<li>The browser submits the form by calling the REST API.</li>
+<li>The form service looks for a form processor that can process the kind of item.</li>
+<li>The form processor is asked to persist the form data.</li>
+<li>The form processor executes any registered filters before and after the main processing.</li>
+<li>The REST API takes the result from the form processor/form service and constructs the JSON response.</li>
+<li>The browser receives the response and processes it appropriately.</li>
+</ol>
+<h3 class="is-collected" data-originalid="configuring-forms"><a class="is-hidden" data-header="H3" id="configuring-forms"></a>Configuring forms<a class="button" href="#configuring-forms"></a></h3>
+<p>Forms can be configured through the <code>share-config-custom.xml</code> file.</p>
+<p>The default forms configuration is specified in the <code>./tomcat/webapps/share/WEB-INF/classes/alfresco/share-form-config.xml</code> 
+file. This file contains all the default controls and constraint handlers for the content model and the form configuration 
+for the <code>cm:content</code>and <code>cm:folder</code> types. This file also contains an example of configuring the <code>cm:content</code> type.</p>
+<blockquote>
+<p><strong>Note:</strong> You should apply all your forms customizations to a custom configuration file. To configure forms for the Share application, use the custom configuration file named <code>share-config-custom.xml</code>.</p>
+</blockquote>
+<p>There are a number of files involved in form configuration, but generally you should add your configurations to a custom 
+configuration file. The default configuration files are listed here so that you can see the range of configurations available:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>form-config.xml</td>
+<td>Default form configuration file</td>
+</tr>
+<tr>
+<td>share-form-config.xml</td>
+<td>Default forms for content and folder creation, edit and search</td>
+</tr>
+<tr>
+<td>share-datalist-form-config.xml</td>
+<td>Forms for the built-in datalists</td>
+</tr>
+<tr>
+<td>share-workflow-form-config.xml</td>
+<td>Core workflow forms and built-in workflows</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>CAUTION: Avoid editing the default configuration files directly.</p>
+</blockquote>
+<ol>
+<li>Open the ./tomcat/shared/classes/alfresco/<web-extension>/share-config-custom.xml file.</web-extension></li>
+<li>Modify the forms configuration settings using the XML configuration syntax.</li>
+</ol>
+<h3 class="is-collected" data-originalid="customizeformcontrols"><a class="is-hidden" data-header="H3" id="customizeformcontrols"></a>Customizing forms controls<a class="button" href="#customizeformcontrols"></a></h3>
+<p>One of the most common customizations is to add new controls. A control is the label for a field and the interface that 
+the user interacts with for setting the value of the field.</p>
+<p>A control is a FreeMarker template snippet that includes the markup to define the control. The model for the template 
+includes the field and form being generated, represented by a <code>field</code> and <code>form</code> object, respectively. The following 
+snippet shows the structure of the <code>field</code> object, using the <code>cm:name</code> property as an example:</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{
+   kind : <span class="hljs-string">"field"</span>,
+   id : <span class="hljs-string">"prop_cm_name"</span>,
+   configName : <span class="hljs-string">"cm:name"</span>,
+   name : <span class="hljs-string">"prop_cm_name"</span>,
+   dataType : <span class="hljs-string">"d:text"</span>,
+   type : <span class="hljs-string">"property"</span>,
+   label : <span class="hljs-string">"Name"</span>,
+   description : <span class="hljs-string">"Name"</span>,
+   mandatory : <span class="hljs-literal">true</span>
+   disabled : <span class="hljs-literal">false</span>,
+   repeating : <span class="hljs-literal">false</span>,        
+   dataKeyName : <span class="hljs-string">"prop_cm_name"</span>,
+   value : <span class="hljs-string">"plain-content.txt"</span>,
+   control:
+   {
+      params: {},
+      template : <span class="hljs-string">"controls/textfield.ftl"</span>
+   }
+}
+</code></pre>
+<p>Although the <code>id</code> property provides a unique identifier for the field, it is only scoped to the current form. If there 
+are multiple forms on the page containing the same field, this identifier will not be unique. The model property 
+<code>fieldHtmlId</code> should be used as the identifier for the control, as this is guaranteed to be unique for the page.</p>
+<p>The state of the <code>disabled</code> property must always be adhered to when implementing controls as this is driven from the 
+field definition returned from the <code>FormService</code> and from the <code>read-only</code> attribute in the form configuration. If the 
+<code>disabled</code> property is set to true, the control should never allow the value to be edited.</p>
+<p>The control is also responsible for rendering an appropriate UI representation for the mode the form is currently in. 
+The form mode can be retrieved from the <code>form.mode</code> property. A pattern used by most the out-of-the-box controls is shown:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.mode</span> == <span class="hljs-string">"view"</span>&gt;</span>
+   // view representation goes here...
+<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+   // edit and create representation goes here...
+<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+</code></pre>
+<p>The final rule for controls is that they must supply the field current value in a DOM element that has a <code>value</code> 
+property and the <code>id</code> property set to the value of <code>fieldHtmlId</code> FreeMarker variable.</p>
+<p>For advanced controls, that is, association, date, period, and so on, this usually requires a hidden <code>form</code> field.</p>
+<h3 class="is-collected" data-originalid="customizing-the-validation-handler"><a class="is-hidden" data-header="H3" id="customizing-the-validation-handler"></a>Customizing the validation handler<a class="button" href="#customizing-the-validation-handler"></a></h3>
+<p>A validation handler is a small JavaScript function that gets called by the forms runtime when a field value needs to 
+be validated.</p>
+<p>The JavaScript function signature for a validation handler looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">/**
+ * Validation handler for a field.
+ * 
+ * <span class="hljs-doctag">@param </span>field {object} The element representing the field the validation is for
+ * <span class="hljs-doctag">@param </span>args {object} Object containing arguments for the handler
+ * <span class="hljs-doctag">@param </span>event {object} The event that caused this handler to be called, maybe null
+ * <span class="hljs-doctag">@param </span>form {object} The forms runtime class instance the field is being managed by
+ * <span class="hljs-doctag">@param </span>silent {boolean} Determines whether the user should be informed upon failure
+ * <span class="hljs-doctag">@param </span>message {string} Message to display when validation fails, maybe null
+ * <span class="hljs-doctag">@static</span>
+ */</span>
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">handler</span>-<span class="hljs-title">name</span>(<span class="hljs-params">field, args, event, form, silent, message</span>)   
+</span></code></pre>
+<p>The built in “mandatory” validation handler is defined as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">Alfresco.forms.validation.mandatory = <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">mandatory</span>(<span class="hljs-params">field, args, event, form, silent, message</span>)
+</span></code></pre>
+<p>The <code>field</code> parameter is usually the HTML DOM element representing the field’s value, which is normally an HTML input 
+DOM element, so that the value property can be accessed. The structure of the <code>args</code> parameter is dependent on the handler 
+being implemented. By default, these will be the parameters of the constraint defined on the field.</p>
+<p>The handler is responsible for taking the value from the field and uses the <code>args</code> parameter to calculate whether the 
+current value is valid or not, returning <code>true</code> if it is valid and <code>false</code> if it is not.</p>
+<h3 class="is-collected" data-originalid="displaytypemetadata"><a class="is-hidden" data-header="H3" id="displaytypemetadata"></a>Displaying type metadata<a class="button" href="#displaytypemetadata"></a></h3>
+<p>You can configure the type metadata in the <code>share-config-custom.xml</code> file in <code>&lt;web-extension&gt;</code>. It is also possible to 
+deploy custom configurations via JARs or AMPs.</p>
+<p>The following snippet shows the forms definition in the <code>share-config-custom.xml</code> file.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"mimetype"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:author"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"size"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:creator"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:created"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:modifier"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:modified"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>The configuration defines that the <code>cm:name</code> property is visible in all modes, whereas the <code>cm:creator</code>, <code>cm:created</code>, 
+<code>cm:modifier</code>, and <code>cm:modified</code> properties are visible in view mode only.</p>
+<p>The <code>mimetype</code> and <code>size</code> properties are known as transient properties because they do not exist as properties in the model. 
+These properties are formed from the <code>cm:content</code> property. The <code>NodeFormProcessor</code> knows about these properties and 
+generates a field definition to represent them so that they will appear in the forms.</p>
+<p>The <code>force</code> attribute ensures that the <code>NodeFormProcessor</code> searches the entire content model for the property or 
+association definition before returning anything.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;/share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Enter the configuration for custom types.</p>
+<p>The following example configuration shows the <code>my:text</code>, <code>my:dateTime</code> and <code>my:association</code> properties being configured for the custom <code>my:example</code> type.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:example"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:dateTime"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:association"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Add more fields to the default configuration.</p>
+<p>The following example shows how to show the node’s <code>DBID</code> property for all <code>cm:content</code> nodes.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">control</span>&gt;</span>
+                 <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"rows"</span>&gt;</span>20<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                 <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"columns"</span>&gt;</span>20<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">control</span>&gt;</span>
+           <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> The full prefix version of the type is required in the <code>condition</code> attribute.</p>
+</blockquote>
+<p>The <code>force</code> attribute forces the <code>NodeFormProcessor</code> to search the entire content model for the property or association definition before returning anything.</p>
+</li>
+<li>
+<p>Save your file.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="displayaspectmetadata"><a class="is-hidden" data-header="H3" id="displayaspectmetadata"></a>Displaying aspect metadata<a class="button" href="#displayaspectmetadata"></a></h3>
+<p>Add the properties and associations defined on aspects by adding them to the list of fields to show for a type. 
+The aspects that appear can be defined on a type by type basis, and you can control the ordering of the fields.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;\share-config-custom.xml</code> file.</p>
+<blockquote>
+<p><strong>Note:</strong> While you can configure the aspect metadata by directly editing the <code>share-config-custom.xml</code> file in <code>&lt;web-extension&gt;</code>. It is also possible to deploy custom configurations via JARs or AMPs.</p>
+</blockquote>
+</li>
+<li>
+<p>Enter the configuration for custom types.</p>
+<p>The following example configuration shows the <code>cm:from</code> and <code>cm:to</code> properties for the <code>cm:effectivity</code> aspect.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:title"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"mimetype"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:author"</span> <span class="hljs-attr">force</span>=<span class="hljs-string">"true"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"size"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:creator"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:created"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:modifier"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:modified"</span> <span class="hljs-attr">for-mode</span>=<span class="hljs-string">"view"</span> /&gt;</span>
+    
+            <span class="hljs-comment">&lt;!-- cm:effectivity aspect --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:from"</span>/&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:to"</span>/&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Add custom aspects to the default configuration by overriding the configuration.</p>
+<p>The following example shows how to add the fields of an example aspect to all forms for the <code>cm:content</code> type.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- fields from my example aspect --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:aspectProperty"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:aspectAssociation"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>This will apply the aspects to all <code>cm:content</code> nodes.</p>
+</li>
+<li>
+<p>Save the file.</p>
+</li>
+<li>
+<p>It is also possible to have the fields appear for any type of node to which the aspect is applied. For example, you may wish to display the <code>my:aspectProperty</code> and <code>my:aspectAssociation</code> fields for any type of node to which the <code>my:customAspect</code> is applied:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"aspect"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:customAspect"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-comment">&lt;!-- fields from my example aspect --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:aspectProperty"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:aspectAssociation"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="formcontrolconfig"><a class="is-hidden" data-header="H3" id="formcontrolconfig"></a>Configuring a form control<a class="button" href="#formcontrolconfig"></a></h3>
+<p>Most of the built in controls have parameters that allow some basic customization.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;\share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Change the number of rows and columns used for the <code>textarea</code> control that the <code>cm:description</code> field uses by default.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:description"</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">control</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"rows"</span>&gt;</span>20<span class="hljs-tag">&lt;/<span class="hljs-name">control-param</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"columns"</span>&gt;</span>80<span class="hljs-tag">&lt;/<span class="hljs-name">control-param</span>&gt;</span>
+               <span class="hljs-tag">&lt;/<span class="hljs-name">control</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>If all <code>textarea</code> controls in the application need to have these settings, configure the control in the <code>default-controls</code> element. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">default-controls</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">type</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"d:mltext"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"rows"</span>&gt;</span>20<span class="hljs-tag">&lt;/<span class="hljs-name">control-param</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">control-param</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"columns"</span>&gt;</span>80<span class="hljs-tag">&lt;/<span class="hljs-name">control-param</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">type</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">default-controls</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>    
+</code></pre>
+</li>
+<li>
+<p>Save the file.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="displayfieldsingroups"><a class="is-hidden" data-header="H3" id="displayfieldsingroups"></a>Grouping fields<a class="button" href="#displayfieldsingroups"></a></h3>
+<p>For longer forms, you can group fields together in logical grouped or nested sections.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;\share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Enter the configuration for custom types.</p>
+<p>The following example configuration shows how to group some fields from an imaginary custom <code>my:example</code> type.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"model-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:example"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:mltext"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:boolean"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:int"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:long"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:double"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:float"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:status"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:restricted-string"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:date"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:dateTime"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"text"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"fieldset"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Text Fields"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"number"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Number Fields"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"date"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"fieldset"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Date Fields"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:text"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:mltext"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:boolean"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:int"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:long"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:double"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:float"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:date"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"date"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:dateTime"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"date"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>Nested sets are also supported. Use the <code>parent</code> attribute in the <code>set</code> element. The following example configuration shows the fields of the <code>my:example</code> type in a nested set.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"model-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"my:example"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">field-visibility</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:mltext"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:boolean"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:int"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:long"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:double"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">show</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:float"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">field-visibility</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"builtin"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"fieldset"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Built In"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"custom"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"fieldset"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Custom Data"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"text"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"custom"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"number"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"custom"</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"Numbers"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"builtin"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:text"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:mltext"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:boolean"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"text"</span> /&gt;</span>
+                   
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:int"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:long"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:double"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"my:float"</span> <span class="hljs-attr">set</span>=<span class="hljs-string">"number"</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Save the file.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="changing-the-default-set-label"><a class="is-hidden" data-header="H3" id="changing-the-default-set-label"></a>Changing the default set label<a class="button" href="#changing-the-default-set-label"></a></h3>
+<p>Fields that do not specify a set belong to the implicit <code>default</code> set. They are rendered together, by default, 
+but without any visual grouping.</p>
+<ol>
+<li>
+<p>Open the <code>&lt;web-extension&gt;\share-config-custom.xml</code> file.</p>
+</li>
+<li>
+<p>Enter the configurations for the set label.</p>
+<p>The appearance of the default set can be controlled in the same way as other sets, for example, using an identifier of an empty string.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">""</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> /&gt;</span>
+</code></pre>
+<p>This will render a panel around all the fields with a label of <strong>Default</strong>.</p>
+<p>To specify a different label, add the <code>label</code> attribute. For example, the following label will be <strong>General</strong>.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">""</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> <span class="hljs-attr">label</span>=<span class="hljs-string">"General"</span> /&gt;</span>
+</code></pre>
+<p>You can also use a message bundle key.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">set</span> <span class="hljs-attr">id</span>=<span class="hljs-string">""</span> <span class="hljs-attr">appearance</span>=<span class="hljs-string">"panel"</span> <span class="hljs-attr">label-id</span>=<span class="hljs-string">"form.set.general"</span> /&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Save the file.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="customformcontrol"><a class="is-hidden" data-header="H3" id="customformcontrol"></a>Providing a custom form control<a class="button" href="#customformcontrol"></a></h3>
+<p>If none of the out-of-the-box controls are sufficient, you can add new controls and reference them. Controls are FreeMarker 
+template snippets, therefore, they contain only the HTML markup required to represent the control. The templates need to 
+be stored in the <code>site-webscripts</code> directory, which will usually be in the application server shared classpath.</p>
+<ul>
+<li>
+<p>The following example configuration shows a very simple custom text field control that always displays with a green background, white text, and 700 pixels wide. For a production system, use a CSS class; however, this example shows a hard coded style.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-field"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.mode</span> == <span class="hljs-string">"view"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-field"</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-label"</span>&gt;</span>${field.label?html}:<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"viewmode-value"</span>&gt;</span>${field.value?html}<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">"${fieldHtmlId}"</span>&gt;</span>${field.label?html}:<span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">field.mandatory</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"mandatory-indicator"</span>&gt;</span>*<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${fieldHtmlId}"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"${field.name}"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${field.value}"</span> 
+                     <span class="hljs-attr">style</span>=<span class="hljs-string">"background-color: green; color: white; width: 700px;"</span> &lt;#<span class="hljs-attr">if</span> <span class="hljs-attr">field.disabled</span>&gt;</span>disabled="true"<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span> /&gt;
+     <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>The following example configuration shows this control being used for the <code>cm:name</code> property, with a file name of <code>my-textfield.ftl</code>.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">appearance</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">field</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"cm:name"</span>&gt;</span>
+                 <span class="hljs-tag">&lt;<span class="hljs-name">control</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"/my-textfield.ftl"</span> /&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">field</span>&gt;</span>
+           <span class="hljs-tag">&lt;/<span class="hljs-name">appearance</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>    
+</code></pre>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="changing-the-field-label-position"><a class="is-hidden" data-header="H3" id="changing-the-field-label-position"></a>Changing the field label position<a class="button" href="#changing-the-field-label-position"></a></h3>
+<p>By default, forms are rendered with the field labels positioned above the input control.</p>
+<p></p>
+<p>To change this layout, provide a custom CSS to override the default style rules. Control dependencies can be provided by 
+using custom configuration.</p>
+<ol>
+<li>
+<p>Add the custom CSS in the <code>custom-label-layout.css</code> file, located in the <code>/custom/forms</code> directory within the web application.</p>
+</li>
+<li>
+<p>Add the following configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">css</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"/custom/forms/custom-label-layout.css"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>To move the labels to the left of the input control, the following CSS should be present in the <code>custom-label-layout.css</code> file:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">.form-container label
+{
+   display: inline;
+   float: left;
+   text-align: right;
+   width: 6em;
+   margin-right: 1em;
+   margin-top: 0.4em;
+}
+</code></pre>
+</li>
+<li>
+<p>Save the file.</p>
+<p>The result of this customization is shown as:</p>
+<p></p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="providing-a-custom-form-template"><a class="is-hidden" data-header="H3" id="providing-a-custom-form-template"></a>Providing a custom form template<a class="button" href="#providing-a-custom-form-template"></a></h3>
+<p>The default template that renders the form UI generates one column of fields. There are scenarios where more control 
+might be required over the layout. To enable these scenarios, it is possible to replace the default template with a 
+custom template. A different template can be provided for each form mode.</p>
+<p>Store the custom templates in the <code>site-webscripts</code> directory, which is usually be in the application server shared classpath.</p>
+<ol>
+<li>
+<p>The example shows the <strong>Edit</strong> form for the standard <code>cm:content</code> type being configured to render with two columns of fields.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"node-type"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"cm:content"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">forms</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">form</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">edit-form</span> <span class="hljs-attr">template</span>=<span class="hljs-string">"/2-column-edit-form.ftl"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">forms</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+</code></pre>
+<p>The example template <code>2-column-edit-form.ftl</code> is available in the distribution in the samples folder.</p>
+<p>The following example shows the contents of the <code>2-column-edit-form.ftl</code> file. It uses some of the FreeMarker macros available in <code>form.lib.ftl</code> but supplies its own <code>renderSetWithColumns</code> macro to render the HTML required to create the grid using the YUI grid CSS capabilities.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#import</span> "/<span class="hljs-attr">org</span>/<span class="hljs-attr">alfresco</span>/<span class="hljs-attr">components</span>/<span class="hljs-attr">form</span>/<span class="hljs-attr">form.lib.ftl</span>" <span class="hljs-attr">as</span> <span class="hljs-attr">formLib</span> /&gt;</span>
+    
+<span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">error</span>?<span class="hljs-attr">exists</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"error"</span>&gt;</span>${error}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">#elseif</span> <span class="hljs-attr">form</span>?<span class="hljs-attr">exists</span>&gt;</span>
+    
+   <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">formId</span>=<span class="hljs-string">args.htmlid</span> + "<span class="hljs-attr">-form</span>"&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">formUI</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">args.formUI</span>??&gt;</span>${args.formUI}<span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">#assign</span>&gt;</span>
+    
+   <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">formUI</span> == <span class="hljs-string">"true"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@formLib.renderFormsRuntime</span> <span class="hljs-attr">formId</span>=<span class="hljs-string">formId</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+       
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${formId}-container"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-container"</span>&gt;</span>
+          
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.showCaption</span>?<span class="hljs-attr">exists</span> &amp;&amp; <span class="hljs-attr">form.showCaption</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${formId}-caption"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"caption"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"mandatory-indicator"</span>&gt;</span>*<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>${msg("form.required.fields")}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+             
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.mode</span> != <span class="hljs-string">"view"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${formId}"</span> <span class="hljs-attr">method</span>=<span class="hljs-string">"${form.method}"</span> <span class="hljs-attr">accept-charset</span>=<span class="hljs-string">"utf-8"</span> <span class="hljs-attr">enctype</span>=<span class="hljs-string">"${form.enctype}"</span> <span class="hljs-attr">action</span>=<span class="hljs-string">"${form.submissionUrl}"</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+          
+      <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"${formId}-fields"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-fields"</span>&gt;</span> 
+        <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">form.items</span> <span class="hljs-attr">as</span> <span class="hljs-attr">item</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">item.kind</span> == <span class="hljs-string">"set"</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">@renderSetWithColumns</span> <span class="hljs-attr">set</span>=<span class="hljs-string">item</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+               <span class="hljs-tag">&lt;<span class="hljs-name">@formLib.renderField</span> <span class="hljs-attr">field</span>=<span class="hljs-string">item</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+             
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">form.mode</span> != <span class="hljs-string">"view"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@formLib.renderFormButtons</span> <span class="hljs-attr">formId</span>=<span class="hljs-string">formId</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+    
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+    
+<span class="hljs-tag">&lt;<span class="hljs-name">#macro</span> <span class="hljs-attr">renderSetWithColumns</span> <span class="hljs-attr">set</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">set.appearance</span>?<span class="hljs-attr">exists</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">set.appearance</span> == <span class="hljs-string">"fieldset"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">fieldset</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">legend</span>&gt;</span>${set.label}<span class="hljs-tag">&lt;/<span class="hljs-name">legend</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#elseif</span> <span class="hljs-attr">set.appearance</span> == <span class="hljs-string">"panel"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-panel"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-panel-heading"</span>&gt;</span>${set.label}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"form-panel-body"</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+       
+   <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">set.children</span> <span class="hljs-attr">as</span> <span class="hljs-attr">item</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">item.kind</span> == <span class="hljs-string">"set"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@renderSetWithColumns</span> <span class="hljs-attr">set</span>=<span class="hljs-string">item</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> (<span class="hljs-attr">item_index</span> % <span class="hljs-attr">2</span>) == <span class="hljs-string">0</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"yui-g"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"yui-u first"</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">#else</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"yui-u"</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">@formLib.renderField</span> <span class="hljs-attr">field</span>=<span class="hljs-string">item</span> /&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+         <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> ((<span class="hljs-attr">item_index</span> % <span class="hljs-attr">2</span>) != <span class="hljs-string">0)</span> || !<span class="hljs-attr">item_has_next</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+       
+   <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">set.appearance</span>?<span class="hljs-attr">exists</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">set.appearance</span> == <span class="hljs-string">"fieldset"</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">fieldset</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">#elseif</span> <span class="hljs-attr">set.appearance</span> == <span class="hljs-string">"panel"</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">#macro</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>When the configuration and template is in place, the Edit Metadata page for a <code>cm:content</code> type in Share has the following appearance.</p>
+<p></p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="adding-custom-mime-types"><a class="is-hidden" data-header="H2" id="adding-custom-mime-types"></a>Adding Custom MIME types<a class="button" href="#adding-custom-mime-types"></a></h2>
+<p>You can add custom MIME types to Share.</p>
+<p>When you edit the properties of a document, it is possible to select a MIME types from a drop-down list. You can add 
+custom MIME types to this list.</p>
+<p>Custom MIME types are added to a configuration file. An example file is provided: 
+<code>./tomcat/shared/classes/alfresco/extension/mimetype/mimetypes-extension-map.xml.sample</code>. You can rename this file to 
+<code>./tomcat/shared/classes/alfresco/extension/mimetype/mimetypes-extension-map.xml</code>. It will be processed when 
+Content Services is restarted.</p>
+<p>The content of the example file is as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">alfresco-config</span> <span class="hljs-attr">area</span>=<span class="hljs-string">"mimetype-map"</span>&gt;</span>
+   
+   <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"Mimetype Map"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">mimetypes</span>&gt;</span>
+
+         <span class="hljs-tag">&lt;<span class="hljs-name">mimetype</span> <span class="hljs-attr">mimetype</span>=<span class="hljs-string">"application/XXX"</span> <span class="hljs-attr">display</span>=<span class="hljs-string">"Example mimetype"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>ex<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>
+         <span class="hljs-tag">&lt;/<span class="hljs-name">mimetype</span>&gt;</span>
+
+      <span class="hljs-tag">&lt;/<span class="hljs-name">mimetypes</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+   
+<span class="hljs-tag">&lt;/<span class="hljs-name">alfresco-config</span>&gt;</span>               
+</code></pre>
+<p>You can add custom MIME types as required to this file, or create your own configuration file located on the classpath.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/share-config-custom.xml</code> (Untouched by re-deployments and upgrades)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/META-INF/share-config-custom.xml</code> - Share configuration related to a specific Share module extension, such as Document Library Action configuration, form configuration, aspect and type configuration.</li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/tutorial/platform/content-model/#shareconfigtypesprops">Making custom types visible</a></li>
+<li><a href="/content-services/6.0/tutorial/platform/content-model/#addaspect">Making custom aspects visible</a></li>
+<li><a href="/search-services/1.4/config/transactional/#controlling-search-results">Controlling search results</a></li>
+</ul>
+</article></body></html>

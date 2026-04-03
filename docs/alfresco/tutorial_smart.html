@@ -1,0 +1,252 @@
+<html><head><title>
+      Alfresco Docs - Configure Smart Folders tutorial
+    </title></head><body><article>
+<p>In this seven-step tutorial you’ll create a simple claims management solution.</p>
+<p>You can use Smart Folders for any purpose where you want to bring together files from across an organization, and apply metadata across a set of files. A good case study is an insurance claim, where you might want to bring together information for one customer, that relates to a claim and a specific policy.</p>
+<blockquote>
+<p><strong>Note:</strong> You will need system administrator rights to perform the activities in this tutorial.</p>
+</blockquote>
+<p>In the tutorial, you will:</p>
+<ol>
+<li>Import a custom content model and create a Claims Application folder where your Smart Folder structure will live</li>
+<li>Enable Smart Folders and the Type-based Smart Folder, and import the <code>clex_claimFolder.json</code> Smart Folders Template</li>
+<li>Create a rule to automatically apply the aspects for your Smart Folder structure</li>
+<li>Create a new claim</li>
+<li>Add some supporting files to your claim</li>
+<li>Apply a System Smart Folder to your Claims Application folder, to see how you can use different Smart Folder Templates together</li>
+<li>Link your claim to related policy files</li>
+</ol>
+<p>See <a href="/content-services/5.2/config/smart-folders/#plan">Plan and implement Smart Folders</a> and <a href="/content-services/5.2/config/smart-folders/#sf-type">Type-based, System, and Custom Smart Folders</a> for more information about the Smart Folders workflow and types.</p>
+<p>The diagram shows the final folder structure that you will create during this tutorial: </p>
+<p>For background information on Smart Folder Templates, see <a href="/content-services/5.2/config/smart-folders/#sf-whatis">What’s a Smart Folder?</a></p>
+<h2 class="is-collected" data-originalid="sf-tutorial-1"><a class="is-hidden" data-header="H2" id="sf-tutorial-1"></a>Step 1: Set up claims management<a class="button" href="#sf-tutorial-1"></a></h2>
+<p>To set up the claims framework, you need to create a custom content model, then create a folder structure for your content.</p>
+<p>You need a custom content model to specify the metadata that the claims solution requires. You need to be in the <code>ALFRESCO_MODEL_ADMINISTRATORS</code> group to create a content model. For detailed information about Model Manager, see <a href="/content-services/5.2/config/models/">Content modeling with Model Manager</a>.</p>
+<ol>
+<li>
+<p>Download the <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> from the <code>smartfolders-master/tutorial</code> directory.</p>
+<p>You can download a zip of the Smart Folders master directory <a href="https://github.com/vhemmert/smartfolders/archive/master.zip" target="_blank">here</a>.</p>
+</li>
+<li>
+<p>In Alfresco Share, select <strong>Admin Tools</strong> and <strong>Model Manager</strong> to display the Model Manager page.</p>
+</li>
+<li>
+<p>Click <strong>Import Model</strong> and browse to <code>smartfolders-master/tutorials</code> in your <code>Downloads</code> directory to <code>import claims_example.zip</code>, and click <strong>Import</strong>.</p>
+<p>You’ll see the <code>claims_example</code> model and namespace, with a status of Inactive.</p>
+</li>
+<li>
+<p>Select <strong>Actions</strong> and <strong>Activate</strong> to set the status to Active.</p>
+<p>Click <code>claims_example</code> to see the Custom Types and Aspects that are defined for the model.</p>
+</li>
+<li>
+<p>Click <strong>Sites</strong> and <strong>Create Site</strong>. Create a new site called <strong>Smart Folders</strong>, and click <strong>Save</strong>.</p>
+</li>
+<li>
+<p>Select <strong>Document Library</strong> and create a new folder for the tutorial called <strong>Smart Folders Tutorial</strong>.</p>
+</li>
+<li>
+<p>In the Smart Folders Tutorial folder, create a folder called <strong>Claims Application</strong>, and sub folders called <strong>Claims and Policies</strong>. You should see this structure:</p>
+<ul>
+<li>Smart Folders Tutorial/Claims Application</li>
+<li>Smart Folders Tutorial/Claims Application/Claims</li>
+<li>Smart Folders Tutorial/Claims Application/Policies</li>
+</ul>
+</li>
+</ol>
+<p>You’re now ready to configure your claim.</p>
+<h2 class="is-collected" data-originalid="sf-tutorial-2"><a class="is-hidden" data-header="H2" id="sf-tutorial-2"></a>Step 2: Configure claims management<a class="button" href="#sf-tutorial-2"></a></h2>
+<p>To configure the claims framework, add the sample template to the Data Dictionary and enable the claims aspect.</p>
+<p>The example data model that you imported in the previous task contains the <code>clex:claimFolder</code> aspect. This aspect defines the metadata for a claim, and also marks a folder as being used to contain claim information. Make sure that you’ve downloaded the <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> before proceeding with this task.</p>
+<ol>
+<li>
+<p>Stop Alfresco Content Services, and edit your <code>alfresco-global.properties</code> file to specify the following settings:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs"> smart.folders.enabled=<span class="hljs-literal">true</span>
+ smart.folders.config.type.templates.qname.filter=clex:claimFolder
+</code></pre>
+<p>The <code>smart.folders.config.type.templates.qname.filter</code> property specifies the custom type or aspect of the contents of the Smart Folder Template.</p>
+</li>
+<li>
+<p>Restart Content Services.</p>
+</li>
+<li>
+<p>Browse to smartfolders-master/tutorials in your Downloads directory, and locate the <code>clex_claimFolder.json</code> file.</p>
+<p>This is the Smart Folder Template.</p>
+<p>This file matches the <code>clex:claimFolder</code> aspect, so that any folder type with the <code>clex:claimFolder</code> aspect applied to it should use the <code>clex_claimFolder.json</code> Smart Folder Template for its folder structure.</p>
+<p>Adding this aspect and Smart Folder Template means that you’re using Type-based Smart Folders.</p>
+</li>
+<li>
+<p>In Alfresco Share, click Repository then Data Dictionary, and copy <code>clex_claimFolder.json</code> into the Smart Folder Templates folder.</p>
+<p>You’ll see the default <code>smartFoldersExample.json</code> Smart Folder Template is already in this folder.</p>
+<blockquote>
+<p><strong>Note:</strong> You need system administrator rights to upload this file.</p>
+</blockquote>
+</li>
+</ol>
+<p>You’re now ready to create a new claim.</p>
+<h2 class="is-collected" data-originalid="sf-tutorial-3"><a class="is-hidden" data-header="H2" id="sf-tutorial-3"></a>Step 3: (Optional) Create a rule to define your Smart Folder structure<a class="button" href="#sf-tutorial-3"></a></h2>
+<p>You can create a simple folder rule to add an aspect automatically to your folder structure.</p>
+<p>To simplify the creation of a claim folder, you can create a folder rule to add the clex:claimFolder aspect automatically to any new claim folder.</p>
+<ol>
+<li>
+<p>Upload the <code>addAspect_claimsFolder.js</code> file from <code>smartfolders-master/tutorials</code> in your Downloads directory to the <strong>Repository &gt; Data Dictionary &gt; Scripts</strong> directory in Alfresco Content Services.</p>
+<p>This file provides additional function that is not available in the standard aspect and property settings.</p>
+</li>
+<li>
+<p>Click the site Document Library and drill down to the <strong>Smart Folders Tutorial &gt; Claims Application</strong> folder.</p>
+<p>It’s important that you create the rule for the <strong>Claims</strong> folder so that all sub folders will have the aspect that marks them as a claim.</p>
+</li>
+<li>
+<p>Click the <strong>Claims</strong> folder and from the menu, click <strong>More</strong> then <strong>Manage Rules</strong>, and <strong>Create Rules</strong>.</p>
+</li>
+<li>
+<p>Give the rule a name (<code>Add Claims Folder aspect</code>) and a description (<code>Adds clex:claimFolder aspect and converts folder to a claim structure</code>). Use the following options for the remaining fields:</p>
+<ul>
+<li>Select <strong>Define Rule When:</strong> and <strong>Items are created or enter this folder</strong></li>
+<li>Check <strong>If all criteria are met:</strong> and select <strong>Content of type or sub-type is folder</strong></li>
+<li>Select <strong>Perform Action:</strong> and <strong>Execute script</strong>, and select the <code>addAspect_claimsFolder.js</code> file</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> Make sure that these options are not selected:</p>
+<ul>
+<li>Rule applies to subfolders</li>
+<li>Run rule in background</li>
+</ul>
+</blockquote>
+</li>
+<li>
+<p>When you’re done, click <strong>Create</strong>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="sf-tutorial-4"><a class="is-hidden" data-header="H2" id="sf-tutorial-4"></a>Step 4: Create a new claim<a class="button" href="#sf-tutorial-4"></a></h2>
+<p>You can create a new claim structure using the Smart Folder Template, and edit a new claim.</p>
+<ol>
+<li>
+<p>Click the site Document Library and drill down to the <strong>Smart Folders Tutorial &gt; Claims Application &gt; Claims</strong> folder.</p>
+</li>
+<li>
+<p>Create a new folder called <code>Insurance Claim</code>.</p>
+</li>
+<li>
+<p>If you didn’t set up a <a href="#sf-tutorial-3">rule</a> to add the aspect:</p>
+<ol>
+<li>
+<p>Hover over the <strong>Insurance Claim</strong> folder and select <strong>More</strong> then <strong>Manage Aspects</strong>.</p>
+</li>
+<li>
+<p>In the <strong>Select Aspects</strong> window, add the Claim Folder (<code>clex:claimFolder</code>) aspect, and click <strong>Save</strong> .</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Hover over the <strong>Insurance Claim</strong> folder, select <strong>Edit Properties</strong> and <strong>All Properties</strong>.</p>
+<p>You’ll see a new section called <strong>Claim Details</strong> that’s been populated from the Claim Folder aspect.</p>
+<p>Claim Number, Policy Number, Claim Type, Claim Status, Handling Administrator, and Claim Date fields are visible. Specify a unique claim number (and other data) in these fields, which are propagated to any file in this folder. A list of numbers is provided for testing.</p>
+</li>
+<li>
+<p>Select the default numbers, a claim type of Accident Insurance and note the claim number. Click <strong>Save</strong> .</p>
+</li>
+<li>
+<p>Return to Document Library. You’ll see the new Smart Folders are shown as sub folders of the <code>Insurance Claim</code> folder.</p>
+<p>Smart Folders are identified by this icon: </p>
+</li>
+</ol>
+<p>You can now add some files to your claim.</p>
+<h2 class="is-collected" data-originalid="sf-tutorial-5"><a class="is-hidden" data-header="H2" id="sf-tutorial-5"></a>Step 5: Add new claim files<a class="button" href="#sf-tutorial-5"></a></h2>
+<p>Add some files for the new claim.</p>
+<p>You can add any files you like to the site Document Library for your claim. For convenience, an image (in JPG format) and a claim form (in PDF format) are provided in: <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a>.</p>
+<ol>
+<li>
+<p>Click the site Document Library and drill down to the <strong>Smart Folders Tutorial &gt; Claims Application &gt; Claims &gt; Insurance Claim</strong> folder.</p>
+</li>
+<li>
+<p>Drag and drop any image (or the image from <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> into the <strong>Assessments</strong> folder.</p>
+<p>Look in the <strong>Assessments/Images</strong> folder. The image you added is shown there. The image property defines that it must be filed in the <strong>Images</strong> folder.</p>
+</li>
+<li>
+<p>Hover over the image and click <strong>Edit Properties</strong> then <strong>All Properties</strong> to view the Claim Details.</p>
+<p>The image has inherited the Claim Number that you set up when you create the folder, and it has inherited the Assessment file type, because this is the folder where the file was dragged to. The file status is set to <code>Draft</code> by default.</p>
+<ol>
+<li>
+<p>Change the Document Type to Correspondence. The image is viewable in the <strong>Correspondence Smart Folder</strong>.</p>
+</li>
+<li>
+<p>Change the Document Status to <code>In Review</code>. The image is viewable in the <strong>Review processes/2_In Review</strong> Smart Folder.</p>
+<p>You can look at the <code>clex_claimFolder.json</code> file contents to understand the search criteria being applied to each folder. See <a href="#sf-syntax">Smart Folder Template syntax</a> for more guidance on understanding and creating your own templates.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Add a claim form (you can use the form from <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> to the Forms Smart Folder.</p>
+</li>
+<li>
+<p>Hover over the claim form and click <strong>Edit Properties</strong> then <strong>All Properties</strong> to view the Claim Details.</p>
+<p>The form has inherited the Claim Number that you set up when you create the folder, and it has inherited the Claim Form file type, because this is the folder where the file was dragged to. The file status is set to none by default.</p>
+</li>
+</ol>
+<p>You’ve set up a claim structure, and learned how to configure it with a template, create a new claim folder, and populate it with content.</p>
+<h2 class="is-collected" data-originalid="sf-tutorial-6"><a class="is-hidden" data-header="H2" id="sf-tutorial-6"></a>Step 6: Apply multiple templates<a class="button" href="#sf-tutorial-6"></a></h2>
+<p>You can use multiple Smart Folder Templates at the same time, to help you find your content more easily.</p>
+<p>You can add System or Custom Smart Folders to your structure to use alongside the Type-based Smart Folders that you’ve already applied.</p>
+<ol>
+<li>
+<p>In Alfresco Share, click Repository and Data Dictionary, and copy <code>claimsApplication.json</code> from <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> into the Data Dictionary/Smart Folder Templates folder.</p>
+<p>You’ll see the <code>smartFoldersExample.json</code> sample file (and any other templates you’ve added) already in this folder.</p>
+</li>
+<li>
+<p>Select the <code>claimsApplication.json</code> file. In Document Actions select <strong>Change Type</strong> and select <code>Smart Folder Template</code> as the new type, and OK.</p>
+</li>
+<li>
+<p>Click the site Document Library and drill down to the Smart Folders Tutorial folder.</p>
+</li>
+<li>
+<p>Hover over the <code>Claims Application</code> folder and from the menu select <strong>More</strong> then <strong>Manage Aspects</strong>. Add the System Smart Folder (<code>smf:systemConfigSmartFolder</code>) aspect, and click <strong>Save</strong> .</p>
+<p>Adding this aspect allows you to select a Smart Folder Template that is in the Data Dictionary/Smart Folder Templates directory.</p>
+<p>Alternatively, select the Custom Smart Folder (<code>smf:custom-ConfigSmartFolder</code>) and select a template from anywhere in your repository.</p>
+<blockquote>
+<p><strong>Note:</strong> You can add a single template only to a folder. If you select both the System Smart Folder (<code>smf:systemConfigSmartFolder</code>) and Custom Smart Folder (<code>smf:customConfigSmartFolder</code>) aspects, the system aspect overrides the custom aspect.</p>
+</blockquote>
+</li>
+<li>
+<p>Hover over the Claims Application folder and from the menu select <strong>Edit Properties</strong> and <strong>All Properties</strong>.</p>
+</li>
+<li>
+<p>In the Smart Folder Template field, select the <code>claimsApplication.json</code> Smart Folder Template.</p>
+<p>If you need to navigate to the template, it lives in <strong>Repository &gt; Data Dictionary &gt; Smart Folder Templates</strong>.</p>
+</li>
+<li>
+<p>In the site Document Library, click the <strong>Claims Application</strong> folder.</p>
+<p>You’ll see the new folder hierarchy displayed, showing <strong>Claims by type</strong>, <strong>My open claims</strong>, and <strong>Policy documents</strong>. These Smart Folders are displayed in addition to the Smart Folders we set up under the <strong>Claims Application</strong> folder.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="sf-tutorial-7"><a class="is-hidden" data-header="H2" id="sf-tutorial-7"></a>Step 7: Add policy files and review the final claim structure<a class="button" href="#sf-tutorial-7"></a></h2>
+<p>You can add files relating to the policy and review the Smart Folder structure that you’ve created for managing claims.</p>
+<p>We’ve already created a new claim in previous steps, and built up the Smart Folder structure as part of the tutorial. In a real life scenario, the policy files would be created first, and the claim files linked to them afterwards. You can add any files you like to the Document Library for your policy. For convenience, a Terms and Conditions file and a policy file (in PDF format) are provided in the zip package: <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a>.</p>
+<ol>
+<li>
+<p>Click the site Document Library and drill down to the <strong>Smart Folders Tutorial &gt; Claims Application &gt; Policies</strong> folder.</p>
+<p>You created a new Accident Insurance claim in the previous steps, and now you’re going to add some policy files to the Accident Insurance type.</p>
+</li>
+<li>
+<p>Drill down to the <strong>Policy Documents &gt; Accident Insurance</strong> folder.</p>
+<ol>
+<li>
+<p>Drag and drop a Terms and Conditions file into the Terms &amp; Conditions Smart Folder.</p>
+<p>See <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> for an example file.</p>
+</li>
+<li>
+<p>Drag and drop a Policy file into the Insurance Contracts Smart Folder.</p>
+<p>See <a href="https://github.com/vhemmert/smartfolders/tree/master/tutorial" target="_blank">Smart Folders tutorial files</a> for an example file.</p>
+</li>
+<li>
+<p>Edit the properties of the Policy file.</p>
+<p>Hover over the policy file, and from the menu click <strong>Edit Properties</strong> and <strong>All Properties</strong>. You’ll see a <strong>Policy Details</strong> section, where you can set the Document Type, Policy Number and Insurance Class. If you specify a certain policy number, this must be specified in any subsequent claims that you create in the Claims folder.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Try creating a new folder in <strong>Claims</strong>, with a unique claim number, unique policy number (relating to your new policy file) and insurance class (Accident Insurance, in this case).</p>
+<p>The diagram shows the final folder structure that you’ve set up for your claims management:</p>
+<p></p>
+</li>
+</ol>
+</article></body></html>

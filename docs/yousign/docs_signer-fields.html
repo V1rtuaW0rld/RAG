@@ -1,0 +1,72 @@
+<html><head><title>Signer Fields</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Signer Fields</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>On this page, you will discover all the fields you can associate to Signers.</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>There are six types of Signer Fields:</p>
+<ul>
+<li>the<a href="/docs/signer-fields#-signature-field" target="_self"> <strong>Signature</strong> Field</a></li>
+<li>the <a href="/docs/signer-fields#-mention-field" target="_self"><strong>Mention</strong> Field</a></li>
+<li>the <a href="/docs/signer-fields#-text-field" target="_self"><strong>Text</strong> Field</a></li>
+<li>the <a href="/docs/signer-fields#%EF%B8%8F-checkbox-fields" target="_self"><strong>Checkbox</strong> Field</a></li>
+<li>the <a href="/docs/signer-fields#-initials" target="_self"><strong>Initials</strong></a></li>
+<li>the <a href="/docs/signer-fields#-radio-button-fields" target="_self"><strong>Radio Buttons</strong> Field</a></li>
+</ul>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><p class="callout-heading empty"></p><p>Fields represent inputs from the Signers on the Documents. The most common Field Type is a signature Field but you can also ask for Text Fields, Mention Fields or checkbox Fields.</p><p>These inputs are placed on the PDF Documents that you add to your Signature Request. Therefore, you need to provide their coordinates &amp; the page index to determine their position.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-signature-field"></div><div class="heading-text">✍🏽 Signature Field</div><a aria-label="Skip link to ✍🏽 Signature Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-signature-field"></a></h1>
+<p>This is the most common Field Type. It will represent the visible signature on a document. This field is crucial for enabling the signing process.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-reason"></div><div class="heading-text">Signature Reason</div><a aria-label="Skip link to Signature Reason" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-reason"></a></h3>
+<p>The Signature Reason <strong>provides context for why the document is being signed</strong>. It is <strong>stored in the audit trail and is included in the signature certificate</strong>, ensuring traceability and compliance.</p>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="default-value"></div><div class="heading-text">Default value</div><a aria-label="Skip link to Default value" class="heading-anchor-icon fa fa-regular fa-anchor" href="#default-value"></a></h4>
+<p>If no custom value is specified, <strong>the signature reason defaults to: "<em>Signed by [Signer first name] [Signer last name]</em>".</strong></p>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="custom-value"></div><div class="heading-text">Custom value</div><a aria-label="Skip link to Custom value" class="heading-anchor-icon fa fa-regular fa-anchor" href="#custom-value"></a></h4>
+<p>You can customize the Signature Reason by <strong>specifying the value of the<code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">reason</span></code> parameter in the signature field</strong> creation payload.</p>
+<h4 class="heading heading-4 header-scroll"><div class="heading-anchor anchor waypoint" id="guidelines-for-custom-reasons"></div><div class="heading-text">Guidelines for Custom Reasons:</div><a aria-label="Skip link to Guidelines for Custom Reasons:" class="heading-anchor-icon fa fa-regular fa-anchor" href="#guidelines-for-custom-reasons"></a></h4>
+<ul>
+<li>Compatibility with signature levels: custom Signature Reasons only supported for Simple Electronic Signatures (SES). They are not supported for Advanced Electronic Signatures (AES) or Qualified Electronic Signatures (QES).</li>
+<li>Length limit: the Signature Reason must not exceed 150 characters.</li>
+<li>Content Restrictions: the Signature Reasons cannot include email addresses, links, or HTML tags.</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="signature-appearance"></div><div class="heading-text">Signature appearance</div><a aria-label="Skip link to Signature appearance" class="heading-anchor-icon fa fa-regular fa-anchor" href="#signature-appearance"></a></h3>
+<p>When signing, signers can choose their preferred signature design from three available options:</p>
+<ul>
+<li><strong>The predesigned signature:</strong> this is the default option and the content of the signature will be pre-filled with the Signer name to ease the user experience.</li>
+<li><strong>The drawn signature:</strong> the Signer will be able to draw their signature.</li>
+<li><strong>The Signature image upload:</strong> the Signer will be able to upload an image of their signature.</li>
+</ul>
+<p>Here is an example of the signing page, with those 3 options activated.</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/b44c86fa629fd5fc71675f3de35a313b12016f9ee519c736b44c28cf70603948-Web_browser_2.png" title="" width="70% "/></span></span>
+<p>If you wish to enable or restrict the signature design options available to signers, you can configure this in the <a href="https://yousign.app/auth/settings/requests" target="_self">Signature Settings</a> page of your Yousign app.<br/>
+Once you have changed the configuration, the design will be applied to all Signature Requests that have not yet been signed.</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/2032c048b59b5dd1b04bf8eff8050884c64717f485cf9819634ae7a791e3cf46-Web_browser_3.png" title="" width="70% "/></span></span>
+<blockquote class="callout callout_warn" theme="⚠️"><span class="callout-icon">⚠️</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="about-the-signature-on-the-document"></div><div class="heading-text">About the signature on the document</div><a aria-label="Skip link to About the signature on the document" class="heading-anchor-icon fa fa-regular fa-anchor" href="#about-the-signature-on-the-document"></a></h3><p>Keep in mind that the visible signature Field on the documents is not the actual cryptographic signature which is embedded in the document anyway when it is signed.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-mention-field"></div><div class="heading-text">💬 Mention Field</div><a aria-label="Skip link to 💬 Mention Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-mention-field"></a></h1>
+<p>Mention Fields are dynamic mentions that you can add to a document. If you do not provide the width attribute we will compute the width automatically base on the mentioned length attribute.</p>
+<p>You can use dynamic tags when creating the mentions:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">%date%</span></code> will display the current date when the Signer signs the Signature Request (eg. "24-03-2022")</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">%datetime%</span></code> will display the current date and time when the Signer signs the Signature Request (eg. "24-03-2022 10:30 UTC+0")</li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-text-field"></div><div class="heading-text">📄 Text Field</div><a aria-label="Skip link to 📄 Text Field" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-text-field"></a></h1>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/4db69e324ea96a8543ab04747089411e3db931b6c6e59f229ff61542058b4adc-Web_browser_4.png" title="" width="70% "/></span></span>
+<p>Text Fields are Text Inputs that are going to be filled by the Signer. These inputs will be used to dynamically add text to your documents.</p>
+<p>You will also be able to access these answers once the Signer has completed its Signature through the API or within the Webhooks payloads.</p>
+<p>Multi-line Text Fields are available by using the height parameter.</p>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="️-checkbox-fields"></div><div class="heading-text">☑️ Checkbox Fields</div><a aria-label="Skip link to ☑️ Checkbox Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#️-checkbox-fields"></a></h1>
+<p>Checkbox Fields are Checkbox Inputs that are going to be filled by the Signer.</p>
+<p>These Checkboxes will be dynamically added to your documents.</p>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-initials"></div><div class="heading-text">🔠 Initials</div><a aria-label="Skip link to 🔠 Initials" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-initials"></a></h1>
+<p>When you upload your document, you can choose to insert initials, which will be automatically placed on every page once the signer completes their signature.</p>
+<ul>
+<li>The initials will appear in the same position on every page of the document.</li>
+<li>If there are multiple signers, their initials will be placed side by side.</li>
+</ul>
+<p><strong>Positioning Initials</strong></p>
+<p>You can control the placement of initials using two parameters:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">y</span></code>: Defines the vertical position of the initials on the page.</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">alignment</span></code>: Defines both horizontal (left, center, right) and vertical (top, bottom) alignment.</li>
+</ul>
+<p>The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">alignment</span></code> parameter accepts the following values:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-left</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-center</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-right</span></code> → <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">y</span></code> is measured from the top of the page.</li>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">bottom-left</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">bottom-center</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">bottom-right</span></code> → <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">y</span></code> is measured from the bottom of the page.</li>
+<li>The values <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">left</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">center</span></code>, and <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">right</span></code> are shortcuts for <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-left</span></code>, <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-center</span></code>, and <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">top-right</span></code>, respectively.</li>
+</ul>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="-radio-button-fields"></div><div class="heading-text">🔘 Radio button Fields</div><a aria-label="Skip link to 🔘 Radio button Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#-radio-button-fields"></a></h1>
+<p>The Radio Button fields are a group of minimum 2 buttons and maximum 20 buttons that are going to be filled by the Signer. When one button is selected, the others are automatically unselected.</p></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 5 months ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

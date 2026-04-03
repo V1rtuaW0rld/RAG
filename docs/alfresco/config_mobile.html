@@ -1,0 +1,1022 @@
+<html><head><title>
+      Alfresco Docs - Configuring Alfresco Mobile
+    </title></head><body><article>
+<p>Alfresco Content Services Administrators can easily define the experience for their Alfresco Mobile users by choosing what each user sees in the Alfresco Mobile menu.</p>
+<p>For example you could set up a profile for your Sales team, so that when they use Alfresco Mobile they can drill straight into pricelists and sales tools without having to search for them. Another profile might give your IT team quick access to any outstanding Support tasks they have.</p>
+<p>You can create multiple different configurations and assign each one to a profile. You can then choose whether to assign a profile to users, or to let them select from a range of profiles.</p>
+<p>You don’t need to do any code modification or customization of the Alfresco Mobile app to set up profiles. You just add a configuration file to your Alfresco Content Services server and Alfresco Mobile does the rest.</p>
+<p>From Alfresco Mobile for Android 1.5 onwards, the mobile app has included the option to set up a configuration file where you can modify and customize objects such as views, actions, themes, URLs, and more. This file is created by a developer or administrator using JSON formatting and conventions. See <a href="#creating-the-configuration-file">Creating the configuration file</a> for more.</p>
+<blockquote>
+<p><strong>Note:</strong> Alfresco Mobile retrieves details from the file using its configuration service. The service typically retrieves the configuration from the server the app is currently attached to. It can also accept configuration from other sources, for example, a client application may provide user configuration options that allow individual users to customize their app.</p>
+</blockquote>
+<p>You can modify the configuration file directly from Alfresco Mobile by browsing to it in the repository. Whenever an update is made to the file, it will be replicated in your users Alfresco Mobile apps the next time they start a new session.</p>
+<blockquote>
+<p><strong>Note:</strong> You can also <a href="#localizing-the-configuration-file">localize the Alfresco Mobile configuration file</a>.</p>
+</blockquote>
+<ul>
+<li><strong><a href="#installing-the-configuration-file">Installing the configuration file</a></strong><br/>
+The Alfresco Mobile configuration file that you create needs to be stored on the Alfresco Content Services server.</li>
+<li><strong><a href="#creating-the-configuration-file">Creating the configuration file</a></strong><br/>
+Use the configuration file to customize Alfresco Mobile for your users.</li>
+<li><strong><a href="#localizing-the-configuration-file">Localizing the configuration file</a></strong><br/>
+You can create additional files to localize the Alfresco Mobile configuration file.</li>
+</ul>
+<h2 class="is-collected" data-originalid="installing-the-configuration-file"><a class="is-hidden" data-header="H2" id="installing-the-configuration-file"></a>Installing the configuration file<a class="button" href="#installing-the-configuration-file"></a></h2>
+<p>The Alfresco Mobile configuration file that you create needs to be stored on the Alfresco Content Services server.</p>
+<p>The file you create overrides the configuration file that’s built into the app giving the default menu structure. You can view the built in configuration files for reference for both <a href="https://github.com/Alfresco/alfresco-ios-app/blob/master/AlfrescoApp/Supporting%20Files/configuration.json">iOS</a> and <a href="https://github.com/Alfresco/alfresco-android-app/blob/master/alfresco-mobile-android/src/main/assets/Configuration/embedded_config.json">Android</a>.</p>
+<ol>
+<li>
+<p>Create the JSON configuration file following the instructions and examples in <a href="#creating-the-configuration-file">Alfresco Mobile configuration file</a> and related topics.</p>
+</li>
+<li>
+<p>Add the file to <em>/Company Home/Data Dictionary/Mobile/</em> in your repository.</p>
+<p>Once the file is added it’s automatically applied to all Alfresco Mobile for Android connections to your server the next time the user starts a new session. You can make changes and updates to the file whenever you need to.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="creating-the-configuration-file"><a class="is-hidden" data-header="H2" id="creating-the-configuration-file"></a>Creating the configuration file<a class="button" href="#creating-the-configuration-file"></a></h2>
+<p>Use the configuration file to customize Alfresco Mobile for your users.</p>
+<p>The configuration file is a JSON file which you create and add to your repository. It must be named <em>configuration.json</em>. It’s made up of six JSON objects, five of which are configurable.</p>
+<pre><div class="copy-pane"></div><code class="hljs json">{
+   <span class="hljs-attr">"info"</span>: {},
+   <span class="hljs-attr">"repository"</span>: {},
+   <span class="hljs-attr">"features"</span>: [],
+   <span class="hljs-attr">"profiles"</span>: {},
+   <span class="hljs-attr">"view-groups"</span>: [],
+   <span class="hljs-attr">"views"</span>: {}
+ }
+</code></pre>
+<p>Each of these objects controls the configuration of a different part of the app. The <strong>Info</strong> object is used for versioning.</p>
+<blockquote>
+<p><strong>Note:</strong> You can also associate a localization file with the configuration file.</p>
+</blockquote>
+<ul>
+<li><strong><a href="#sample-configuration-file">Sample configuration file</a></strong><br/>
+This sample Alfresco Mobile configuration file shows how you can customize the file.</li>
+<li><strong><a href="#selecting-an-alfresco-mobile-version">Selecting an Alfresco Mobile version</a></strong><br/>
+Use the Info object to ensure backwards compatibility and configuration versioning.</li>
+<li><strong><a href="#selecting-a-repository">Selecting a repository</a></strong><br/>
+The Repository object contains repository configuration details.</li>
+<li><strong><a href="#turning-alfresco-mobile-features-on-and-off">Turning Alfresco Mobile features on and off</a></strong><br/>
+Use the Features object to turn Alfresco Mobile features on and off.</li>
+<li><strong><a href="#creating-alfresco-mobile-profiles">Creating Alfresco Mobile profiles</a></strong><br/>
+Use the Profiles object to store multiple configurations in a single configuration file.</li>
+<li><strong><a href="#setting-profile-availability">Setting profile availability</a></strong><br/>
+When you create a new mobile profile it’s available to all of your users by default.</li>
+<li><strong><a href="#creating-alfresco-mobile-user-menus">Creating Alfresco Mobile user menus</a></strong><br/>
+Use the View object to define Alfresco Mobile user menu options.</li>
+<li><strong><a href="#creating-user-menu-groups">Creating user menu groups</a></strong><br/>
+The view-groups object is a type of view in which you can store other views.</li>
+</ul>
+<h3 class="is-collected" data-originalid="sample-configuration-file"><a class="is-hidden" data-header="H3" id="sample-configuration-file"></a>Sample configuration file<a class="button" href="#sample-configuration-file"></a></h3>
+<p>This sample Alfresco Mobile configuration file shows how you can customize the file.</p>
+<p>All IDs are user-defined, so it’s recommended that you set up a system for using consistent IDs. Views and features also use types, which are pre-defined types.</p>
+<p>For more information on how to create a configuration file, see the related object topics.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby">
+{
+  <span class="hljs-string">"info"</span>: {
+    <span class="hljs-string">"schema-version"</span>: <span class="hljs-number">0</span>.<span class="hljs-number">1</span>
+  },
+  <span class="hljs-string">"repository"</span>: {
+    <span class="hljs-string">"share-url"</span>: <span class="hljs-string">"https://hostname:port/share"</span>
+  },
+  <span class="hljs-string">"profiles"</span>: {
+    <span class="hljs-string">"default"</span>: {
+      <span class="hljs-string">"default"</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Default Profile"</span>,
+      <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"Description of the Default Profile"</span>,
+      <span class="hljs-string">"root-view-id"</span>: <span class="hljs-string">"views-menu-default"</span>
+    },
+    <span class="hljs-string">"sample"</span>: {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"profile.sample.title"</span>,
+      <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"profile.sample.summary"</span>,
+      <span class="hljs-string">"root-view-id"</span>: <span class="hljs-string">"views-sample"</span>
+    }
+  },
+  <span class="hljs-string">"view-groups"</span>: [
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-menu-default"</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Default Menu"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-id"</span>,
+          <span class="hljs-string">"view-id"</span>: <span class="hljs-string">"view-activities-default"</span>
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-id"</span>,
+          <span class="hljs-string">"view-id"</span>: <span class="hljs-string">"view-repository-default"</span>
+        }
+      ]
+    },
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-sample"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-group-id"</span>,
+          <span class="hljs-string">"view-group-id"</span>: <span class="hljs-string">"views-sample-project"</span>
+        }
+      ]
+    },
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-sample-project"</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Sample Project"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view"</span>,
+          <span class="hljs-string">"view"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"activities"</span>,
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.activities"</span>,
+            <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Project Activities"</span>,
+            <span class="hljs-string">"params"</span>: {
+              <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"swsdp"</span>
+            }
+          }
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view"</span>,
+          <span class="hljs-string">"view"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"site"</span>,
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.repository"</span>,
+            <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Sample Site"</span>,
+            <span class="hljs-string">"params"</span>: {
+              <span class="hljs-string">"path"</span>: <span class="hljs-string">"/sites/swsdp/documentLibrary"</span>
+            }
+          }
+        }
+      ]
+    }
+  ],
+  <span class="hljs-string">"views"</span>: {
+    <span class="hljs-string">"view-activities-default"</span>: {
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.activities"</span>
+    },
+    <span class="hljs-string">"view-repository-default"</span>: {
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.repository"</span>
+    }
+  }
+}
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="selecting-an-alfresco-mobile-version"><a class="is-hidden" data-header="H3" id="selecting-an-alfresco-mobile-version"></a>Selecting an Alfresco Mobile version<a class="button" href="#selecting-an-alfresco-mobile-version"></a></h3>
+<p>Use the Info object to ensure backwards compatibility and configuration versioning.</p>
+<p>You need to add one of the two schema-versions to the info code block.</p>
+<ul>
+<li>Alfresco Mobile for Android 1.5 supports only schema-version 0.1</li>
+<li>Alfresco Mobile for Android 1.6 and later supports schema-version 0.1 and 0.2</li>
+</ul>
+<p>If you’re using 1.6 or later it’s recommended to use version 0.2, as 0.1 doesn’t give full support.</p>
+<pre><div class="copy-pane"></div><code class="hljs yaml"><span class="hljs-attr">"info":</span> {
+   <span class="hljs-attr">"schema-version":</span> <span class="hljs-number">0.2</span>
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="selecting-a-repository"><a class="is-hidden" data-header="H3" id="selecting-a-repository"></a>Selecting a repository<a class="button" href="#selecting-a-repository"></a></h3>
+<p>The Repository object contains repository configuration details.</p>
+<p>Enter the Alfresco Share url for your Alfresco Content Services installation.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"repository"</span><span class="hljs-symbol">:</span>{
+   <span class="hljs-string">"share-url"</span>: <span class="hljs-string">"https://hostname:port/share"</span>
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="turning-alfresco-mobile-features-on-and-off"><a class="is-hidden" data-header="H3" id="turning-alfresco-mobile-features-on-and-off"></a>Turning Alfresco Mobile features on and off<a class="button" href="#turning-alfresco-mobile-features-on-and-off"></a></h3>
+<p>Use the Features object to turn Alfresco Mobile features on and off.</p>
+<blockquote>
+<p><strong>Note:</strong> All IDs are user-defined, so it’s recommended that you set up a system for using consistent IDs. Views and features also use types, which are pre-defined.</p>
+</blockquote>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"features"</span><span class="hljs-symbol">:</span>[
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"&lt;feature-id&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"&lt;feature-type&gt;"</span>,
+      <span class="hljs-string">"enable"</span>: <span class="hljs-literal">true</span><span class="hljs-params">|<span class="hljs-literal">false</span>
+    }
+  ],
+</span></code></pre>
+<p>Currently the only feature type available is Analytics, which uses the type:</p>
+<pre><div class="copy-pane"></div><code class="hljs css"><span class="hljs-selector-tag">org</span><span class="hljs-selector-class">.alfresco</span><span class="hljs-selector-class">.client</span><span class="hljs-selector-class">.feature</span><span class="hljs-selector-class">.analytics</span>
+</code></pre>
+<p>You can use this to turn Alfresco Mobile analytics on and off. The following example shows how it would look when turned off.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"features"</span><span class="hljs-symbol">:</span>[
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"feature-analytics-default"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.feature.analytics"</span>,
+      <span class="hljs-string">"enable"</span>: <span class="hljs-literal">false</span>
+    }
+  ],
+</code></pre>
+<h3 class="is-collected" data-originalid="creating-alfresco-mobile-profiles"><a class="is-hidden" data-header="H3" id="creating-alfresco-mobile-profiles"></a>Creating Alfresco Mobile profiles<a class="button" href="#creating-alfresco-mobile-profiles"></a></h3>
+<p>Use the Profiles object to store multiple configurations in a single configuration file.</p>
+<p>This means that you can set up different configurations for different users or situations. You need to add at least one profile to a configuration file.</p>
+<blockquote>
+<p><strong>Note:</strong> All IDs are user-defined, so it’s recommended that you set up a system for using consistent IDs. Views and features also use types, which are pre-defined.</p>
+</blockquote>
+<pre><div class="copy-pane"></div><code class="hljs json"> {
+   <span class="hljs-attr">"&lt;profile-id&gt;"</span>:
+   {
+      <span class="hljs-attr">"default"</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">"label-id"</span>: <span class="hljs-string">"&lt;label-id&gt;"</span>,
+      <span class="hljs-attr">"description-id"</span>: <span class="hljs-string">"&lt;description-id&gt;"</span>,
+      <span class="hljs-attr">"root-view-id"</span>: <span class="hljs-string">"&lt;view-id&gt; or &lt;view-group-id&gt;"</span>
+   }
+}
+</code></pre>
+<p>The following example shows how your default profile might look.</p>
+<pre><div class="copy-pane"></div><code class="hljs json"> {
+   <span class="hljs-attr">"&lt;default&gt;"</span>:
+   {
+      <span class="hljs-attr">"default"</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">"label-id"</span>: <span class="hljs-string">"Default Profile"</span>,
+      <span class="hljs-attr">"description-id"</span>: <span class="hljs-string">"Description of the Default Profile"</span>,
+      <span class="hljs-attr">"root-view-id"</span>: <span class="hljs-string">"views-menu-default"</span>
+   }
+}
+</code></pre>
+<p>And this is how a profile set up for your Sales team could look.</p>
+<pre><div class="copy-pane"></div><code class="hljs json"> {
+   <span class="hljs-attr">"&lt;sales&gt;"</span>:
+   {
+      <span class="hljs-attr">"label-id"</span>: <span class="hljs-string">"Sales"</span>,
+      <span class="hljs-attr">"description-id"</span>: <span class="hljs-string">"Sales Dashboard"</span>,
+      <span class="hljs-attr">"root-view-id"</span>: <span class="hljs-string">"views-menu-sales"</span>
+   }
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="setting-profile-availability"><a class="is-hidden" data-header="H3" id="setting-profile-availability"></a>Setting profile availability<a class="button" href="#setting-profile-availability"></a></h3>
+<p>When you create a new mobile profile it’s available to all of your users by default.</p>
+<p>You can add evaluators to a profile and configure it so that the profile is only available for specified users.</p>
+<blockquote>
+<p><strong>Note:</strong> This feature is based on user name and not user groups.</p>
+</blockquote>
+<p>The evaluator is <em>isUser</em> and is added directly to the profile that you want to restrict availability for. In the example below the profile is only available to members of the Sales Team.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"profiles"</span>:  {
+   <span class="hljs-string">"sales"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Sales"</span>,
+      <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"Sales Dashboard"</span>,
+      <span class="hljs-string">"root-view-id"</span>: <span class="hljs-string">"views-menu-sales"</span>
+      <span class="hljs-string">"evaluator"</span>: <span class="hljs-string">"isSalesUser"</span>
+      }
+    }
+</code></pre>
+<p>In the configuration file you specify the users the evaluator applies to.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"evaluators"</span>: {
+    <span class="hljs-string">"isSalesUser"</span>: {
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.evaluator.isUser"</span>,
+      <span class="hljs-string">"params"</span>: {
+        <span class="hljs-string">"users"</span>: [
+          <span class="hljs-string">"JohnNewton"</span>,
+          <span class="hljs-string">"HelenMullally"</span>,
+          <span class="hljs-string">"MikeHatfield"</span>
+        ]
+      }
+    }
+  }
+</code></pre>
+<p>Only users that you specify will have the profile available in Alfresco Mobile.</p>
+<h3 class="is-collected" data-originalid="creating-alfresco-mobile-user-menus"><a class="is-hidden" data-header="H3" id="creating-alfresco-mobile-user-menus"></a>Creating Alfresco Mobile user menus<a class="button" href="#creating-alfresco-mobile-user-menus"></a></h3>
+<p>Use the View object to define Alfresco Mobile user menu options.</p>
+<p>You can set up a range of menus, each one containing various options (or view types), from specific sites or searches through to individual files or folders.</p>
+<p>For example you could set up a profile for your Sales team, so that when they use Alfresco Mobile they can drill straight into pricelists and sales tools without having to search for them. Another profile might give your IT team quick access to any outstanding Support tasks they have.</p>
+<blockquote>
+<p><strong>Note:</strong> All IDs are user-defined, so it’s recommended that you set up a system for using consistent IDs. Views and features also use types, which are pre-defined.</p>
+</blockquote>
+<ul>
+<li>view-id = required and user-defined</li>
+<li>label-id = optional and used for display in the Alfresco Mobile menu</li>
+<li>description-id = optional</li>
+<li>type = required and pre-defined</li>
+</ul>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-id&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;label-id&gt;"</span>,
+      <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"&lt;description-id&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"&lt;view-type&gt;"</span>
+      <span class="hljs-string">"params"</span>: {
+   }
+}
+</code></pre>
+<p>So for example, you could create an Activities menu item that links straight to the activities on your Sales team site.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-activities-sales&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Activities&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.activities"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"SalesTeam"</span>
+   }
+}
+</code></pre>
+<p>See below for more details on the menu items you can add, and examples of how you could implement them.</p>
+<ul>
+<li><a href="#activities-menu-items">Activities</a></li>
+<li><a href="#sites-menu-items">Sites</a></li>
+<li><a href="#nodes-menu-items">Nodes</a></li>
+<li><a href="#favorites-menu-items">Favorites</a></li>
+<li><a href="#tasks-menu-items">Tasks and Workflows</a></li>
+<li><a href="#users-menu-items">Users</a></li>
+<li><a href="#local-files-menu-items">Local Files</a></li>
+<li><a href="#search-menu-items">Search</a></li>
+<li><a href="#sync-menu-items">Sync</a></li>
+</ul>
+<p>Most of these support pagination so that you can customize the number of items displayed. Sync doesn’t support pagination.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+            <span class="hljs-string">"&lt;view-id&gt;"</span>: {
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"&lt;view-type&gt;"</span>,
+            <span class="hljs-string">"params"</span>: {
+               <span class="hljs-string">"pagination"</span>: {
+                  <span class="hljs-string">"maxItems"</span>: <span class="hljs-number">1</span>,
+                  <span class="hljs-string">"skipCount"</span>: <span class="hljs-number">1</span>
+            }
+          }
+       }
+    }
+</code></pre>
+<ul>
+<li><strong><a href="#activities-menu-items">Activities menu items</a></strong><br/>
+Create menu items to display the activities for a specific user or site.</li>
+<li><strong><a href="#sites-menu-items">Sites menu items</a></strong><br/>
+Create menu items to display all sites or a list of selected sites.</li>
+<li><strong><a href="#nodes-menu-items">Nodes menu items</a></strong><br/>
+Create a menu item to display a link to a file, folder, or search results.</li>
+<li><strong><a href="#favorites-menu-items">Favorites menu items</a></strong><br/>
+Create menu items to display a list of favorite files or folders.</li>
+<li><strong><a href="#tasks-menu-items">Tasks menu items</a></strong><br/>
+Create menu items to display a list of tasks.</li>
+<li><strong><a href="#users-menu-items">Users menu items</a></strong><br/>
+You can create menu items to display the profiles of one or more users.</li>
+<li><strong><a href="#local-files-menu-items">Local Files menu items</a></strong><br/>
+Create menu items to display your device or Alfresco Share Local files.</li>
+<li><strong><a href="#search-menu-items">Search menu items</a></strong><br/>
+Create menu items to display a link to the search screen.</li>
+<li><strong><a href="#sync-menu-items">Sync menu items</a></strong><br/>
+Create menu items to display your synced files.</li>
+</ul>
+<h4 class="is-collected" data-originalid="activities-menu-items"><a class="is-hidden" data-header="H4" id="activities-menu-items"></a>Activities menu items<a class="button" href="#activities-menu-items"></a></h4>
+<p>Create menu items to display the activities for a specific user or site.</p>
+<p>Use the type <strong>org.alfresco.client.view.activities</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>userName</td>
+<td>Displays activities stream for a specific user</td>
+<td>String</td>
+<td>No</td>
+</tr>
+<tr>
+<td>siteShortName</td>
+<td>Displays activities stream for a specific site.</td>
+<td>String</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>So for example, you could create an Activities menu item that links straight to the activities on your Sales team site.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-activities-sales&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Activities&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.activities"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"SalesTeam"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="sites-menu-items"><a class="is-hidden" data-header="H4" id="sites-menu-items"></a>Sites menu items<a class="button" href="#sites-menu-items"></a></h4>
+<p>Create menu items to display all sites or a list of selected sites.</p>
+<p>Use the type <strong>org.alfresco.client.view.sites</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>show</td>
+<td>values available : favorites</td>
+<td>my</td>
+<td>all</td>
+<td>String</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you don’t enter a parameter then all sites will be shown by default.</p>
+</blockquote>
+<p>So for example, you could create a Site menu item that links straight to your favorite sites.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-sites-favorites&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Favorite Sites&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.sites"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"show"</span>: <span class="hljs-string">"favorites"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="nodes-menu-items"><a class="is-hidden" data-header="H4" id="nodes-menu-items"></a>Nodes menu items<a class="button" href="#nodes-menu-items"></a></h4>
+<p>Create a menu item to display a link to a file, folder, or search results.</p>
+<p>There are three different parameter options available that you can use.</p>
+<p><strong>Display a folder</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.repository</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>path</td>
+<td>Displays a folder defined by its absolute path</td>
+<td>String</td>
+<td>No (exclusive)</td>
+<td> </td>
+</tr>
+<tr>
+<td>nodeRef</td>
+<td>Displays a folder retrieved by its nodeRef</td>
+<td>String</td>
+<td>No (exclusive)</td>
+<td> </td>
+</tr>
+<tr>
+<td>siteShortName</td>
+<td>Displays the document library folder associated to the specified site</td>
+<td>String</td>
+<td>No (exclusive)</td>
+<td> </td>
+</tr>
+<tr>
+<td>folderTypeId</td>
+<td>Displays the system folder shared</td>
+<td>userhome</td>
+<td>String</td>
+<td>No (exclusive)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you don’t enter a parameter then the Company Home folder will be displayed by default.</p>
+</blockquote>
+<p>So for example, you could create an menu item that links straight to the document library of your Sales team site.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-sales-files&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Sales Files&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.repository"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"SalesTeam"</span>
+   }
+}
+</code></pre>
+<p><strong>Display search results</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.repository-search</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>keywords</td>
+<td>keywords to search</td>
+<td>String</td>
+<td>Yes (exclusive)</td>
+</tr>
+<tr>
+<td>isExact</td>
+<td>Exact search. Requires : keywords</td>
+<td>String</td>
+<td>No (exclusive)</td>
+</tr>
+<tr>
+<td>fullText</td>
+<td>Fulltext search. Requires : keywords</td>
+<td>String</td>
+<td>No (exclusive)</td>
+</tr>
+<tr>
+<td>searchFolderOnly</td>
+<td>Display a list of folders. Requires : keywords</td>
+<td>String</td>
+<td>No (exclusive)</td>
+</tr>
+<tr>
+<td>statement</td>
+<td>CMIS query</td>
+<td>String</td>
+<td>Yes (exclusive)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> By default a list of files is displayed.</p>
+</blockquote>
+<p>So for example, you could create a menu item that links to all files containing the word Alfresco.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-alfresco-files&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Alfresco Files&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.repository-search"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"fullText"</span>: <span class="hljs-string">"Alfresco"</span>
+   }
+}
+</code></pre>
+<p><strong>Display file or folder</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.node-details</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>path</td>
+<td>Displays a file or folder defined by its absolute path</td>
+<td>String</td>
+<td>Yes (exclusive)</td>
+</tr>
+<tr>
+<td>nodeRef</td>
+<td>Displays a file or folder retrieved by its nodeRef</td>
+<td>String</td>
+<td>No (exclusive)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> By default a list of files is displayed.</p>
+</blockquote>
+<p>So for example, you could create a menu item that links straight to your price list.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-price-list&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Price List&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.node-details"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"nodeRef"</span>: <span class="hljs-string">"workspace://SpacesStore/e1db8fed-ded7-45eg-ap30-02abcd1a1a20"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="favorites-menu-items"><a class="is-hidden" data-header="H4" id="favorites-menu-items"></a>Favorites menu items<a class="button" href="#favorites-menu-items"></a></h4>
+<p>Create menu items to display a list of favorite files or folders.</p>
+<p>Use the type <strong>org.alfresco.client.view.favorites</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>filters</td>
+<td>Enable a filter object</td>
+<td>Object</td>
+<td>No</td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td>filters/mode</td>
+<td>Values : all</td>
+<td>folders</td>
+<td>files</td>
+<td>String</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>So for example, you could create a Favorites menu item that links straight all your favorite files.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-favorite-files&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Favorite Files&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.favorites"</span>
+      <span class="hljs-string">"params"</span>: {
+          <span class="hljs-string">"filters"</span>: {  
+             <span class="hljs-string">"filters/mode"</span>: <span class="hljs-string">"files"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="tasks-menu-items"><a class="is-hidden" data-header="H4" id="tasks-menu-items"></a>Tasks menu items<a class="button" href="#tasks-menu-items"></a></h4>
+<p>Create menu items to display a list of tasks.</p>
+<p>Use the type <strong>org.alfresco.client.view.tasks</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+<th> </th>
+<th> </th>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>filters</td>
+<td>Enable a filter object</td>
+<td>Object</td>
+<td>No</td>
+<td> </td>
+<td> </td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td>filters/status</td>
+<td>Values : any</td>
+<td>active</td>
+<td>complete</td>
+<td>String</td>
+<td>No</td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td>filters/due</td>
+<td>Values : today</td>
+<td>tomorrow</td>
+<td>week</td>
+<td>overdue</td>
+<td>none</td>
+<td>String</td>
+<td>No</td>
+</tr>
+<tr>
+<td>filters/priority</td>
+<td>Values : low</td>
+<td>medium</td>
+<td>high</td>
+<td>String</td>
+<td>No</td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td>filters/assignee</td>
+<td>Values : me</td>
+<td>unassigned</td>
+<td>all</td>
+<td>none</td>
+<td>String</td>
+<td>No</td>
+<td> </td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you don’t enter a parameter then your My Tasks will be displayed by default.</p>
+</blockquote>
+<p>So for example, you could create a Tasks menu item that links to all overdue, active high-priority tasks.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-tasks-overdue&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Overdue Tasks&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.tasks"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"filters"</span>: {
+           <span class="hljs-string">"Status"</span>: <span class="hljs-string">"active"</span>,
+           <span class="hljs-string">"due"</span>: <span class="hljs-string">"overdue"</span>,
+           <span class="hljs-string">"priority"</span>: <span class="hljs-string">"high"</span>,
+           <span class="hljs-string">"assignee"</span>: <span class="hljs-string">"all"</span>,
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="users-menu-items"><a class="is-hidden" data-header="H4" id="users-menu-items"></a>Users menu items<a class="button" href="#users-menu-items"></a></h4>
+<p>You can create menu items to display the profiles of one or more users.</p>
+<p>There are two different parameter options available that you can use.</p>
+<p><strong>Display a list of users</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.people</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>keywords</td>
+<td>Displays a list of users who match the keywords. For Alfresco Server the keywords can use a query such as “User jobtitle:admin”.</td>
+<td>String</td>
+<td>Yes (exclusive)</td>
+</tr>
+<tr>
+<td>siteShortName</td>
+<td>Displays a a list of members for the specific site.</td>
+<td>String</td>
+<td>Yes (exclusive)</td>
+</tr>
+</tbody>
+</table></div>
+<p>So for example, you could create an menu item that links to all members of your Sales team site.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-sales-team&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Sales Team&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.people"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"SalesTeam"</span>
+   }
+}
+</code></pre>
+<p><strong>Display a single user</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.person-profile</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>userName</td>
+<td>Displays the profile for the specified username.</td>
+<td>String</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you don’t enter any parameters then the currently logged in users profile will be displayed.</p>
+</blockquote>
+<p>So for example, you could create a menu item that links to John Newton’s profile.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-profile-johnnewton&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;John Newton&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.person-profile"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"userName"</span>: <span class="hljs-string">"JohnNewton"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="local-files-menu-items"><a class="is-hidden" data-header="H4" id="local-files-menu-items"></a>Local Files menu items<a class="button" href="#local-files-menu-items"></a></h4>
+<p>Create menu items to display your device or Alfresco Share Local files.</p>
+<p>There are two different parameter options available that you can use.</p>
+<p><strong>Display your device’s Local Files</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.local</strong>, no parameters are required.</p>
+<p>With this you could create a menu item that links to your device’s Local Folder.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-local-folder-device&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Local Folder&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.local"</span>
+   }
+}
+</code></pre>
+<p><strong>Display Alfresco Share Local Files</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.person-profile</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>path</td>
+<td>Absolute path to the specified folder.</td>
+<td>String</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you don’t enter any parameters then the Alfresco Share Local Files folder will be displayed.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="search-menu-items"><a class="is-hidden" data-header="H4" id="search-menu-items"></a>Search menu items<a class="button" href="#search-menu-items"></a></h4>
+<p>Create menu items to display a link to the search screen.</p>
+<p>There are two different parameter options available that you can use.</p>
+<p><strong>Display the search</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.search</strong>, no parameters are required.</p>
+<p>With this you could create a menu item that links to the search.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-search&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Search&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.search"</span>
+   }
+}
+</code></pre>
+<p><strong>Display an advanced search</strong></p>
+<p>Use the type <strong>org.alfresco.client.view.search-advanced</strong> and then select from the follow parameters:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>params</th>
+<th>Description</th>
+<th>String</th>
+<th>Required</th>
+<th> </th>
+<th> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>type</td>
+<td>values available : person</td>
+<td>document</td>
+<td>folder</td>
+<td>String</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>So for example, you could create a menu item that links to the search for users.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-search-person&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Find People&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.search-advanced"</span>
+      <span class="hljs-string">"params"</span>: {
+         <span class="hljs-string">"type"</span>: <span class="hljs-string">"person"</span>
+   }
+}
+</code></pre>
+<h4 class="is-collected" data-originalid="sync-menu-items"><a class="is-hidden" data-header="H4" id="sync-menu-items"></a>Sync menu items<a class="button" href="#sync-menu-items"></a></h4>
+<p>Create menu items to display your synced files.</p>
+<p>Use the type <strong>org.alfresco.client.view.sync</strong>, no parameters are required.</p>
+<p>With this you could create a menu item that shows all your synced content.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"views"</span> : {
+   <span class="hljs-string">"&lt;view-sync-files&gt;"</span>:
+   {
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;Synced Files&gt;"</span>,
+      <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.sync"</span>
+   }
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="creating-user-menu-groups"><a class="is-hidden" data-header="H3" id="creating-user-menu-groups"></a>Creating user menu groups<a class="button" href="#creating-user-menu-groups"></a></h3>
+<p>The view-groups object is a type of view in which you can store other views.</p>
+<p>Store views in a view-group to avoid duplication.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"><span class="hljs-string">"view-groups"</span>: [
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"&lt;view-group-id&gt;"</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;label-id&gt;"</span>,
+      <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"&lt;description-id&gt;"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-id"</span>,
+          <span class="hljs-string">"view-id"</span>: <span class="hljs-string">"&lt;view-id&gt;"</span>
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-group-id"</span>,
+          <span class="hljs-string">"view-group-id"</span>: <span class="hljs-string">"&lt;view-group-id&gt;"</span>
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view"</span>,
+          <span class="hljs-string">"view"</span>: {
+            <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"&lt;label-id&gt;"</span>,
+            <span class="hljs-string">"description-id"</span>: <span class="hljs-string">"&lt;description-id&gt;"</span>,
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"&lt;view-type&gt;"</span>,
+            <span class="hljs-string">"form-id"</span>: <span class="hljs-string">"&lt;form-id&gt;"</span>,
+            <span class="hljs-string">"params"</span>: {
+              <span class="hljs-string">"&lt;param-name&gt;"</span>: <span class="hljs-string">"&lt;param-value&gt;"</span>
+            }
+          }
+        }
+      ]
+    }
+  ]
+</code></pre>
+<p>The following example shows how you might set up a view-group.</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby"> <span class="hljs-string">"view-groups"</span>: [
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-menu-default"</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Default Menu"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-id"</span>,
+          <span class="hljs-string">"view-id"</span>: <span class="hljs-string">"view-activities-default"</span>
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-id"</span>,
+          <span class="hljs-string">"view-id"</span>: <span class="hljs-string">"view-repository-default"</span>
+        }
+      ]
+    },
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-sample"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view-group-id"</span>,
+          <span class="hljs-string">"view-group-id"</span>: <span class="hljs-string">"views-sample-project"</span>
+        }
+      ]
+    },
+    {
+      <span class="hljs-string">"id"</span>: <span class="hljs-string">"views-sample-project"</span>,
+      <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Sample Project"</span>,
+      <span class="hljs-string">"items"</span>: [
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view"</span>,
+          <span class="hljs-string">"view"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"activities"</span>,
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.activities"</span>,
+            <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Project Activities"</span>,
+            <span class="hljs-string">"params"</span>: {
+              <span class="hljs-string">"siteShortName"</span>: <span class="hljs-string">"swsdp"</span>
+            }
+          }
+        },
+        {
+          <span class="hljs-string">"item-type"</span>: <span class="hljs-string">"view"</span>,
+          <span class="hljs-string">"view"</span>: {
+            <span class="hljs-string">"id"</span>: <span class="hljs-string">"site"</span>,
+            <span class="hljs-string">"type"</span>: <span class="hljs-string">"org.alfresco.client.view.repository"</span>,
+            <span class="hljs-string">"label-id"</span>: <span class="hljs-string">"Sample Site"</span>,
+            <span class="hljs-string">"params"</span>: {
+              <span class="hljs-string">"path"</span>: <span class="hljs-string">"/sites/swsdp/documentLibrary"</span>
+            }
+          }
+        }
+      ]
+    }
+  ]
+</code></pre>
+<h2 class="is-collected" data-originalid="localizing-the-configuration-file"><a class="is-hidden" data-header="H2" id="localizing-the-configuration-file"></a>Localizing the configuration file<a class="button" href="#localizing-the-configuration-file"></a></h2>
+<p>You can create additional files to localize the Alfresco Mobile configuration file.</p>
+<blockquote>
+<p><strong>Important:</strong> This feature is currently only available for Alfresco Mobile for Android.</p>
+</blockquote>
+<p>These localization files are stored in a Messages folder. The files in this folder contain all the localised strings referenced in the configuration file.</p>
+<p>The file names must reflect the locale they represent, for example:</p>
+<ul>
+<li>English - strings.properties</li>
+<li>French - strings_fr.properties</li>
+<li>Spanish - strings_es.properties</li>
+<li>Italian - strings_it.properties</li>
+<li>German - strings_de.properties</li>
+<li>Japanese - strings_ja.properties</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> Only include localization files for languages that are currently available in Alfresco Mobile.</p>
+</blockquote>
+<ol>
+<li>
+<p>Create a new folder named <strong>Messages</strong> at <em>/Company Home/Data Dictionary/Mobile/</em> in your repository.</p>
+</li>
+<li>
+<p>Create as many localization files as you require, following the examples below:</p>
+<p><strong>English = strings.properties</strong></p>
+<pre><div class="copy-pane"></div><code class="hljs swift">profile.<span class="hljs-keyword">default</span>.title=<span class="hljs-type">Default</span>
+profile.<span class="hljs-keyword">default</span>.summary=<span class="hljs-type">Default</span> profile
+home.menu.header=<span class="hljs-type">Views</span>
+view.properties.title=<span class="hljs-type">General</span>
+view.properties.description=<span class="hljs-type">Default</span> <span class="hljs-type">Properties</span>,
+</code></pre>
+<p><strong>French = strings_fr.properties</strong></p>
+<pre><div class="copy-pane"></div><code class="hljs swift">profile.<span class="hljs-keyword">default</span>.title=<span class="hljs-type">D</span>\u00e9faut
+profile.<span class="hljs-keyword">default</span>.summary=<span class="hljs-type">Profile</span> par d\u00e9faut
+home.menu.header=<span class="hljs-type">Vues</span> par d\u00e9faut
+view.properties.title=<span class="hljs-type">General</span>
+view.properties.description=<span class="hljs-type">Description</span>,
+</code></pre>
+</li>
+<li>
+<p>Add the files to<em>/Company Home/Data Dictionary/Mobile/Messages</em> in your repository.</p>
+<p>Once the files are added they’re automatically applied to all localized Alfresco Mobile for Android connections to your server the next time the user starts a new session. You can make changes and updates to the file, and add new localization files, whenever you need to.</p>
+</li>
+</ol>
+</article></body></html>

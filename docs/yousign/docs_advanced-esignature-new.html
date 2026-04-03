@@ -1,0 +1,67 @@
+<html><head><title>Advanced Electronic Signature (AES)</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Advanced Electronic Signature (AES)</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><p>The Advanced Signature (AES) process involves a Signer ID documents verification. Yousign relies on a third-party verification service for this purpose. In the <strong>Sandbox</strong> environment we use a fake verification service that allows you to test both ID document verification statuses (success or failure). The goal of this page is to walk you through Sandbox usage for AES.</p>
+<p>First, you have to <a href="/reference/post-signature_requests-1" target="_self">initiate a new advanced Signature request</a> with your Sandbox API key :</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+    <span class="cm-property">"name"</span>: <span class="cm-string">"The name of your Signature Request"</span>,
+    <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+    <span class="cm-property">"timezone"</span>: <span class="cm-string">"Europe/Paris"</span>,
+    <span class="cm-property">"documents"</span>: [
+        <span class="cm-string">"{{documentId}}"</span>
+    ],
+    <span class="cm-property">"signers"</span>: [
+        {
+            <span class="cm-property">"info"</span>: {
+                <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+                <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+                <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+                <span class="cm-property">"phone_number"</span>: <span class="cm-string">"+33700000000"</span>,
+                <span class="cm-property">"locale"</span>: <span class="cm-string">"fr"</span>
+            },
+            <span class="cm-property">"signature_level"</span>: <span class="cm-string">"advanced_electronic_signature"</span>,
+            <span class="cm-property">"signature_authentication_mode"</span>: <span class="cm-string">"otp_sms"</span>
+       }
+    ]
+}</div></code></pre></div></div>
+<p>Then in the signing flow, you will be asked to upload your ID document. In Sandbox mode, no actual document verification is performed, so you can use any document matching the technical format and size constraints (no need to use actual ID documents).</p>
+<p>To simulate an ID document verification <strong>failure</strong> you have to upload a document containing the specific <strong>.fail</strong> extension:</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img" height="auto" loading="lazy" src="https://files.readme.io/3bfaad1-88704f0-fake_id_upload.png" title="88704f0-fake_id_upload.png" width="auto"/></span></span>
+<p>An error message will be displayed at the bottom left of the signing flow :</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img" height="auto" loading="lazy" src="https://files.readme.io/a30ad7a-06d186d-id_verification_failure_message.png" title="06d186d-id_verification_failure_message.png" width="auto"/></span></span>
+<p>To simulate an ID document verification <strong>success</strong> you can upload any document as long as it does not contain the failing extension :</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img" height="auto" loading="lazy" src="https://files.readme.io/5a72a7d-1a67819-id_success_upload.png" title="1a67819-id_success_upload.png" width="auto"/></span></span>
+<p>You will then get a success message and be able to continue the signing flow.</p>
+<hr/>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="aes-capabilities-and-limitations"></div><div class="heading-text">AES capabilities and limitations</div><a aria-label="Skip link to AES capabilities and limitations" class="heading-anchor-icon fa fa-regular fa-anchor" href="#aes-capabilities-and-limitations"></a></h1>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="rules"></div><div class="heading-text">Rules</div><a aria-label="Skip link to Rules" class="heading-anchor-icon fa fa-regular fa-anchor" href="#rules"></a></h3>
+<ul>
+<li>
+<p>Signers can be ordered or not.</p>
+</li>
+<li>
+<p>There is an identity document authentication.</p>
+</li>
+<li>
+<p>Signers in a Signature Request can have different signature levels.</p>
+</li>
+<li>
+<p>Available in Sandbox once activated <a href="https://yousign.app/auth/help" target="_self">by our support</a>. Consult our <a href="/docs/advanced-esignature-new" target="_self">Advanced eSignature guide</a> for more info.</p>
+</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="allowed-authentication-modes"></div><div class="heading-text">Allowed authentication modes</div><a aria-label="Skip link to Allowed authentication modes" class="heading-anchor-icon fa fa-regular fa-anchor" href="#allowed-authentication-modes"></a></h3>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">otp_sms</span></code></li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="allowed-types-of-signature-interface"></div><div class="heading-text">Allowed types of signature interface</div><a aria-label="Skip link to Allowed types of signature interface" class="heading-anchor-icon fa fa-regular fa-anchor" href="#allowed-types-of-signature-interface"></a></h3>
+<ul>
+<li>
+<p>✅ Signature link delivered via email by Yousign</p>
+</li>
+<li>
+<p>✅ Signature link delivered by you</p>
+</li>
+<li>
+<p>✅ Signature interface embedded in iFrame</p>
+</li>
+<li>
+<p>❌ Custom-made signature interface</p>
+</li>
+</ul></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated about 1 month ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

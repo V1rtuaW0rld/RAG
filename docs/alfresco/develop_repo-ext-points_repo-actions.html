@@ -1,0 +1,198 @@
+<html><head><title>
+      Alfresco Docs - Repository Actions Extension Point
+    </title></head><body><article>
+<p>Repository actions are reusable units of work that can be invoked from the User Interface (UI). Examples include 
+Workflow and web scripts. Much of the functionality in the Share UI is backed by an Action.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>An Action is a discrete unit of work that can be invoked repeatedly. It can be invoked from a number of Alfresco features, 
+such as Folder Rules, Workflows, Web Scripts, and Scheduled Jobs. The following are examples of out-of-the-box actions: 
+Check-Out, Check-In, Update, Add Aspect, Copy, Cut, Paste, Send Email, Move, Specialize Type, Edit, and Delete.</p>
+<p>An action can contain both a back-end part (business logic) and a front-end part (UI widgets). The back-end implementation 
+is usually done by extending the <code>alfresco.war</code> with what is known as a Repository Action. This Extension Point documentation 
+describes the back end. The front-end implementation is usually achieved by extending the Alfresco <code>share.war</code> with a 
+<a href="/content-services/5.2/develop/share-ext-points/doclib/">Document Library Action</a>.</p>
+<p>Actions are Spring beans that act upon a content node. You develop actions using Java and register them with the 
+repository through a Spring configuration file. Actions provide the ideal place to put your common, highly reusable 
+business logic. You can then call these actions from within the repository for any number of content objects.</p>
+<p>You can perform operations on the repository where those operations are implemented as actions. For example, you might 
+create a folder rule that automatically sends an email with incoming content as an attachment. The rule triggers an action. 
+You must implement one method that tells the action what to do. Your method is given the action parameters as well as 
+the node upon which the action is being called. An example implementation of a <em>Send-As-Email</em> action that can handle 
+email attachments is as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SendAsEmailActionExecuter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">ActionExecuterAbstractBase</span> </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Log logger = LogFactory.getLog(SendAsEmailActionExecuter.class);
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String PARAM_EMAIL_TO_NAME = "to";
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String PARAM_EMAIL_SUBJECT_NAME = "subject";
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> String PARAM_EMAIL_BODY_NAME = "body_text";
+
+    /**
+     * The Alfresco Service Registry that gives access to all <span class="hljs-keyword">public</span> content services in Alfresco.
+     */
+    <span class="hljs-keyword">private</span> ServiceRegistry serviceRegistry;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setServiceRegistry</span><span class="hljs-params">(ServiceRegistry serviceRegistry)</span> </span>{
+        <span class="hljs-keyword">this</span>.serviceRegistry = serviceRegistry;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">void</span> <span class="hljs-title">addParameterDefinitions</span><span class="hljs-params">(List&lt;ParameterDefinition&gt; paramList)</span> </span>{
+        <span class="hljs-keyword">for</span> (String s : <span class="hljs-keyword">new</span> String[]{PARAM_EMAIL_TO_NAME, PARAM_EMAIL_SUBJECT_NAME, PARAM_EMAIL_BODY_NAME}) {
+            paramList.add(<span class="hljs-keyword">new</span> ParameterDefinitionImpl(s, DataTypeDefinition.TEXT, <span class="hljs-keyword">true</span>, getParamDisplayLabel(s)));
+        }
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">void</span> <span class="hljs-title">executeImpl</span><span class="hljs-params">(Action action, NodeRef actionedUponNodeRef)</span> </span>{
+        <span class="hljs-keyword">if</span> (serviceRegistry.getNodeService().exists(actionedUponNodeRef) == <span class="hljs-keyword">true</span>) {
+            <span class="hljs-comment">// Get the email properties entered via Share Form</span>
+            String to = (String) action.getParameterValue(PARAM_EMAIL_TO_NAME);
+            String subject = (String) action.getParameterValue(PARAM_EMAIL_SUBJECT_NAME);
+            String body = (String) action.getParameterValue(PARAM_EMAIL_BODY_NAME);
+
+            <span class="hljs-comment">// Get document filename</span>
+            Serializable filename = serviceRegistry.getNodeService().getProperty(
+                    actionedUponNodeRef, ContentModel.PROP_NAME);
+            <span class="hljs-keyword">if</span> (filename == <span class="hljs-keyword">null</span>) {
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> AlfrescoRuntimeException(<span class="hljs-string">"Document filename is null"</span>);
+            }
+            String documentName = (String) filename;
+
+            <span class="hljs-keyword">try</span> {
+                <span class="hljs-comment">// Create mail session</span>
+                Properties mailServerProperties = <span class="hljs-keyword">new</span> Properties();
+                mailServerProperties = System.getProperties();
+                mailServerProperties.put(<span class="hljs-string">"mail.smtp.host"</span>, <span class="hljs-string">"localhost"</span>);
+                mailServerProperties.put(<span class="hljs-string">"mail.smtp.port"</span>, <span class="hljs-string">"2525"</span>);
+                Session session = Session.getDefaultInstance(mailServerProperties, <span class="hljs-keyword">null</span>);
+                session.setDebug(<span class="hljs-keyword">false</span>);
+
+                <span class="hljs-comment">// Define message</span>
+                Message message = <span class="hljs-keyword">new</span> MimeMessage(session);
+                String fromAddress = <span class="hljs-string">"training@alfresco.com"</span>;
+                message.setFrom(<span class="hljs-keyword">new</span> InternetAddress(fromAddress));
+                message.addRecipient(Message.RecipientType.TO, <span class="hljs-keyword">new</span> InternetAddress(to));
+                message.setSubject(subject);
+
+                <span class="hljs-comment">// Create the message part with body text</span>
+                BodyPart messageBodyPart = <span class="hljs-keyword">new</span> MimeBodyPart();
+                messageBodyPart.setText(body);
+                Multipart multipart = <span class="hljs-keyword">new</span> MimeMultipart();
+                multipart.addBodyPart(messageBodyPart);
+
+                <span class="hljs-comment">// Create the Attachment part</span>
+                <span class="hljs-comment">//</span>
+                <span class="hljs-comment">//  Get the document content bytes</span>
+                <span class="hljs-keyword">byte</span>[] documentData = getDocumentContentBytes(actionedUponNodeRef, documentName);
+                <span class="hljs-keyword">if</span> (documentData == <span class="hljs-keyword">null</span>) {
+                    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> AlfrescoRuntimeException(<span class="hljs-string">"Document content is null"</span>);
+                }
+                <span class="hljs-comment">//  Attach document</span>
+                messageBodyPart = <span class="hljs-keyword">new</span> MimeBodyPart();
+                messageBodyPart.setDataHandler(<span class="hljs-keyword">new</span> DataHandler(<span class="hljs-keyword">new</span> ByteArrayDataSource(
+                        documentData, <span class="hljs-keyword">new</span> MimetypesFileTypeMap().getContentType(documentName))));
+                messageBodyPart.setFileName(documentName);
+                multipart.addBodyPart(messageBodyPart);
+
+                <span class="hljs-comment">// Put parts in message</span>
+                message.setContent(multipart);
+
+                <span class="hljs-comment">// Send mail</span>
+                Transport.send(message);
+
+                <span class="hljs-comment">// Set status on node as "sent via email"</span>
+                Map&lt;QName, Serializable&gt; properties = <span class="hljs-keyword">new</span> HashMap&lt;QName, Serializable&gt;();
+                properties.put(ContentModel.PROP_ORIGINATOR, fromAddress);
+                properties.put(ContentModel.PROP_ADDRESSEE, to);
+                properties.put(ContentModel.PROP_SUBJECT, subject);
+                properties.put(ContentModel.PROP_SENTDATE, <span class="hljs-keyword">new</span> Date());
+                serviceRegistry.getNodeService().addAspect(actionedUponNodeRef, ContentModel.ASPECT_EMAILED, properties);
+            } <span class="hljs-keyword">catch</span> (MessagingException me) {
+                me.printStackTrace();
+                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> AlfrescoRuntimeException(<span class="hljs-string">"Could not send email: "</span> + me.getMessage());
+            }
+        }
+    }
+    
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">byte</span>[] getDocumentContentBytes(NodeRef documentRef, String documentFilename) { ... }
+}
+</code></pre>
+<p>Repository Action implementations should extend the <code>org.alfresco.repo.action.executer.ActionExecuterAbstractBase</code> base class.</p>
+<p>Many action implementations will need some input data and this is handled via parameter definitions. The <code>addParameterDefinitions</code> 
+method is used to indicate to the system what parameters an action requires. In the case of this “Send-As-Email” action address, 
+subject, and body text needs to be passed into the action.</p>
+<p>The <code>executeImpl</code> method is the main method where the action logic is implemented. This method takes an <code>Action</code> object, 
+which can be used to get to the passed in parameters, and a <code>NodeRef</code> pointing to the content node (file or folder) that 
+the action was applied to.</p>
+<p>Once the action implementation is finished it needs to be registered via a Spring bean before it can be used and recognized 
+in the UI. Here is how you can register the “Send-As-Email” action:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">beans</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"send-as-email"</span>
+		  <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.repoaction.SendAsEmailActionExecuter"</span>
+		  <span class="hljs-attr">parent</span>=<span class="hljs-string">"action-executer"</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"serviceRegistry"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"ServiceRegistry"</span> /&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span> 
+<span class="hljs-tag">&lt;/<span class="hljs-name">beans</span>&gt;</span>
+</code></pre>
+<p>The important part of the Spring bean definition is the <code>id</code>, which will be the identifier this action will be known by. 
+Then the bean needs to have the <code>action-executer</code> bean as parent. Note here the use of <code>ServiceRegistry</code>, which is the 
+best practice approach to get to the Content Services public services, such as the <code>NodeService</code>.</p>
+<p>You can now invoke this action from, for example, a snippet of JavaScript code like this (useful if the action should 
+be invoked from a Rule):</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">var</span> <span class="hljs-built_in">document</span> = space.childByNamePath(<span class="hljs-string">"/somefile.txt"</span>);
+<span class="hljs-keyword">var</span> sendAsEmailAction = actions.create(<span class="hljs-string">"send-as-email"</span>);
+sendAsEmailAction.parameters[<span class="hljs-string">"to"</span>] = <span class="hljs-string">"fred.blogs@alfresco.com"</span>;
+sendAsEmailAction.parameters[<span class="hljs-string">"subject"</span>] = <span class="hljs-string">"Doc "</span> + <span class="hljs-built_in">document</span>.name;
+sendAsEmailAction.parameters[<span class="hljs-string">"body_text"</span>] = <span class="hljs-string">"A copy of the "</span> + <span class="hljs-built_in">document</span>.name + <span class="hljs-string">" is attached"</span>;
+sendAsEmailAction.execute(<span class="hljs-built_in">document</span>);
+</code></pre>
+<p>In Content Services JavaScript the special root object <code>actions</code> are used to invoke an action.</p>
+<p>We can also invoke actions from custom Java code:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">sendEmailWithDoc</span><span class="hljs-params">(String to, String subject, String bodyText, NodeRef docNodeRef)</span> </span>{
+    <span class="hljs-keyword">boolean</span> executeAsync = <span class="hljs-keyword">true</span>;
+    Map&lt;String, Serializable&gt; aParams = <span class="hljs-keyword">new</span> HashMap&lt;String, Serializable&gt;();
+    aParams.put(<span class="hljs-string">"to"</span>, to);
+    aParams.put(<span class="hljs-string">"subject"</span>, subject);
+    aParams.put(<span class="hljs-string">"body_text"</span>, bodyText);
+
+    Action a = serviceRegistry.getActionService().createAction(<span class="hljs-string">"send-as-email"</span>, aParams);
+    <span class="hljs-keyword">if</span> (a != <span class="hljs-keyword">null</span>) {
+       serviceRegistry.getActionService().executeAction(a, docNodeRef, <span class="hljs-keyword">true</span>, executeAsync);
+    } <span class="hljs-keyword">else</span> {
+       <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> RuntimeException(<span class="hljs-string">"Could not create send-as-email action"</span>);
+    }
+}
+</code></pre>
+<p>The <code>ActionService</code> is used to both create and invoke the action. Note here that it is possible to execute an action 
+asynchronously in the background, as in the above Java code that sets <code>executeAsync</code> to <code>true</code>.</p>
+<p>So you can see that Repository Actions are useful in many different situations, such as when you want to:</p>
+<ul>
+<li>Define one or more operations that can be executed repeatedly (Re-use)</li>
+<li>Make it easy for end-users to invoke common operations, either by clicking a menu item or by configuring a rule on a folder that will execute the operations automatically (Hide complex logic)</li>
+<li>Perform one or more operations from a workflow (Automation)</li>
+<li>Perform one or more operations on a schedule (Automation)</li>
+</ul>
+<blockquote>
+<p><strong>Important:</strong> There is already an out-of-the-box <code>mail</code> action, which can be used to send an email. However, it does not support sending an attachment.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<p>A Repository Action is usually implemented in Java, which is not suitable for manual installation into an 
+Content Services installation. Use a Repo AMP project instead.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/java/{domain specific directory path}</code> - Java action implementation</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - Action Spring Bean definition</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-action-repo" target="_blank">Custom Repository Action Implementation</a></li>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-rating-repo" target="_blank">See the Rating Extension Point for example action that creates a rating for a node</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="http://ecmarchitect.com/alfresco-developer-series-tutorials/actions/tutorial/tutorial.html" target="_blank">Jeff Potts Alfresco Developer Series: Adding Repo and DocLib actions</a> - a very thorough walk-through of how to develop Repository Actions and Document Library actions, a must read.</li>
+</ul>
+</article></body></html>

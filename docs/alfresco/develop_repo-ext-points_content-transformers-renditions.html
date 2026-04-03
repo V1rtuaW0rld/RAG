@@ -1,0 +1,380 @@
+<html><head><title>
+      Alfresco Docs - Content Transformers (Renditions) Extension Point
+    </title></head><body><article>
+<p>Content Services provides many different types of content transformations out-of-the-box. Custom transformations 
+can also be implemented and configured.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Content transformers transform one type of content into another, such as a HTML file into a PDF file. They are used to 
+enable indexing, thumbnails, and preview of content. If the target type cannot be achieved with one transformation 
+several transformations can be chained together, such as JSON to HTML to PDF. To implement these transformations, third 
+party tools such as PDFBox, LibreOffice, ImageMagic, and Apache Tika are used. There are a number of transformations 
+supported out of the box that you should familiarize yourself with before implementing a custom transformer, such as:</p>
+<ul>
+<li>PDF <strong>to</strong> Text, Html or XML</li>
+<li>Word, PowerPoint, Excel + other MS Office formats <strong>-&gt;</strong> Text, Html or XML</li>
+<li>HTML <strong>to</strong> Text</li>
+<li>Outlook Email .msg <strong>to</strong> Text</li>
+<li>RFC822 Email <strong>to</strong> Text</li>
+<li>Text <strong>to</strong> PDF</li>
+<li>Office Open XML <strong>to</strong> JPEG</li>
+<li>Apple iWorks files <strong>to</strong> PDFs or JPEGs</li>
+<li>ZIP, TAR <strong>to</strong> Text</li>
+<li>Mediawiki markup <strong>to</strong> HTML</li>
+</ul>
+<p>These are just a few of the supported transformations and they can also be combined to form so called transformation 
+pipelines when it is not possible to go directly from source mimetype to target mimetype. Renditions are related to 
+Transformations and they will be covered at the end of this article.</p>
+<p>To find out what transformers are currently registered and active within an Content Services installation, 
+you can use an admin Web Script. This is available at 
+<a href="http://localhost:8080/alfresco/service/mimetypes" target="_blank">http://localhost:8080/alfresco/service/mimetypes</a>. 
+This will list all the currently registered mimetypes, and provide a details link for each one. Selecting the details 
+link will then show which transformations are currently supported both to and from that mimetype, and by what transformer. 
+If a transformer becomes unavailable (for example, if the JOD/LibreOffice connection fails), then refreshing the list 
+will show the updated transformations.</p>
+<p>When working with transformations and renditions it is important to make sure that the involved mimetypes are known to 
+Content Services. So when accessing the “mimetypes” Web Script make sure the mimetypes that will be used in 
+transformations and renditions are included there, if not you would have to register them with Content Services, 
+see the <a href="/content-services/5.2/develop/repo-ext-points/mimetypes/">Mimetypes extension point</a> for more information about that.</p>
+<p>The Spring bean definitions for the transformer implementations can be found in the <code>content-services-context.xml</code> file. 
+This file is contained in the repository JAR and can be found as follows in an installation:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ find . -name <span class="hljs-string">"*.jar"</span> | xargs grep <span class="hljs-string">"content-services-context.xml"</span> 
+Binary file ./tomcat/webapps/alfresco/WEB-INF/lib/alfresco-repository-5.1.d-EA.jar matches
+</code></pre>
+<p>Inside this XML file are the bean definitions for the transformer implementations, such as:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"transformer.PdfBox"</span>
+      <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.transform.PdfBoxContentTransformer"</span>
+      <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseContentTransformer"</span> &gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"documentSelector"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"pdfBoxEmbededDocumentSelector"</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The transformer bean definition does not contain the source to target mimetype transformations it supports, rather 
+this is contained in a properties file for easier management by a System Administrator (and these properties can be 
+re-defined in<code> alfresco-global.properties</code>). This properties file is also located in the repository JAR 
+(<code>/alfresco/subsystems/Transformers/default</code>) and is called <code>transformers.properties</code>. The configuration for the 
+<code>PdfBoxContentTransformer</code> is as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.PdfBox.priority=110 
+content.transformer.PdfBox.extensions.pdf.txt.priority=50
+content.transformer.PdfBox.extensions.pdf.txt.maxSourceSizeKBytes=25600
+</code></pre>
+<p>The <code>content.transformer.PdfBox.extensions.pdf.txt.maxSourceSizeKBytes=25600</code> property setting ensures that PDFBox works 
+only with PDF files up to 25MB. Note also that the <code>content.transformer.TikaAuto.extensions.pdf.txt.maxSourceSizeKBytes=25600</code> 
+property setting ensures that TikaAuto works only with PDF text files up to 25MB.</p>
+<p>The properties have names that follow a certain convention:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.&lt;transformer bean id&gt;.&lt;property name&gt; (Some custom property for the transformer)
+content.&lt;transformer bean id&gt;.priority=&lt;number&gt; (Default priority for this transformer)
+content.&lt;transformer bean id&gt;.extensions.&lt;source mimetype&gt;.&lt;target mimetype&gt;.priority=&lt;number&gt;  (Priority for this transformation) 
+content.&lt;transformer bean id&gt;.extensions.&lt;source mimetype&gt;.&lt;target mimetype&gt;.pipeline=transformer 1 | intermediate mimetype A)| transformer 2   
+content.&lt;transformer bean id&gt;.extensions.&lt;source mimetype&gt;.&lt;target mimetype&gt;.failover=transformer 1 (mimetype A)| transformer 2 (mimetype A)
+content.&lt;transformer bean id&gt;.extensions.&lt;source mimetype&gt;.&lt;target mimetype&gt;.supported=[true|false]
+</code></pre>
+<p>The concept of ‘explicit’ transformations does not exist but instead the <code>priority</code> and <code>supported</code> properties are used 
+to determine what transformations that are used. As the default priority is 100, setting the priority to 50 normally 
+results in the transformer being used. Other compatible transformers will be tried in priority order if the one with 
+highest priority fails for some reason. If multiple transformations are needed to get from source to target mimetype a 
+<code>pipeline</code> transformation can be set up. It is also possible to control exactly which transformers are used in case of 
+a failure by using the <code>failover</code> property.</p>
+<p>If you are running an Enterprise edition these properties may be changed via JMX while Content Services is 
+running (note, any changes via JMX and database takes precedence over any property file settings).</p>
+<p>You can create custom content transformers to transform one type of content into another, where that transformation 
+is not already supported, such as when you have a custom input content type, or custom output content type. Take the 
+JSON mimetype for example, if you upload a JSON file to the repository it will not have a thumbnail or a preview, and 
+it will not be indexed and searchable.</p>
+<p>The following will show up in the logs when debugging is turned on (turn it on via 
+<code>log4j.logger.org.alfresco.repo.content.transform.TransformerDebug=DEBUG and log4j.logger.org.alfresco.repo.content.transform=DEBUG</code>):</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">2016-01-05 07:50:15,111  DEBUG [content.transform.ContentTransformerRegistry] [http-bio-8443-exec-9] Searched for transformer: 
+   source mimetype: application/json
+   target mimetype: image/jpeg
+   transformers: []
+ 2016-01-05 07:50:15,116  DEBUG [content.transform.ContentTransformerRegistry] [http-bio-8443-exec-9] Searched for transformer: 
+   source mimetype: application/json
+   target mimetype: text/plain
+   transformers: []
+ 2016-01-05 07:50:15,117  DEBUG [content.transform.TransformerDebug] [http-bio-8443-exec-9] 10  json txt  testnode.json 968 bytes -- index -- SolrIndexer NO transformers
+ 2016-01-05 07:50:15,117  DEBUG [content.transform.TransformerDebug] [http-bio-8443-exec-9] 10  workspace://SpacesStore/68b0e43d-d972-406d-b211-52ce647ef41a 
+ 2016-01-05 07:50:15,117  DEBUG [content.transform.TransformerLog] [http-bio-8443-exec-9] 10    json txt  INFO testnode.json 968 bytes 7 ms No transformers
+ 2016-01-05 07:50:15,117  DEBUG [content.transform.TransformerDebug] [http-bio-8443-exec-9] 10  Finished in 7 ms Transformer NOT called
+</code></pre>
+<p>You can also see that there is no transformations available for the JSON mimetype on the 
+<code>http://localhost:8080/alfresco/service/mimetypes?mimetype=application/json#application/json</code> admin page:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">**application/json - json**
+   *No extractors*
+   **Transformable To:** *Cannot be transformed into anything else*
+   **Transformable From:** *Cannot be generated from anything else*
+</code></pre>
+<p>So if you wanted to change that you could implement a JSON to HTML transformation to start with. That would give you a 
+lot of functionality as HTML is already fully supported with thumbnail, preview, indexing and search. To do this you 
+will need a tool that can convert from JSON to HTML. One such tool is <a href="https://github.com/softvar/json2html" target="_blank">json2html</a>, 
+which is written in Python and can easily be invoked from the command line, and also then from a custom transformer. 
+It produces a HTML table with the JSON data. To create this transformer you do not need to do any Java coding, just some 
+Spring bean definitions and Python script coding.</p>
+<p>Starting with the Spring beans for the custom transformer you would use the <code>RuntimeExecutableContentTransformerWorker</code> 
+class as a bean implementation. It is able to execute any command line transformation that accepts an input and an output 
+file on the command line. Basically, if you have a command line utility or a script that takes an input file, called the 
+source, and an output file, called the target, then you can invoke it via this class. This is a technique used for a lot 
+of custom transformation implementations.</p>
+<p>Here is the Spring bean definition for what is referred to as the transformer worker:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">beans</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"transformer.worker.json2html"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.transform.RuntimeExecutableContentTransformerWorker"</span> &gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"mimetypeService"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"mimetypeService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"checkCommand"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.util.exec.RuntimeExec"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"commandsAndArguments"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">".*"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>ls<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>/home/martin/Downloads/temp/transformation/convertJson2html.py<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"transformCommand"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.util.exec.RuntimeExec"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"commandsAndArguments"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">".*"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>/home/martin/Downloads/temp/transformation/convertJson2html.py<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${source}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${target}<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"errorCodes"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>1,2<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The transformer worker does the actual job of executing the transformation. It has two important properties that need to 
+be set, the <code>checkCommand</code> property, which is used to verify that the command line tool/script that is to be used for 
+the transformation is actually available. The other property is called <code>transformCommand</code> and should contain the 
+script/tool path plus the source and target variables, which will resolve to temporary files that will be used during 
+the transformation. If you want to run one script on Linux and another one on Windows you can provide multiple entries 
+in the command line arguments map as in the following example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"transformCommand"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.util.exec.RuntimeExec"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"commandsAndArguments"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">map</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"Windows.*"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>cmd<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>/C<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${ffmpeg.exe} ${opts} ${infile_opts} -i "${source}" ${outfile_opts} "${target}" 2<span class="hljs-symbol">&amp;gt;</span> NUL<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"Linux"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>sh<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>-c<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${ffmpeg.exe} ${opts} ${infile_opts} -i '${source}' ${outfile_opts} '${target}' 2<span class="hljs-symbol">&amp;gt;</span> /dev/null<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"Mac OS X"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>sh<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>-c<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>${ffmpeg.exe} ${opts} ${infile_opts} -i '${source}' ${outfile_opts} '${target}' 2<span class="hljs-symbol">&amp;gt;</span> /dev/null<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"waitForCompletion"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"defaultProperties"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">props</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"opts"</span>&gt;</span>-y<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"infile_opts"</span>/&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">prop</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"outfile_opts"</span>&gt;</span>-f flv<span class="hljs-tag">&lt;/<span class="hljs-name">prop</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">props</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+</code></pre>
+<p>When the transformation worker bean is defined you can refer to it from the transformation bean definition:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"transformer.json2html"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.content.transform.ProxyContentTransformer"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseContentTransformer"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"worker"</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"transformer.worker.json2html"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>The transformer bean needs to specify <code>baseContentTransformer</code> as the parent, as it handles registering this new 
+transformer with the Content Services system. The transformer implementation class that you use in this case 
+is called <code>ProxyContentTransformer</code> and it is delegating the actual transformation to the worker. The last thing you 
+need to do for this transformer to be active is to add some properties to <code>alfresco-global.properties</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.json2html.priority=30
+content.transformer.json2html.extensions.json.html.supported=true
+content.transformer.json2html.extensions.json.html.priority=30
+</code></pre>
+<p>See above for more information about these properties.</p>
+<p>Currently the transformer would halt on the Python script call as that has not yet been implemented. Download the 
+<code>json2html</code> python module as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ sudo pip install json2html
+</code></pre>
+<p>Now create a script called <code>convertJson2html.py</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-python">#!/usr/bin/python
+
+import os, sys
+
+lib_path = os.path.abspath(os.path.join('..'))
+sys.path.append(lib_path)
+
+from json2html import *
+
+# Get the source and target file
+print 'Number of arguments:', len(sys.argv), 'arguments.'
+print 'Argument List:', str(sys.argv)
+sourceTempFile = sys.argv[1]
+targetTempFile = sys.argv[2]
+
+# Open and read the JSON source file
+with open(sourceTempFile, 'r') as jsonF:
+   jsondata = jsonF.read()
+print "Read json is : ", jsondata
+
+# Run conversion to HTML
+jsonAsHTML = json2html.convert(json = jsondata)
+
+# Write the resulting HTML representation of the JSON to target file
+with open(targetTempFile, 'w+') as htmlF:
+   htmlF.write(jsonAsHTML)
+</code></pre>
+<p>You can test this script from command line before trying the transformation:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ python convertJson2html.py testnode.json test.html
+</code></pre>
+<p>This assumes that the <code>testnode.json</code> file is in the same directory as the script is run from.</p>
+<p>You are now ready to test this new JSON to HTML transformer. The only thing you need to do is create a rule that runs 
+a script that does the following:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">document.transformDocument("text/html");
+</code></pre>
+<p>Uploading a JSON file to a folder with this rule will result in a new HTML file being generated as a result of the 
+transformation, you will see something like this:</p>
+<p></p>
+<p>You can see that the newly generated HTML file has a thumbnail (refresh the page to see it). If you navigate to the 
+details page a preview will also be available, and you can search for the content in the JSON file and you would see 
+the HTML version of it. You could expand the JavaScript file to move the generated HTML file somewhere else in the 
+repository if you needed to.</p>
+<p>The next step is to create a pipeline transformation JSON to HTML to TEXT to make the JSON searchable and to avoid 
+having the extra HTML file generated. This can be achieved with some extra properties in the configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.json2text.pipeline=*|html|*
+content.transformer.json2text.extensions.json.txt.priority=30
+content.transformer.json2text.extensions.json.txt.supported=true
+</code></pre>
+<p>This defines a transformation pipeline (also referred to as a complex transformer). With the <code>*|html|*</code> expression 
+ means convert any supported extension (that is only json to txt) by using any transformer that can convert JSON to 
+ first the intermediate format HTML, which is what the transformer we just implemented above does, then use any other 
+ transformer to convert HTML to TXT, which is supported out-of-the-box. After this change you will see that any 
+ uploaded JSON file is now searchable (remember to disable the rule). Note that there is no Spring bean defined for 
+ the <code>transformer.json2text</code>.</p>
+<p>To get the thumbnail you need to define another pipeline for JSON to PNG:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.json2png.pipeline=*|html|*
+content.transformer.json2png.extensions.json.png.priority=30
+content.transformer.json2png.extensions.json.png.supported=true
+</code></pre>
+<p>Running with this pipeline configuration will first initiate a transform to HTML and then to PNG with any out-of-the-box 
+transformer supporting HTML to PNG.</p>
+<p>Finally you can get the preview working with the following JSON to PDF pipeline configuration:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.json2pdf.pipeline=*|html|*
+content.transformer.json2pdf.extensions.json.pdf.priority=30
+content.transformer.json2pdf.extensions.json.pdf.supported=true
+</code></pre>
+<p>Content Services supports PDF previewing so as long as you can transform your content into a PDF it will be 
+available for preview in the Document Details page.</p>
+<p>When implementing a transformer, it is possible to associate it with an Edition, such as in the following example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.complex.JodConverter.PdfBox.edition=Enterprise
+</code></pre>
+<p>This sets the <code>transformer.complex.JodConverter</code> to be available only for Content Services installations. 
+It is also possible to associate a transformer with a specific AMP:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">content.transformer.json2html.amp=custom-content-transformer-repo
+</code></pre>
+<p>This would make your custom JSON content transformer available only if an AMP with module id <code>custom-content-transformer-repo</code> 
+has been applied.</p>
+<p>Related to transformations are <strong>renditions</strong>, and the purpose of them is to provide support for rendering a specific 
+content item into other forms, known as renditions. The rendition items are derived from their source item and as such 
+can be updated automatically when their source item’s content (or other properties) are changed.</p>
+<p>Examples of renditions (and rendition engines) include:</p>
+<ul>
+<li><code>reformat</code> - Transforms content to new format - redirects to vanilla transformers</li>
+<li><code>image</code> - Rescales images (including thumbnails)</li>
+<li><code>freemarker</code> - Runs a FreeMarker template against source content</li>
+<li><code>xslt</code> - Runs XSLT on XML source content</li>
+<li><code>composite</code> - A rendition series</li>
+</ul>
+<p>Renditions can be performed synchronously or asynchronously and can be created at a specified location within the repository. 
+By default they are created as primary children of their source item but it is possible to have them created at other places 
+specified explicitly or as templated paths.</p>
+<p>The following describes an example with the <code>reformat</code> rendering engine and the custom transformation you have previously 
+implemented (that is json to html). You can invoke the rendering engine and create an HTML rendition for a JSON document 
+via JavaScript executed from a folder rule:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">var</span> renderingEngineName = <span class="hljs-string">'reformat'</span>;
+<span class="hljs-keyword">var</span> renditionDefinitionName = <span class="hljs-string">'cm:htmlRenditionDef'</span>;
+<span class="hljs-keyword">var</span> renditionDef = renditionService.createRenditionDefinition(renditionDefinitionName, renderingEngineName);
+renditionDef.parameters[<span class="hljs-string">'mime-type'</span>] = <span class="hljs-string">'text/html'</span>;
+<span class="hljs-keyword">var</span> htmlRendition= renditionService.render(<span class="hljs-built_in">document</span>, renditionDef);
+</code></pre>
+<p>The rendition definition name is a QName that we have to come up with, use a known namespace such as <code>cm</code>. 
+The <code>mime-type</code> parameter tells the <code>reformat</code> rendering engine that the new rendition should be a HTML file. 
+By default this rendition will be store as a hidden child to the uploaded JSON document. If you used the Node Browser 
+to inspect the JSON content node you should see three hidden renditions as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">**Children    **
+Child Name          Child Type   Child Reference                                               Primary  Association Type  Index
+*cm:htmlRenditionDef  cm:content   workspace://SpacesStore/78448da2-fbab-4ef1-b451-6bbaa569b8c4  true     rn:rendition       0*
+cm:doclib            cm:thumbnail workspace://SpacesStore/f7f354a7-010f-4462-82a1-7cec7f36fa1d  true     rn:rendition       1
+cm:pdf               cm:thumbnail workspace://SpacesStore/8b3ec283-cd2a-4378-af2d-e72e30127210  true     rn:rendition       2
+</code></pre>
+<p>If the solution being implemented is very transformation intensive a remote, then use the 
+<a href="/content-services/5.2/admin/transformations/#doctransformengine">Document Transformation Engine</a>. It 
+would be totally dedicated to performing transformations, and can be scaled out separately from the rest of the 
+Content Services system, depending on transformation load.</p>
+<p>It is possible for an AMP (or a properties file) to set higher (numerically lower) priorities for new transformers than 
+the standard transformers, so that they are used rather than the standard ones.</p>
+<p>The default transformer priority is 100. Priorities may be specified at the level of one mimetype to another and if a 
+new transformer returns false from its <code>isTransformable</code> method transformations will still fall back to the and JOD 
+transformer. The following are the priority properties for transformers that use the JOD transformer.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">transformer.OpenOffice=3600000
+transformer.complex.OpenOffice.Image.time=3600000
+transformer.complex.OpenOffice.Pdf2swf.time=3600000
+transformer.complex.OpenOffice.PdfBox.time=3600000
+
+transformer.JodConverter.time=3600000
+transformer.complex.JodConverter.Image.time=3600000
+transformer.complex.JodConverter.Pdf2swf.time=3600000
+transformer.complex.JodConverter.PdfBox.time=3600000
+</code></pre>
+<p>If an initial ‘XXX.time’ global property is supplied for a transformer, the number of transformations performed may 
+also be supplied with a ‘.count’ value. The default being 10,000. This avoids the average time reducing too fast if 
+transformations are requested (because the new transformer is not available). A higher number ensures it reduces at a 
+slower rate. For example, 1,000,000:</p>
+<pre><div class="copy-pane"></div><code class="hljs swift">transformer.<span class="hljs-type">OpenOffice</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">OpenOffice</span>.<span class="hljs-type">Image</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">OpenOffice</span>.<span class="hljs-type">Pdf2swf</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">OpenOffice</span>.<span class="hljs-type">PdfBox</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+
+transformer.<span class="hljs-type">JodConverter</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">JodConverter</span>.<span class="hljs-type">Image</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">JodConverter</span>.<span class="hljs-type">Pdf2swf</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+transformer.complex.<span class="hljs-type">JodConverter</span>.<span class="hljs-type">PdfBox</span>.<span class="hljs-built_in">count</span>=<span class="hljs-number">1000000</span>
+</code></pre>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/extension/subsystems/Transformers/default/default</code> - add a Spring context file with transformer bean definitions, file should have name that ends in -context.xml, such as <code>custom-transformers-context.xml</code>.</li>
+<li><code>tomcat/shared/classes/alfresco-global.properties</code> - all the properties configuration goes here</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - Transformation bean definitions</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/alfresco-global.properties</code> - all the properties configuration goes here</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-content-transformer-repo" target="_blank">Content Transformer Sample Code</a></li>
+</ul>
+</article></body></html>

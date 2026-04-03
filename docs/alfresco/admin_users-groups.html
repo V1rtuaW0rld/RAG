@@ -1,0 +1,495 @@
+<html><head><title>
+      Alfresco Docs - Managing users and groups
+    </title></head><body><article>
+<p>Use this information to administer your users and groups in Alfresco Content Services.</p>
+<ul>
+<li><strong><a href="#managing-users">Managing users</a></strong><br/>
+The Users tool lets you create and manage the user accounts.</li>
+<li><strong><a href="#managing-groups">Managing groups</a></strong><br/>
+The Groups tool lets you create and manage user groups.</li>
+</ul>
+<h2 class="is-collected" data-originalid="managing-users"><a class="is-hidden" data-header="H2" id="managing-users"></a>Managing users<a class="button" href="#managing-users"></a></h2>
+<p>The Users tool lets you create and manage the user accounts.</p>
+<ul>
+<li><strong><a href="#creating-a-new-user">Creating a new user</a></strong><br/>
+Create user accounts with the <strong>Users</strong> option.</li>
+<li><strong><a href="#uploading-multiple-users">Uploading multiple users</a></strong><br/>
+Use the Users tool to upload externally created users from within a comma-separated (CSV) file.</li>
+<li><strong><a href="#searching-for-and-viewing-a-user-account">Searching for and viewing a user account</a></strong><br/>
+The User Search tool lets you locate any user and view that user’s account information.</li>
+<li><strong><a href="#editing-a-user-account">Editing a user account</a></strong><br/>
+Edit a user account to change a user’s personal information, group affiliation, quota, and password.</li>
+<li><strong><a href="#deleting-a-user-account">Deleting a user account</a></strong><br/>
+Delete a user account to remove the user from the system.</li>
+<li><strong><a href="#disabling-a-user-account">Disabling a user account</a></strong><br/>
+Use this information to disable a user account.</li>
+<li><strong><a href="#changing-a-user's-password">Changing a user’s password</a></strong><br/>
+You can change a user’s password as part of editing the user account.</li>
+<li><strong><a href="#managing-the-user's-group-membership">Managing the user’s group membership</a></strong><br/>
+Within a user account, you can manage the user’s membership in existing user groups. You can edit a user account at any time to add and remove the user from groups.</li>
+</ul>
+<h3 class="is-collected" data-originalid="creating-a-new-user"><a class="is-hidden" data-header="H3" id="creating-a-new-user"></a>Creating a new user<a class="button" href="#creating-a-new-user"></a></h3>
+<p>Create user accounts with the <strong>Users</strong> option.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You’ll see the User Search page.</p>
+</li>
+<li>
+<p>Click <strong>New User</strong>.</p>
+<p>The New User page appears. Fields marked with an asterisk (*) are required.</p>
+</li>
+<li>
+<p>Complete all the required user fields.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>First Name</strong></td>
+<td>Type the first name of the new user.</td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td>Type an email address that the user will use for receiving notification emails.</td>
+</tr>
+<tr>
+<td><strong>User Name</strong></td>
+<td>Type a user name for the new user.</td>
+</tr>
+<tr>
+<td><strong>Password</strong></td>
+<td>Type a password for the user account. &gt; <strong>Note:</strong> Enter a minimum of five characters otherwise you’ll not be able to see the <strong>Create User</strong> button.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ol>
+<div class="content-table-wrapper"><table>
+<tbody>
+<tr>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td><strong>Verify Password</strong></td>
+<td>Repeat the password. Make sure that you type the same password you typed in the <strong>Password</strong> field.</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>
+<p>Add the user to existing user groups:</p>
+<ol>
+<li>
+<p>In the search box, type the full or partial name of a group.</p>
+<p>You must enter a minimum of one (1) character. The search is not case sensitive.</p>
+</li>
+<li>
+<p>Click <strong>Search</strong>.</p>
+</li>
+<li>
+<p>In the list of returned results, click <strong>Add</strong> to the right of each group you want the user to be added to.</p>
+<p>The groups appear beneath the Groups list. Click a group to remove it.</p>
+</li>
+<li>
+<p>Perform additional searches as necessary to locate and add more groups.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>In the <strong>Quota</strong> box, specify the maximum space available for this user and select the appropriate unit (GB, MB, or KB).</p>
+<p>This information is not required. When no quota is provided, the user has no space limitations.</p>
+<p>Content quotas are disabled by default. You can change the default setting by adding the following property to the <code>alfresco-global.properties</code> file: <code>system.usages.enabled=true</code>. </p>
+</li>
+<li>
+<p>Click <strong>Create User</strong>.</p>
+<blockquote>
+<p><strong>Note:</strong> The create buttons are not available until you complete all the required fields. If you didn’t type in matching passwords, you’ll see a message to say that the password fields do not match.</p>
+</blockquote>
+<p>If you intend to immediately create another user, click <strong>Create and Create Another</strong>. This creates the user account specified and clears the fields without returning you to the User Search page.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="uploading-multiple-users"><a class="is-hidden" data-header="H3" id="uploading-multiple-users"></a>Uploading multiple users<a class="button" href="#uploading-multiple-users"></a></h3>
+<p>Use the Users tool to upload externally created users from within a comma-separated (CSV) file.</p>
+<p>When initially setting up the accounts for your users, it can be time consuming to create multiple users individually. Alfresco Content Services lets you create these users by uploading a file that contains the list of all your users. The file needs to contain the names and other details, separated by commas.</p>
+<p>You can create this file, either from a text file or from a Microsoft Office spreadsheet. You need to create the file using named headings and the following order:</p>
+<pre><div class="copy-pane"></div><code class="hljs yaml"><span class="hljs-string">User</span> <span class="hljs-string">Name,First</span> <span class="hljs-string">Name,Last</span> <span class="hljs-string">Name,E-mail</span> <span class="hljs-string">Address,,Password,Company,Job</span> <span class="hljs-string">Title,Location,Telephone,Mobile,</span>
+<span class="hljs-string">Skype,IM,Google</span> <span class="hljs-string">User</span> <span class="hljs-string">Name,Address,Address</span> <span class="hljs-string">Line</span> <span class="hljs-number">2</span><span class="hljs-string">,Address</span> <span class="hljs-string">Line</span> <span class="hljs-number">3</span><span class="hljs-string">,Post</span> <span class="hljs-string">Code,Telephone,Fax,Email</span>
+</code></pre>
+<p>You don’t need values for all the headings for each users. For example, the following sample shows the content of a CSV file using Microsoft Excel:</p>
+<p></p>
+<blockquote>
+<p><strong>Note:</strong> If the value for <strong>Password</strong> is blank, then the user will get a random password, and it will be disabled. For the password to be enabled, the administrator must set a password for that user.</p>
+</blockquote>
+<p>Save the file as a .csv file, which you can then upload.</p>
+<p></p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You’ll see the User Search page.</p>
+</li>
+<li>
+<p>Click <strong>Upload User CSV File</strong>.</p>
+</li>
+<li>
+<p>Locate and upload the CSV file:</p>
+<ol>
+<li>
+<p>Click the Select file(s) to upload icon.</p>
+</li>
+<li>
+<p>Browse for the CSV file containing the users.</p>
+<p>The CSV file has an extension of .csv.</p>
+</li>
+<li>
+<p>Select the file, and then click <strong>Open</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Upload File(s)</strong>.</p>
+</li>
+</ol>
+<p>The users from the CSV file are uploaded and you see the <strong>Upload Results</strong> page showing the list of user names and status. An email will be sent to the user informing them of their new user account.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="searching-for-and-viewing-a-user-account"><a class="is-hidden" data-header="H3" id="searching-for-and-viewing-a-user-account"></a>Searching for and viewing a user account<a class="button" href="#searching-for-and-viewing-a-user-account"></a></h3>
+<p>The User Search tool lets you locate any user and view that user’s account information.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You see the User Search page.</p>
+</li>
+<li>
+<p>In the search box, enter the full or partial name of the user.</p>
+<p>The search is not case sensitive.</p>
+</li>
+<li>
+<p>Click <strong>Search</strong>.</p>
+<p>In the results table, you can click the column headings to sort the results.</p>
+<p>In the first column, a green dot indicates the user account is currently enabled; a red dot indicates the account is disabled.</p>
+</li>
+<li>
+<p>Click the name of a user to show the related user profile and account details.</p>
+</li>
+</ol>
+<p>You see the User Profile page. From here you can edit or delete the user account.</p>
+<h3 class="is-collected" data-originalid="editing-a-user-account"><a class="is-hidden" data-header="H3" id="editing-a-user-account"></a>Editing a user account<a class="button" href="#editing-a-user-account"></a></h3>
+<p>Edit a user account to change a user’s personal information, group affiliation, quota, and password.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You’ll see the User Search page.</p>
+</li>
+<li>
+<p>Search for a user, and then select the user.</p>
+</li>
+<li>
+<p>On the User Profile page, click <strong>Edit User</strong>.</p>
+<p>The Edit User page appears.</p>
+</li>
+<li>
+<p>Edit the user’s personal details as necessary: <strong>First Name</strong> and <strong>Email</strong>.</p>
+</li>
+<li>
+<p>Edit the groups to which this user belongs:</p>
+<ol>
+<li>
+<p>To add a user to a group, use the search field provided to locate a group. Click <strong>Add</strong> to the right of each group you want the user to be a part of. The groups the user belongs to display beneath the <strong>Groups</strong> list.</p>
+</li>
+<li>
+<p>To remove a user from a group, simply click the group you want to remove beneath the <strong>Groups</strong> list.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Provide or edit the <strong>Quota</strong>, which indicates the maximum space available for this user. Select the appropriate unit.</p>
+</li>
+<li>
+<p>Change the password, if necessary.</p>
+</li>
+<li>
+<p>Click <strong>Use Default</strong> to reset the user’s picture to the default image.</p>
+</li>
+<li>
+<p>Click <strong>Save Changes</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="deleting-a-user-account"><a class="is-hidden" data-header="H3" id="deleting-a-user-account"></a>Deleting a user account<a class="button" href="#deleting-a-user-account"></a></h3>
+<p>Delete a user account to remove the user from the system.</p>
+<blockquote>
+<p><strong>Note:</strong> Deleting a user removes their permissions from the repository. If you create a user with the same <code>userid</code> as a previously deleted user, the new user gets access to the original user’s files but not their permissions as they are removed upon user deletion.</p>
+</blockquote>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You see the User Search page.</p>
+</li>
+<li>
+<p>Search for a user, and then select the user.</p>
+</li>
+<li>
+<p>On the User Profile page, click <strong>Delete User</strong>.</p>
+<p>A message prompts you to confirm that you want to delete the user account.</p>
+</li>
+<li>
+<p>Click <strong>Delete</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="disabling-a-user-account"><a class="is-hidden" data-header="H3" id="disabling-a-user-account"></a>Disabling a user account<a class="button" href="#disabling-a-user-account"></a></h3>
+<p>Use this information to disable a user account.</p>
+<blockquote>
+<p><strong>Note:</strong> A disabled user can still log in to Alfresco using external authentication.</p>
+</blockquote>
+<p>You perform this task as part of editing a user account.</p>
+<ol>
+<li>
+<p>Click Admin Tools, and then click <strong>Users</strong>.</p>
+<p>You see the User Search page.</p>
+</li>
+<li>
+<p>Search for a user, and then select the user.</p>
+</li>
+<li>
+<p>On the User Profile page, click <strong>Edit User</strong>.</p>
+<p>You see the Edit User page.</p>
+</li>
+<li>
+<p>Click <strong>Disable Account</strong>.</p>
+<p>A check mark indicates the account for the current user will be disabled.</p>
+</li>
+<li>
+<p>Click <strong>Save Changes</strong>.</p>
+<p>On the User Profile page, the Account Status shows as <strong>Disabled</strong>. On the User Search page, the user displays in the search results list with a red dot, indicating the account is disabled.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="changing-a-user-password"><a class="is-hidden" data-header="H3" id="changing-a-user-password"></a>Changing a user password<a class="button" href="#changing-a-user-password"></a></h3>
+<p>You can change a user password as part of editing the user account.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You see the User Search page.</p>
+</li>
+<li>
+<p>Search for a user, and then select the user.</p>
+</li>
+<li>
+<p>On the User Profile page, click <strong>Edit User</strong>.</p>
+<p>You see the Edit User page.</p>
+</li>
+<li>
+<p>Enter and confirm the new password for this user in the <strong>New Password</strong> and <strong>Verify Password</strong> boxes.</p>
+<p>The password is case sensitive.</p>
+</li>
+<li>
+<p>Click <strong>Save Changes</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="managing-the-users-group-membership"><a class="is-hidden" data-header="H3" id="managing-the-users-group-membership"></a>Managing the user’s group membership<a class="button" href="#managing-the-users-group-membership"></a></h3>
+<p>Within a user account, you can manage the user’s membership in existing user groups. You can edit a user account at any time to add and remove the user from groups.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Users</strong>.</p>
+<p>You see the User Search page.</p>
+</li>
+<li>
+<p>Search for a user, and then select the user.</p>
+</li>
+<li>
+<p>On the User Profile page, click <strong>Edit User</strong>.</p>
+<p>You see the Edit User page.</p>
+</li>
+<li>
+<p>Edit the groups to which this user belongs:</p>
+<ol>
+<li>
+<p>To add a user to a group, use the search field provided to locate the group. Click <strong>Add</strong> to the right of each group you want the user to be a part of. The groups the user belongs to show beneath the <strong>Groups</strong> list.</p>
+</li>
+<li>
+<p>To remove a user from a group, simply click the group you want to remove beneath the <strong>Groups</strong> list.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Click <strong>Save Changes</strong>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="managing-groups"><a class="is-hidden" data-header="H2" id="managing-groups"></a>Managing groups<a class="button" href="#managing-groups"></a></h2>
+<p>The Groups tool lets you create and manage user groups.</p>
+<ul>
+<li><strong><a href="#browsing-the-user-groups">Browsing the user groups</a></strong><br/>
+The Groups page contains a multi-paned panel that lets you navigate the hierarchy of user groups.</li>
+<li><strong><a href="#searching-for-a-group">Searching for a group</a></strong><br/>
+The Search feature enables you to locate any user group, regardless of where it exists in the group hierarchy. Once located, you can edit or delete the group.</li>
+<li><strong><a href="#creating-a-new-group">Creating a new group</a></strong><br/>
+Use the Groups tool to create both top level user groups and subgroups within existing groups.</li>
+<li><strong><a href="#editing-an-existing-group">Editing an existing group</a></strong><br/>
+Edit a user group to change the group’s display name. Once created, you cannot edit the group’s identifier.</li>
+<li><strong><a href="#deleting-an-existing-group">Deleting an existing group</a></strong><br/>
+Delete a user group to remove it from the system.</li>
+<li><strong><a href="#managing-group-membership">Managing group membership</a></strong><br/>
+To populate a user group, you can add both individual users and existing user groups.</li>
+</ul>
+<h3 class="is-collected" data-originalid="browsing-the-user-groups"><a class="is-hidden" data-header="H3" id="browsing-the-user-groups"></a>Browsing the user groups<a class="button" href="#browsing-the-user-groups"></a></h3>
+<p>The Groups page contains a multi-paned panel that lets you navigate the hierarchy of user groups.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>On the Groups page, click <strong>Browse</strong>.</p>
+<p>The leftmost pane displays all top-level user groups.</p>
+</li>
+<li>
+<p>To view all groups, including the system groups, select the <strong>Show System Groups</strong> check box, and then click <strong>Browse</strong>.</p>
+<p>System groups are created in the background, for example, when you create a site. You can show these groups so that you can edit the <strong>Display Name</strong>, add users, or delete the group.</p>
+</li>
+<li>
+<p>Click a group to display its contents in the panel directly to the right.</p>
+<p>The content can be subgroups and/or individual users. Text at the bottom of this panel indicates the number of groups and users that belong to the selected group.</p>
+</li>
+<li>
+<p>As you browse the group structure, a navigation path is displayed at the top of the panel indicating your selections stemming from the initial pane. Click any link in this path to step back to that selection.</p>
+</li>
+<li>
+<p>To browse a different group, click the first link in the navigation path to return to the top-level groups, then select a new group to browse.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="searching-for-a-group"><a class="is-hidden" data-header="H3" id="searching-for-a-group"></a>Searching for a group<a class="button" href="#searching-for-a-group"></a></h3>
+<p>The Search feature enables you to locate any user group, regardless of where it exists in the group hierarchy. Once located, you can edit or delete the group.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>In the search box, type the full or partial identifier, not display name.</p>
+<p>The search is not case sensitive.</p>
+</li>
+<li>
+<p>Click <strong>Search</strong>.</p>
+<p>In the results table, click the column headings to sort the results as required.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="creating-a-new-group"><a class="is-hidden" data-header="H3" id="creating-a-new-group"></a>Creating a new group<a class="button" href="#creating-a-new-group"></a></h3>
+<p>Use the Groups tool to create both top level user groups and subgroups within existing groups.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>On the Groups page, click <strong>Browse</strong>.</p>
+<p>The leftmost pane displays all top-level user groups.</p>
+</li>
+<li>
+<p>Navigate to the user group where you want to create the new group.</p>
+<ul>
+<li>To create a top-level group, click the <strong>New Group</strong> icon at the top of the initial pane.</li>
+<li>To create a subgroup, browse the group structure to locate the parent group. Select this group and then click the <strong>New Subgroup</strong> icon at the top of the pane immediately to the right.
+The New Group page appears. Fields marked with an asterisk (*) are required.</li>
+</ul>
+</li>
+<li>
+<p>Complete the required fields.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What is it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identifier</strong></td>
+<td>This is a name that the system uses to identify the group. Once you have created the group, you cannot change this identifier.</td>
+</tr>
+<tr>
+<td><strong>Display Name</strong></td>
+<td>This is the group name that shows when you manage groups and also is the name shown to members of this group.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Click <strong>Create Group</strong>.</p>
+<p>If you intend to immediately create another group at the same level, click <strong>Create and Create Another</strong>. This creates the group specified and clears the fields without returning you to the Groups page.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="editing-an-existing-group"><a class="is-hidden" data-header="H3" id="editing-an-existing-group"></a>Editing an existing group<a class="button" href="#editing-an-existing-group"></a></h3>
+<p>Edit a user group to change the group’s display name. Once created, you cannot edit the group’s identifier.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>On the Groups page, click <strong>Browse</strong>.</p>
+<p>The leftmost pane shows all the top-level user groups.</p>
+</li>
+<li>
+<p>Navigate the group structure or use the search feature to locate the user group you want to edit.</p>
+<p>The search is not case sensitive.</p>
+</li>
+<li>
+<p>Position the cursor over a group to display its available actions, and then click the <strong>Edit Group</strong> icon.</p>
+</li>
+<li>
+<p>Edit the group’s <strong>Display Name</strong>.</p>
+</li>
+<li>
+<p>Click <strong>Save Changes</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="deleting-an-existing-group"><a class="is-hidden" data-header="H3" id="deleting-an-existing-group"></a>Deleting an existing group<a class="button" href="#deleting-an-existing-group"></a></h3>
+<p>Delete a user group to remove it from the system.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>On the Groups page, click <strong>Browse</strong>.</p>
+<p>The leftmost pane shows all the top-level user groups.</p>
+</li>
+<li>
+<p>Navigate the group structure or use the search feature to locate the user group you want to delete.</p>
+<p>You must enter a minimum of one (1) character. The search is not case sensitive.</p>
+</li>
+<li>
+<p>Position the cursor over a group to display its available actions.</p>
+</li>
+<li>
+<p>Click the <strong>Delete Group</strong> icon.</p>
+<p>A message prompts you to confirm the deletion.</p>
+</li>
+<li>
+<p>Click <strong>Delete</strong>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="managing-group-membership"><a class="is-hidden" data-header="H3" id="managing-group-membership"></a>Managing group membership<a class="button" href="#managing-group-membership"></a></h3>
+<p>To populate a user group, you can add both individual users and existing user groups.</p>
+<ol>
+<li>
+<p>Click <strong>Admin Tools</strong>, and then click <strong>Groups</strong>.</p>
+</li>
+<li>
+<p>On the Groups page, click <strong>Browse</strong>.</p>
+<p>The leftmost pane shows all the top-level user groups.</p>
+</li>
+<li>
+<p>Navigate the group structure to locate the user group you want to work with. Click a user group to select it.</p>
+</li>
+<li>
+<p>Using the icons in the pane directly to the right of where you selected the group, perform the required action:</p>
+<ol>
+<li>
+<p>To add a user, click the <strong>Add User</strong> icon. Using the search feature provided, locate the user you want to add to the selected group. Click <strong>Add</strong> to the right of the user.</p>
+</li>
+<li>
+<p>To add a group, click the <strong>Add Group</strong> icon. Using the search feature provided, locate the group you want to add to the selected group. Click <strong>Add</strong> to the right of the user.</p>
+</li>
+</ol>
+<p>The individual user or group is added as a child to the group selected in the panel.</p>
+</li>
+</ol>
+</article></body></html>

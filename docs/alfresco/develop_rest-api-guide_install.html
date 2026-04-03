@@ -1,0 +1,131 @@
+<html><head><title>
+      Alfresco Docs - Install and authenticate
+    </title></head><body><article>
+<p>This page provides information about the Alfresco ReST API Explorer, how to install it and use it.</p>
+<p>The Alfresco ReST API v1 is described in the OpenAPI specification format (formerly Swagger specification). This is
+good as lots of different tools can read this format, and you can also use the specification to generate ReST API clients
+in different languages, such as Java.</p>
+<p>Alfresco uses the Alfresco ReST API OpenAPI specification to provide an <a href="https://github.com/Alfresco/rest-api-explorer" target="_blank">API Explorer</a>,
+so you can easily read about all the APIs and try them out. The API Explorer comes in the format of a WAR file that
+needs to be installed (dropped) into your ACS installation.</p>
+<p>If you just want to have a look at the latest API Explorer, then you can use an online version of it available here:
+<a href="https://api-explorer.alfresco.com/api-explorer/" target="_blank">https://api-explorer.alfresco.com/api-explorer/</a></p>
+<h2 class="is-collected" data-originalid="installing"><a class="is-hidden" data-header="H2" id="installing"></a>Installing<a class="button" href="#installing"></a></h2>
+<p>Most likely you would want to install the API Explorer into your local ACS installation. You can find the
+Alfresco API Explorer WAR file in <a href="https://artifacts.alfresco.com/nexus/#nexus-search;quick~api-explorer" target="_blank">Alfresco’s Nexus repository</a>.
+Pick the version that closest matches your ACS installation.</p>
+<p>To install the WAR file follow one of two approaches. If you are using a trial version of ACS then you follow the first
+approach described below. If you are using the <a href="/content-services/5.2/develop/sdk/">Alfresco SDK</a>
+you would want to follow the second approach.</p>
+<h3 class="is-collected" data-originalid="installing-the-war-file-into-an-acs-trial-environment"><a class="is-hidden" data-header="H3" id="installing-the-war-file-into-an-acs-trial-environment"></a>Installing the WAR file into an ACS Trial environment<a class="button" href="#installing-the-war-file-into-an-acs-trial-environment"></a></h3>
+<ol>
+<li>
+<p>Stop the Alfresco server</p>
+</li>
+<li>
+<p>Copy the WAR file, for example <code>api-explorer-5.2-***.war</code> into the <code>&lt;alfresco-install-dir&gt;/tomcat/webapps</code> directory. Then rename the file to <code>api-explorer.war</code>.</p>
+</li>
+<li>
+<p>Start the Alfresco server, this will deploy the API Explorer webapp</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="installing-the-war-file-into-an-alfresco-sdk-aio-project"><a class="is-hidden" data-header="H3" id="installing-the-war-file-into-an-alfresco-sdk-aio-project"></a>Installing the WAR file into an Alfresco SDK AIO project<a class="button" href="#installing-the-war-file-into-an-alfresco-sdk-aio-project"></a></h3>
+<p>The API Explorer should be enabled by default.</p>
+<p>If it is not available look in the <code>&lt;project-dir&gt;/pom.xml</code> and look for this section:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-comment">&lt;!-- Enable the REST API Explorer --&gt;</span> 
+<span class="hljs-tag">&lt;<span class="hljs-name">enableApiExplorer</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">enableApiExplorer</span>&gt;</span>
+</code></pre>
+<p>Make sure it is enabled.</p>
+<h3 class="is-collected" data-originalid="accessing-the-api-explorer"><a class="is-hidden" data-header="H3" id="accessing-the-api-explorer"></a>Accessing the API Explorer<a class="button" href="#accessing-the-api-explorer"></a></h3>
+<p>You should now be able to access the API Explorer at <a href="http://localhost:8080/api-explorer/#/" target="_blank">http://localhost:8080/api-explorer</a>:</p>
+<p></p>
+<h2 class="is-collected" data-originalid="getting-started"><a class="is-hidden" data-header="H2" id="getting-started"></a>Getting started<a class="button" href="#getting-started"></a></h2>
+<p>You make API requests by sending a URL using one of five HTTP API methods, GET, POST, PUT, DELETE, and OPTIONS. Here’s
+an example of a URL to get all sites in a local Alfresco installation:</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs"><span class="hljs-attribute">http://localhost:8080/alfresco/api/-default-/public/alfresco/versions/1/sites
+</span></code></pre>
+<p>You can use the ReST API Explorer to make this request:</p>
+<ul>
+<li>In your web browser, navigate to <code>[http://localhost:8080/api-explorer/#!/sites/listSites](http://localhost:8080/api-explorer/#!/sites/listSites)</code>. You’ll see full documentation for the <strong>GET /sites</strong> API method, including the query and body parameter formats, and the expected and error response schemas.</li>
+<li>At the end of the description you’ll see the <strong>Try it out!</strong> button. Press it now.</li>
+</ul>
+<p>You’ve just made your first Alfresco ReST API request. You will see the request URL you’ve just invoked, the
+corresponding Curl command, the JSON response body that the Alfresco repository has returned, the HTTP response code,
+and the response headers:</p>
+<p></p>
+<p>Note this call returns a list of site <code>entries</code>. All lists returned by the Alfresco ReST API are of this format.</p>
+<h2 class="is-collected" data-originalid="http"><a class="is-hidden" data-header="H2" id="http"></a>Install a tool to make HTTP calls<a class="button" href="#http"></a></h2>
+<p>Information about the <code>cURL</code> command line tool that can be used to make HTTP calls.</p>
+<p>When we have an ACS Server up and running we also need a tool that can be used to make HTTP requests to the server.
+The ReST API is accessed via HTTP and returns responses in JSON. We could use a Web Browser for all API calls that
+require HTTP GET, but lots of API calls will need a client that can execute HTTP POST and HTTP PUT operations.</p>
+<p>So it is best to start working with a tool that can make HTTP GET, POST, and PUT calls.</p>
+<p>One such tool is <strong>cURL</strong> and it is commonly available on most Linux based systems. Check if you have it by doing:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl 
+curl: try <span class="hljs-string">'curl --help'</span> or <span class="hljs-string">'curl --manual'</span> <span class="hljs-keyword">for</span> more information
+</code></pre>
+<p>If you don’t have curl installed you can find it here: <a href="https://curl.se/" target="_blank">https://curl.se/</a>.</p>
+<h2 class="is-collected" data-originalid="json"><a class="is-hidden" data-header="H2" id="json"></a>Install a tool to format JSON responses<a class="button" href="#json"></a></h2>
+<p>Information about the <code>jq</code> command line tool that can be used to format JSON responses.</p>
+<p>The Alfresco ReST API will return responses in JSON format. When we work with the ReST API from the command line via
+cURL these JSON responses will not be formatted in a way that is easily readable.</p>
+<p>So it would be good to feed it into some utility that could format the JSON. For this we can use a tool called <strong>jq</strong>.
+It can be found here: <a href="https://stedolan.github.io/jq/" target="_blank">https://stedolan.github.io/jq/</a>. Install it and
+you should be ready to go with the rest of this section.</p>
+<h2 class="is-collected" data-originalid="auth"><a class="is-hidden" data-header="H2" id="auth"></a>Authenticate with the repository<a class="button" href="#auth"></a></h2>
+<p>Before you can call any of the API endpoints, except a few that don’t require authentication, you need to
+authenticate with the repository so your operations are executed on behalf of a specific user. When you authenticate
+successfully a ticket is returned that can be used in subsequent calls to the API. A ticket is valid for a specific time,
+so if you don’t make any calls for a while, then you might get 401 errors back, which means you need to authenticate
+again to get a new ticket.</p>
+<h3 class="is-collected" data-originalid="authenticating-to-get-a-ticket"><a class="is-hidden" data-header="H3" id="authenticating-to-get-a-ticket"></a>Authenticating to get a ticket<a class="button" href="#authenticating-to-get-a-ticket"></a></h3>
+<p>To authenticate with the Repository the following URL is used, and it is part of the Authentication API:</p>
+<p><code>http://localhost:8080/alfresco/api/-default-/public/authentication/versions/1/tickets</code></p>
+<p>When calling this URL a HTTP POST should be used with the username and password as data:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl --header <span class="hljs-string">"Content-Type: application/json"</span> --request POST --data <span class="hljs-string">'{"userId":"admin","password":"admin"}'</span> http://localhost:8080/alfresco/api/-default-/public/authentication/versions/1/tickets
+{<span class="hljs-string">"entry"</span>:
+  {<span class="hljs-string">"id"</span>:  <span class="hljs-string">"TICKET_08eb7e2e2c17964ca51f0f33186cc2fc9d56d593"</span>,
+   <span class="hljs-string">"userId"</span>:<span class="hljs-string">"admin"</span>
+  }
+}
+</code></pre>
+<p>Here I’m logging in as <strong>admin</strong> with password <strong>admin</strong>, which is common for local developer/test installations of ACS.
+But you can use any other username/password combination that represents a user in the Alfresco User database, being it
+local or linked to LDAP. However, it’s good to use the <strong>admin</strong> user when you are playing around with the ReST API as
+you will almost always get a response back as you have full access. You don’t have to worry about the user having the
+correct permissions to execute the call, having access to the content, etc. A ticket is return inside a JSON object.</p>
+<p>We can make the POST call a bit shorter as <code>-H</code> is short for <code>--header</code> and <code>-d</code> for <code>--data</code>. The <code>-request POST</code>
+part is optional if you use <code>-d</code>, as the <code>-d</code> flag implies a POST request. So the call can also be executed as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ curl -H <span class="hljs-string">"Content-Type: application/json"</span> -d <span class="hljs-string">'{"userId":"admin","password":"admin"}'</span> http://localhost:8080/alfresco/api/-default-/public/authentication/versions/1/tickets | jq
+{  
+  <span class="hljs-string">"entry"</span>: {    
+    <span class="hljs-string">"id"</span>: <span class="hljs-string">"TICKET_08eb7e2e2c17964ca51f0f33186cc2fc9d56d593"</span>,    
+    <span class="hljs-string">"userId"</span>: <span class="hljs-string">"admin"</span>  
+  }
+}
+</code></pre>
+<p>You get the same ticket back if you call the API multiple times.</p>
+<h4 class="is-collected" data-originalid="windows-users"><a class="is-hidden" data-header="H4" id="windows-users"></a>Windows users<a class="button" href="#windows-users"></a></h4>
+<p>Single quotes around JSON does not work on Windows, use double quotes instead:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -H <span class="hljs-string">"Content-Type: application/json"</span> -d <span class="hljs-string">"{\"userId\":\"admin\",\"password\":\"admin\"}"</span> http://localhost:8080/alfresco/api/-default-/public/authentication/versions/1/tickets
+</code></pre>
+<h3 class="is-collected" data-originalid="base64-encoding-the-ticket"><a class="is-hidden" data-header="H3" id="base64-encoding-the-ticket"></a>Base64 encoding the ticket<a class="button" href="#base64-encoding-the-ticket"></a></h3>
+<p>When we have the ticket we need to base64 encode it before we can use it in subsequent calls:</p>
+<h4 class="is-collected" data-originalid="on-mac-and-linux"><a class="is-hidden" data-header="H4" id="on-mac-and-linux"></a>On Mac and Linux<a class="button" href="#on-mac-and-linux"></a></h4>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">$ <span class="hljs-built_in">echo</span> -n <span class="hljs-string">'TICKET_08eb7e2e2c17964ca51f0f33186cc2fc9d56d593'</span> | openssl base64
+VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM=
+</code></pre>
+<h4 class="is-collected" data-originalid="on-windows"><a class="is-hidden" data-header="H4" id="on-windows"></a>On Windows<a class="button" href="#on-windows"></a></h4>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">powershell <span class="hljs-string">"[convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"TICKET_08eb7e2e2c17964ca51f0f33186cc2fc9d56d593\"))"</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="using-the-ticket"><a class="is-hidden" data-header="H3" id="using-the-ticket"></a>Using the ticket<a class="button" href="#using-the-ticket"></a></h3>
+<p>Now when we got a base64 encoded ticket, such as <code>VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM=</code>,
+we can start using it in an API call. The way we use the ticket in a Curl call is to add it with the <code>Authorization</code>
+header as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic {ticket}'</span> <span class="hljs-string">'{API endpoint URL}'</span> | jq
+</code></pre>
+<p>With an example ticket and an example API endpoint it will look like this:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -X GET -H <span class="hljs-string">'Accept: application/json'</span> -H <span class="hljs-string">'Authorization: Basic VElDS0VUXzA4ZWI3ZTJlMmMxNzk2NGNhNTFmMGYzMzE4NmNjMmZjOWQ1NmQ1OTM='</span> <span class="hljs-string">'http://localhost:8080/alfresco/api/discovery'</span> | jq
+</code></pre>
+<p>This ReST API Guide contains hundreds of examples of how to use a ticket with GET, POST, PUT, and DELETE calls.</p>
+</article></body></html>

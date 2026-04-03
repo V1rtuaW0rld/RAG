@@ -1,0 +1,107 @@
+<html><head><title>
+      Alfresco Docs - Content Stores Extension Point
+    </title></head><body><article>
+<p>There are many Content Stores available out-of-the-box but custom stores can also be implemented.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#platformarch">Platform Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>The repository consists of content, metadata, and index. The content, which is the physical file that you upload to 
+Alfresco, is by default stored in the file system. This is handled by the so called File Content Store, which gets 
+information about where to store files from configuration in the <code>alfresco-global.properties</code> file (e.g. <code>dir.root</code>). 
+It is also possible to store content files in other places, and there are other content store implementations available 
+out-of-the- box to support that:</p>
+<ul>
+<li><strong>Amazon S3 content store</strong> - store the files in an S3 bucket using the <a href="/aws-s3/2.3/">Alfresco Content Connector for AWS S3</a>.</li>
+<li><strong>Centera content store</strong> - store the files in an EMC Centera storage via XAM object storage access protocol.</li>
+</ul>
+<p>Besides these content store implementations there are also others that adds features to a content store solution:</p>
+<ul>
+<li><strong>Caching Content Store</strong> - caches files for another content store that might be slow at times, such as accessing an S3 content store.</li>
+<li><strong>Encrypted Content Store</strong> - encrypt files</li>
+</ul>
+<p>It is quite common to combine content stores, such as the S3 Content Store and the Caching Content Store.</p>
+<p>If none of the out-of-the-box content stores suites the needs, then a custom content store can be implemented.</p>
+<p>To do this is quite simple, the following classes need to be implemented:</p>
+<ul>
+<li><strong>Content Store</strong> - the main class that is accessed by the Alfresco system to store and retrieve content.</li>
+<li><strong>Content Reader</strong> - the content store implementation delegates to the content reader when content should be accessed for a file node.</li>
+<li><strong>Content Writer</strong> - the content store implementation delegates to the content writer when content should be written for a file node, it in turn uses a content stream listener to do the actual content writing.</li>
+<li><strong>Content Stream Listener</strong> - A listener that will be invoked when the content stream for a new file is closed, giving you the opportunity to save the file.</li>
+<li>Any <strong>supporting classes</strong> - it is good practice to abstract out all code that is specific to the storage that the content store should use, keep it separate from the main content store implementation.</li>
+</ul>
+<p>When implementing the custom content store class, such as a <code>DbContentStore</code>, extend the 
+<code>org.alfresco.repo.content.AbstractContentStore</code> class so the basic content store functionality is included by default. 
+Then implement the following methods:</p>
+<ul>
+<li><code>public ContentReader getReader(final String contentUrl)</code> - it should just return a new instance of the Content Reader class. Every time you want to read a file a new reader needs to be created.</li>
+<li><code>protected ContentWriter getWriterInternal(final ContentReader existingContentReader, final String newContentUrl)</code> - should create a new unique URL, such as <code>db://78c98aa1-7ded-48e5-a7ee-838dfec49e04.bin</code>, for the file and then create a Content Writer class with it. Every time you want to write/store a file in the content store a new writer needs to be created.</li>
+<li><code>public boolean delete(final String url)</code> - should delete the content file from the storage.</li>
+<li><code>public boolean isWriteSupported()</code> - indicate if the store supports both read and write of content files.</li>
+<li><code>public boolean isContentUrlSupported(String contentUrl)</code> - there can be several content stores active at the same time in the system, this method indicates if the passed in content URL is supported by the store. So the Content Store class also need to keep information about what prefix should be used for it, such as <code>db://</code></li>
+<li>public static String createNewUrl() - should create a new content store specific URL, such as <code>db://78c98aa1-7ded-48e5-a7ee-838dfec49e04.bin</code>. This URL is usually also used as a key in the storage when writing and reading content.</li>
+</ul>
+<p>When implementing the custom content reader class, such as a <code>DbContentReader</code>, extend the 
+<code>org.alfresco.repo.content.AbstractContentReader</code> class so the basic content reader functionality is included by default. 
+Then implement the following methods:</p>
+<ul>
+<li><code>protected ContentReader createReader()</code> - should create a new content reader for its URL.</li>
+<li><code>protected ReadableByteChannel getDirectReadableChannel()</code> - should create a readable byte channel that can be used to access the file in the custom store. Get the content file input stream from the store and create a readable byte channel with it.</li>
+<li><code>public boolean exists()</code> - should check if the file with URL exist in the store.</li>
+<li><code>public long getLastModified()</code> - should return the last modified date for a file if possible.</li>
+<li><code>public long getSize()</code> - should return the physical size of the file in bytes. This is important specifically if the store does not support random access (that is, no <code>FileChannel</code>). Failing to implement this method correctly will prohibit access to content, and things like preview and download of files will not work.</li>
+</ul>
+<p>When implementing the custom content writer class, such as a <code>DbContentWriter</code>, extend the 
+<code>org.alfresco.repo.content.AbstractContentWriter</code> class so the basic content writer functionality is included by default. 
+Then implement the following methods:</p>
+<ul>
+<li><code>protected ContentReader createReader()</code> - should create a new reader for its URL.</li>
+<li><code>protected WritableByteChannel getDirectWritableChannel()</code> - should create a temp file that the currently uploaded file can be stored in.</li>
+</ul>
+<p>The content writer implementation does not actually write/save the file to the new storage. This is handled via a 
+content stream listener that is registered via the content writer implementation. The custom content stream listener, 
+such as the <code>DbContentStreamListener</code>, should implement the <code>org.alfresco.service.cmr.repository.ContentStreamListener</code> 
+interface. Then implement the following methods:</p>
+<ul>
+<li><code>public void contentStreamClosed()</code> - should store the file in the custom storage keyed on the URL.</li>
+</ul>
+<p>When all the necessary classes have been implemented it is easy to enable the new content store. Just override the 
+<code>fileContentStore</code> bean with the new custom content store bean. Here is an example of how that looks like:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"fileContentStore"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.tutorial.contentstore.DbContentStore"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"databaseAdapter"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"org.alfresco.tutorial.content.store.databaseAdapter"</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+<p>If you need to read and write content files from many different types of stores, then more than one store implementation can be used to create the required solution. Maybe some files should come from S3,other files from the local file system etc. We can then use something called <strong>Content Store Selectors</strong>. They can be used to set up a content storage solution with multiple storage implementations active at the same time.</p>
+<h2 class="is-collected" data-originalid="file-storage-buckets"><a class="is-hidden" data-header="H2" id="file-storage-buckets"></a>File Storage Buckets<a class="button" href="#file-storage-buckets"></a></h2>
+<p>The default behavior of the <code>FileContentStore</code> is to store content files in a content URL with the following URL format:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">store://&lt;Year&gt;/&lt;Month&gt;/&lt;Day&gt;/&lt;Hour&gt;/&lt;Minute&gt;/&lt;UUID&gt;.bin
+</code></pre>
+<p>For example, for content stored in 17th June 2016 at 10:38pm, the content URL used would be:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">store://2016/6/17/22/38/&lt;UUID&gt;.bin
+</code></pre>
+<p>To create a custom <code>FileContentStore</code> content URL provider, implement the interface <code>FileContentUrlProvider</code> and the 
+method with the following signature:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-function"><span class="hljs-keyword">public</span> String <span class="hljs-title">createNewFileStoreUrl</span><span class="hljs-params">()</span>
+</span></code></pre>
+<p>This method must return a URL beginning with the scheme <code>store</code>, for example, <code>store://&lt;any unique path&gt;</code>. 
+The resulting <code>FileContentUrlProvider</code> may then be wired up to any <code>FileContentStore</code> instance.</p>
+<p>To customize the behavior of <code>fileContentStore</code>, set the following properties in the <code>alfresco-global.properties</code> file:</p>
+<ul>
+<li><code>system.content.maximumFileSizeLimit</code>: Specifies the value for the maximum permitted size (in bytes) of all content. By default, no limit is specified.</li>
+<li><code>dir.contentstore.bucketsPerMinute</code>: Splits the data into a maximum number of buckets within the minute. The default value is zero, which means all the content created within the same minute will live in the same folder in the content store. If a value is specified, the content will be distributed into sub folders based on the second in which it was created. For example, <code>dir.contentstore.bucketsPerMinute=6</code>.</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<p>A custom content store implementation requires some Java coding so it is not suitable for direct deployment into the 
+App server. Implement as a JAR Module instead.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/platform-jar/src/main/java/{domain specific package}</code> - all the Java classes making up the custom content store implementation.</li>
+<li><code>aio/platform-jar/src/main/resources/alfresco/module/platform-jar/context/service-context.xml</code> - custom store bean overriding <code>fileContentStore</code></li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/admin/content-stores/">Using and configuring Content Stores</a> - Main documentation page for out-of-the-box content stores</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/custom-content-store-repo" target="_blank">Database Content Store</a> - Sample implementation of custom content store that uses MySQL to store content files in a BLOB column.</li>
+</ul>
+</article></body></html>

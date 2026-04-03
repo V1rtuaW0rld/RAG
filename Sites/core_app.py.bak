@@ -1,0 +1,303 @@
+import streamlit as st
+import requests
+import uuid
+import re
+import json
+import sqlite3
+import os
+from datetime import datetime
+
+def run_app():
+    # --- Chargement de la configuration ---
+    # On cherche le config.json dans le dossier du script qui appelle (le dossier du site)
+    # Streamlit définit __file__ comme étant le script principal lancé
+    import __main__
+    base_dir = os.path.dirname(os.path.abspath(__main__.__file__))
+    CONFIG_FILE = os.path.join(base_dir, "config.json")
+    
+    if not os.path.exists(CONFIG_FILE):
+        st.error(f"Fichier '{CONFIG_FILE}' introuvable.")
+        st.stop()
+        
+    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        config = json.load(f)
+
+    # --- Configuration de la page ---
+    st.set_page_config(
+        page_title=config.get("project_name", "RAG"), 
+        page_icon=config.get("page_icon", "🔍"), 
+        layout="wide"
+    )
+
+
+
+    # --- Affectation des variables ---
+    # On s'assure que le chemin de la BDD est relatif au dossier du site
+    db_val = config.get("db_path", "chat_history.db")
+    if not os.path.isabs(db_val):
+        DB_PATH = os.path.join(base_dir, db_val)
+    else:
+        DB_PATH = db_val
+        
+    API_URL = config["api_url"]
+    API_KEY = config["api_key"]
+    OPENSEARCH_URL = config.get("opensearch_url", "http://localhost:9200")
+    OLLAMA_BASE_URL = config.get("ollama_base_url", "http://192.168.0.1:11434")
+    LOADING_MSG = config.get("loading_message", "Recherche en cours...")
+    
+    # Identifiants des composants Langflow (Valeurs par défaut du Master Flow)
+    LLM_COMPONENT_ID = config.get("llm_component_id", "LanguageModelComponent-zPIgf")
+    OPENSEARCH_COMPONENT_ID = config.get("opensearch_component_id", "OpenSearchVectorStoreComponent-M4APr")
+    EMBEDDING_COMPONENT_ID = config.get("embedding_component_id", "OllamaEmbeddings-Lkaxv")
+
+    # Mode : Site Dédié ou Master Admin
+    FIXED_INDEX = config.get("index_name") # Si présent, c'est un site dédié
+
+    # --- Helpers ---
+    def get_opensearch_indices():
+        try:
+            response = requests.get(f"{OPENSEARCH_URL}/_cat/indices?format=json", timeout=5)
+            if response.status_code == 200:
+                indices_data = response.json()
+                return [idx['index'] for idx in indices_data if not idx['index'].startswith('.')]
+        except Exception:
+            pass
+        return ["petit-prince-index", "yousign-api", "alfresco-index"]
+
+    # ╔══════════════════════════════════════════════════════════════════╗
+    # ║  FILTRAGE DES MODÈLES LLM — Ajoutez ici les modèles à exclure ║
+    # ╚══════════════════════════════════════════════════════════════════╝
+    MAX_LLM_SIZE_GB = 18.0
+    EXCLUDED_LLM_MODELS = [
+        "qwen3-coder-next:q4_K_M",
+        "glm-4.7-flash:latest",
+        "bge-m3:latest",
+        "voytas26/openclaw-oss-20b-deterministic:latest",
+        # Ajoutez d'autres noms ici...
+    ]
+
+    def get_ollama_models(type="llm"):
+        try:
+            response = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=5)
+            if response.status_code == 200:
+                models_data = response.json()
+                if type == "embed":
+                    return [m['name'] for m in models_data.get('models', []) if 'embed' in m['name'].lower()] or ["nomic-embed-text:v1.5"]
+                # Filtre LLM : exclure embeddings, modèles trop lourds et liste noire
+                valid = []
+                for m in models_data.get('models', []):
+                    name = m['name']
+                    size_gb = m.get('size', 0) / (1024**3)
+                    if 'embed' in name.lower(): continue
+                    if name in EXCLUDED_LLM_MODELS: continue
+                    if size_gb > MAX_LLM_SIZE_GB: continue
+                    valid.append(name)
+                return valid or ["qwen2.5:14b"]
+        except Exception:
+            pass
+        return ["qwen2.5:14b"] if type == "llm" else ["nomic-embed-text:v1.5"]
+
+    # --- Base de données ---
+    def init_db():
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, role TEXT, content TEXT, sources TEXT, model_used TEXT, embedding_used TEXT, index_used TEXT)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, name TEXT, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)''')
+        # Migrations silencieuses
+        for col in ["model_used", "embedding_used", "index_used"]:
+            try: c.execute(f"ALTER TABLE messages ADD COLUMN {col} TEXT")
+            except: pass
+        conn.commit()
+        conn.close()
+
+    def get_all_sessions():
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("SELECT session_id, name FROM sessions ORDER BY updated_at DESC")
+        rows = c.fetchall()
+        conn.close()
+        return [{"session_id": r[0], "name": r[1]} for r in rows]
+
+    def load_history(session_id):
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("SELECT role, content, sources, model_used, embedding_used, index_used FROM messages WHERE session_id=? ORDER BY id ASC", (session_id,))
+        rows = c.fetchall()
+        conn.close()
+        messages = []
+        for role, content, sources_json, model, embed, idx_used in rows:
+            msg = {"role": role, "content": content, "model": model, "embedding": embed, "index": idx_used}
+            if sources_json: msg["sources"] = json.loads(sources_json)
+            messages.append(msg)
+        return messages
+
+    def save_message(session_id, role, content, sources=None, model=None, embedding=None, index_used=None):
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        if role == "user":
+            c.execute("SELECT name FROM sessions WHERE session_id=?", (session_id,))
+            if not c.fetchone():
+                title = content[:30] + "..." if len(content) > 30 else content
+                c.execute("INSERT INTO sessions (session_id, name) VALUES (?, ?)", (session_id, title))
+            else:
+                c.execute("UPDATE sessions SET updated_at=CURRENT_TIMESTAMP WHERE session_id=?", (session_id,))
+        sources_json = json.dumps(sources) if sources else None
+        c.execute("INSERT INTO messages (session_id, role, content, sources, model_used, embedding_used, index_used) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  (session_id, role, content, sources_json, model, embedding, index_used))
+        conn.commit()
+        conn.close()
+
+    def delete_session(session_id):
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("DELETE FROM messages WHERE session_id=?", (session_id,))
+        c.execute("DELETE FROM sessions WHERE session_id=?", (session_id,))
+        conn.commit()
+        conn.close()
+
+    # --- Sources ---
+    def fetch_chunk_from_opensearch(chunk_id, target_index):
+        try:
+            query = {"query": {"term": {"metadata.chunk_id": int(chunk_id)}}, "size": 1}
+            response = requests.post(f"{OPENSEARCH_URL}/{target_index}/_search", json=query)
+            if response.status_code == 200:
+                hits = response.json().get('hits', {}).get('hits', [])
+                if hits: return hits[0].get('_source', {}).get('text', 'Texte introuvable.')
+        except: pass
+        return f"Contenu indisponible pour le chunk {chunk_id}."
+
+    def extract_sources_from_text(text, target_index):
+        sources = []
+        pattern = r'(?:Chunk|R\u00e9f\u00e9rence\s*:)\s+(\d+)(?:/\d+)?'
+        matches = re.finditer(pattern, text, re.IGNORECASE)
+        seen = set()
+        for m in matches:
+            cid = m.group(1)
+            if cid not in seen:
+                seen.add(cid)
+                sources.append({"content": fetch_chunk_from_opensearch(cid, target_index), "file_path": f"Chunk {cid}"})
+        return sources
+
+    # --- Initialisation ---
+    init_db()
+    if "session_id" not in st.session_state: st.session_state.session_id = str(uuid.uuid4())
+    if "messages" not in st.session_state: st.session_state.messages = load_history(st.session_state.session_id)
+    if "view_sources_idx" not in st.session_state: st.session_state.view_sources_idx = None
+
+    # --- Sidebar ---
+    with st.sidebar:
+        st.title(config.get("project_name", "Assistant RAG"))
+        
+        st.header("⚙\ufe0f Param\u00e8tres")
+        
+        # Sélection de l'index (Si Master mode)
+        if not FIXED_INDEX:
+            indices = get_opensearch_indices()
+            selected_index = st.selectbox("Sélectionner l'index", indices)
+        else:
+            selected_index = FIXED_INDEX
+            st.info(f"📂 Index : {selected_index}")
+
+        # Modèles
+        llm_models = get_ollama_models("llm")
+        selected_model = st.selectbox("Modèle LLM", llm_models)
+        embed_models = get_ollama_models("embed")
+        selected_embed = st.selectbox("Modèle d'Embedding", embed_models)
+        
+        st.divider()
+        if st.button("➕ Nouvelle discussion", use_container_width=True):
+            st.session_state.session_id = str(uuid.uuid4()); st.session_state.messages = []; st.session_state.view_sources_idx = None; st.rerun()
+
+        st.subheader("📜 Historique")
+        sessions = get_all_sessions()
+        for s in sessions:
+            c1, c2 = st.columns([4, 1])
+            with c1:
+                if st.button(f"💬 {s['name']}", key=f"s_{s['session_id']}", type="primary" if s["session_id"] == st.session_state.session_id else "secondary", use_container_width=True):
+                    st.session_state.session_id = s["session_id"]; st.session_state.messages = load_history(s["session_id"]); st.session_state.view_sources_idx = None; st.rerun()
+            with c2:
+                if st.button("🗑️", key=f"d_{s['session_id']}"):
+                    delete_session(s["session_id"])
+                    if st.session_state.session_id == s["session_id"]:
+                        st.session_state.session_id = str(uuid.uuid4()); st.session_state.messages = []
+                    st.rerun()
+
+    # --- Main Chat UI ---
+    col1, col2 = st.columns([2, 1], gap="large")
+    with col1:
+        st.subheader("Discussion")
+        for idx, m in enumerate(st.session_state.messages):
+            with st.chat_message(m["role"]):
+                if m["role"] == "assistant":
+                    st.caption(f"🔧 LLM: {m.get('model')} | 🧠 Embed: {m.get('embedding')} | 📂 Index: {m.get('index')}")
+                st.markdown(m["content"])
+                if m["role"] == "assistant" and m.get("sources"):
+                    if st.button("📚 Revoir les sources", key=f"b_{idx}"):
+                        st.session_state.view_sources_idx = idx; st.rerun()
+
+        if prompt := st.chat_input("Posez votre question..."):
+            st.chat_message("user").markdown(prompt)
+            st.session_state.messages.append({"role": "user", "content": prompt, "model": selected_model, "embedding": selected_embed, "index": selected_index})
+            save_message(st.session_state.session_id, "user", prompt, model=selected_model, embedding=selected_embed, index_used=selected_index)
+            st.session_state.view_sources_idx = len(st.session_state.messages)
+
+            # Tweaks API
+            tweaks = {}
+            
+            # On n'ajoute les tweaks que si les IDs sont présents ou s'il s'agit du mode Master
+            # (En mode dédié, si les IDs sont vides dans config.json, on ne tweake pas car les composant peuvent différer)
+            actual_llm_id = config.get("llm_component_id", LLM_COMPONENT_ID if not FIXED_INDEX else "")
+            actual_os_id = config.get("opensearch_component_id", OPENSEARCH_COMPONENT_ID if not FIXED_INDEX else "")
+            actual_emb_id = config.get("embedding_component_id", EMBEDDING_COMPONENT_ID if not FIXED_INDEX else "")
+
+            if actual_os_id:
+                tweaks[actual_os_id] = {"index_name": selected_index}
+            
+            if actual_llm_id:
+                tweaks[actual_llm_id] = {
+                    "model": [{
+                        "name": selected_model, "provider": "Ollama",
+                        "metadata": {"model_class": "ChatOllama", "model_name_param": "model", "api_key_param": "api_key", "base_url_param": "base_url"}
+                    }],
+                    "base_url": OLLAMA_BASE_URL
+                }
+            
+            if actual_emb_id:
+                tweaks[actual_emb_id] = {"model_name": selected_embed, "base_url": OLLAMA_BASE_URL}
+
+            payload = {"output_type": "chat", "input_type": "chat", "input_value": prompt, "session_id": st.session_state.session_id, "tweaks": tweaks}
+            
+            with st.chat_message("assistant"):
+                st.caption(f"🔧 {selected_model} | 🧠 {selected_embed} | 📂 {selected_index}")
+                with st.spinner(LOADING_MSG):
+                    try:
+                        resp = requests.post(API_URL, json=payload, headers={"x-api-key": API_KEY})
+                        resp.raise_for_status()
+                        data = resp.json()
+                        ans = data['outputs'][0]['outputs'][0]['results']['message']['text']
+                        srcs = extract_sources_from_text(ans, selected_index)
+                        st.markdown(ans)
+                        st.session_state.messages.append({"role": "assistant", "content": ans, "sources": srcs, "model": selected_model, "embedding": selected_embed, "index": selected_index})
+                        save_message(st.session_state.session_id, "assistant", ans, srcs, model=selected_model, embedding=selected_embed, index_used=selected_index)
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Erreur API : {e}")
+
+    with col2:
+        st.subheader("📑 Sources")
+        srcs_to_show = []
+        if st.session_state.view_sources_idx is not None and st.session_state.view_sources_idx < len(st.session_state.messages):
+            m = st.session_state.messages[st.session_state.view_sources_idx]
+            if "sources" in m:
+                srcs_to_show = m["sources"]
+                st.info(f"Sources : {m.get('model')} / {m.get('index')}")
+        elif len(st.session_state.messages) > 0:
+            for m in reversed(st.session_state.messages):
+                if m["role"] == "assistant":
+                    srcs_to_show = m.get("sources", []); break
+        
+        if not srcs_to_show: st.write("Les sources s'afficheront ici.")
+        else:
+            for i, s in enumerate(srcs_to_show):
+                with st.expander(f"📁 {s.get('file_path', f'Source {i+1}')}", expanded=True):
+                    st.markdown(f"_{s.get('content', '')}_")

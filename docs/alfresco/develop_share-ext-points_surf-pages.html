@@ -1,0 +1,156 @@
+<html><head><title>
+      Alfresco Docs - Surf Pages Extension Point
+    </title></head><body><article>
+<p>The Alfresco Share web application is built up of a main menu from which you can navigate to a number of pages. These 
+pages are implemented with the Surf development framework. However, note that some pages have been converted and 
+implemented with the Aikau development framework, see architecture section.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Surf pages are the “old school” pages that most of the Share UI is built up around. But more and more pages are converted 
+to <a href="/content-services/5.2/develop/share-ext-points/aikau-pages/">Aikau pages</a>. All files involved in defining a Surf page are stored under 
+<code>/site-data</code> and <code>/templates</code>.</p>
+<p>Putting together a Surf page involves a lot of objects, such as page, template-instance, component, and so on. 
+This is called the <a href="/content-services/5.2/develop/reference/surf-framework-ref/#surfobjsitedata">siteData</a> model and the following picture illustrates 
+how these objects play together:</p>
+<p></p>
+<p>The definition of a <a href="/content-services/5.2/develop/reference/surf-framework-ref/#surfpagexml">Surf page</a> is done in XML and looks like this in a Hello World example:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">page</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Hello World<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title-id</span>&gt;</span>page.helloworld.title<span class="hljs-tag">&lt;/<span class="hljs-name">title-id</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Hello World Description<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">description-id</span>&gt;</span>page.helloworld.description<span class="hljs-tag">&lt;/<span class="hljs-name">description-id</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template-instance</span>&gt;</span>helloworldhome-three-column<span class="hljs-tag">&lt;/<span class="hljs-name">template-instance</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>none<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">page</span>&gt;</span>   
+</code></pre>
+<p>Page definition file names follow a naming convention: <code>&lt;page-id&gt;.xml</code>, the above page definition could be stored in a 
+file called <code>helloworld.xml</code> under <code>site-data/pages</code>.</p>
+<p>The page definition refers to a <a href="/content-services/5.2/develop/reference/surf-framework-ref/#surftemplateinstancexml">template instance</a> that 
+links to the physical template, it is defined in XML:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">template-instance</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">template-type</span>&gt;</span>org/alfresco/training/helloworld-1-column<span class="hljs-tag">&lt;/<span class="hljs-name">template-type</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template-instance</span>&gt;</span>   
+</code></pre>
+<p>Template instance definition file names follow a naming convention: <code>&lt;template-instance-id&gt;.xml</code>, the above template 
+instance definition could be stored in a file called <code>helloworld-1-column.xml</code> under <code>site-data/template-instances</code>.</p>
+<p>The physical template is defined in FreeMarker and looks something like this:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#include</span> "/<span class="hljs-attr">org</span>/<span class="hljs-attr">alfresco</span>/<span class="hljs-attr">include</span>/<span class="hljs-attr">alfresco-template.ftl</span>" /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">@templateHeader</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@templateBody</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alf-hd"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alf-hd"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@region</span> <span class="hljs-attr">scope</span>=<span class="hljs-string">"global"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"share-header"</span> <span class="hljs-attr">chromeless</span>=<span class="hljs-string">"true"</span>/&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"bd"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"bd"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">@region</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"body"</span> <span class="hljs-attr">scope</span>=<span class="hljs-string">"page"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">@templateFooter</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alf-ft"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"alf-ft"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">@region</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"footer"</span> <span class="hljs-attr">scope</span>=<span class="hljs-string">"global"</span> /&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>   
+</code></pre>
+<p>Template files are stored under <code>/templates</code>.</p>
+<p>The page is built up of different regions, and each <code>region</code> is defined for a specific <code>scope</code>, such as <code>global</code> or <code>page</code>. 
+If the scope is page then we always need to implement the rendition for the region. This is done via a 
+<a href="/content-services/5.2/develop/reference/surf-framework-ref/#surfcomponentxml">component</a>, which is defined in XML:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/helloworld/body<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+</code></pre>
+<p>Page definition file names follow a naming convention: <code>&lt;scope[global|template|page]&gt;.&lt;region-id&gt;.&lt;[template-instance-id|page-id]&gt;.xml</code>, 
+the above component definition could be stored in a file called <code>page.body.helloworld.xml</code> under <code>site-data/components</code>. The 
+component just points to a <a href="/content-services/5.2/develop/share-ext-points/web-scripts/">Surf Web Script</a> that should render the HTML for 
+the page region.</p>
+<p>A Surf page is processed and generated via the Spring MVC framework. The following picture gives an overview of how it works:</p>
+<p></p>
+<p>As we can see in the picture, all dynamic content that should go onto the page is fetched indirectly via Surf Web Scripts, 
+which can get the content from either the Alfresco Repository or from some other remote Web Service.</p>
+<h2 class="is-collected" data-originalid="template-markup"><a class="is-hidden" data-header="H2" id="template-markup"></a>Template markup<a class="button" href="#template-markup"></a></h2>
+<p>There are a number of additional FreeMarker template directives.</p>
+<p>In the <a href="/content-services/5.2/tutorial/share/doclib/#customizesurfwidget">widget instantiation customization tutorial</a> 
+the <code>documentlist.get.html.ftl</code> and <code>documentlist.get.js</code> files were modified to instantiate a custom JavaScript widget 
+that extends the default <code>Alfresco.DocumentList</code>. This is a fragment from the <code>webview.get.html.ftl</code> file:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">@markup</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"widgets"</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">@inlineScript</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>&gt;</span>var editDashletEvent = new YAHOO.util.CustomEvent("onDashletConfigure"); <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span> 
+   <span class="hljs-tag">&lt;<span class="hljs-name">@createWidgets</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>/&gt;</span> 
+   <span class="hljs-tag">&lt;<span class="hljs-name">@inlineScript</span> <span class="hljs-attr">group</span>=<span class="hljs-string">"dashlets"</span>&gt;</span> editDashletEvent.subscribe(webView.onConfigWebViewClick, webView, true); <span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span> 
+<span class="hljs-tag">&lt;/<span class="hljs-name">@</span>&gt;</span>
+</code></pre>
+<p>Note that another new FreeMarker directive is being used: <code>&lt;@inlineScript&gt;</code> - this directive is used to demarcate 
+sections of JavaScript to be included on the rendered HTML page but allows the specified script to be moved around 
+the page or into aggregated generated resource files.</p>
+<h3 class="is-collected" data-originalid="setting-object-references"><a class="is-hidden" data-header="H3" id="setting-object-references"></a>Setting Object References<a class="button" href="#setting-object-references"></a></h3>
+<p>This extra code is required in this web script to create a custom event that is triggered when a user clicks on a 
+button in the title bar. The <code>&lt;@createWidgets&gt;</code> directive is able to pass a reference to the <code>editDashletEvent</code> object 
+by way of a special data structure that can be used when creating the instantiation metadata in the JavaScript controller.</p>
+<p>The problem is that when creating the model it is impossible to distinguish between a primitive String and a String that 
+is a reference to a JavaScript variable defined in the FreeMarker template, because the controller has no awareness of 
+that variable (the JavaScript controller is processed before the FreeMarker template).</p>
+<p>To work around this problem the webview.get.js controller sets a reference by including the following object to the 
+widget’s <code>options</code> metadata object:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">eventOnClick: { <span class="hljs-attr">_alfValue</span> : <span class="hljs-string">"editDashletEvent"</span>, <span class="hljs-attr">_alfType</span>: <span class="hljs-string">"REFERENCE"</span>},
+</code></pre>
+<p>When the <code>&lt;@createWidgets&gt;</code> directive encounters a JSON object with the attributes <code>_alfValue</code> and <code>_alfType</code>, 
+and <em>only</em> those attributes, it converts that object into a variable reference instead of a String.</p>
+<h3 class="is-collected" data-originalid="generated-javascript"><a class="is-hidden" data-header="H3" id="generated-javascript"></a>Generated JavaScript<a class="button" href="#generated-javascript"></a></h3>
+<p>The source for the generated page will contain the following:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="xml">//&lt;![CDATA[ var editDashletEvent = new YAHOO.util.CustomEvent("onDashletConfigure"); //]]&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span> 
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span>&gt;</span><span class="javascript"><span class="hljs-comment">//&amp;lt;![CDATA[ var webView=new Alfresco.dashlet.WebView("page_x002e_component-1-2_x002e_site_x007e_site1_x007e_dashboard_x0023_default").setOptions({"webviewTitle":"","webviewURI":"/share/page/webview-default","isDefault":true,"webviewHeight":"","componentId":"page.component-1-2.site~site1~dashboard#default"}).setMessages({"label.noWebPage": "No web page to display.", "dashlet.help": "&lt;p&gt;This dashlet shows the website of your choice. Click the edit icon on the dashlet to change the web address.&lt;/p&gt;&lt;p&gt;Clicking the dashlet title opens the website in a separate window.&lt;/p&gt;", "label.header": "Web View"}); new Alfresco.widget.DashletResizer("page_x002e_component-1-2_x002e_site_x007e_site1_x007e_dashboard_x0023_default", "page.component-1-2.site~site1~dashboard#default"); new Alfresco.widget.DashletTitleBarActions("page_x002e_component-1-2_x002e_site_x007e_site1_x007e_dashboard_x0023_default").setOptions({"actions":[{"eventOnClick":editDashletEvent,"cssClass":"edit","tooltip":"dashlet.edit.tooltip"},{"bubbleOnClick":{"message":"dashlet.help"},"cssClass":"help","tooltip":"dashlet.help.tooltip"}]}); //]]&gt;</span></span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span>&gt;</span><span class="xml">//&lt;![CDATA[ editDashletEvent.subscribe(webView.onConfigWebViewClick, webView, true); //]]&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span> 
+</code></pre>
+<p>Contained in the script for the <code>Alfresco.widget.DashletTitleBarActions</code> widget is the following call to the <code>.setOptions()</code> function:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">.setOptions({ <span class="hljs-string">"actions"</span>: [{ <span class="hljs-string">"eventOnClick"</span> : editDashletEvent, <span class="hljs-string">"cssClass"</span> : <span class="hljs-string">"edit"</span>, <span class="hljs-string">"tooltip"</span> : <span class="hljs-string">"dashlet.edit.tooltip"</span> }, { <span class="hljs-string">"bubbleOnClick"</span>: { <span class="hljs-string">"message"</span> : <span class="hljs-string">"dashlet.help"</span> }, <span class="hljs-string">"cssClass"</span> : <span class="hljs-string">"help"</span>, <span class="hljs-string">"tooltip"</span> : <span class="hljs-string">"dashlet.help.tooltip"</span> } ] });
+</code></pre>
+<p>Note that the <code>eventOnClick</code> attribute is being set as an object reference and not a String.</p>
+<p>You have learned how to address the issue of referencing JavaScript objects declared in the FreeMarker template in the 
+widget instantiation metadata, and the reason for the “pre” and “post” <code>&lt;@markup&gt;</code> directives in the new boiler-plate template.</p>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/pages</code> - Page definition</li>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/template-instances</code> - Template instance pointing to FreeMarker template</li>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/components</code> - Components fetching content and rendering presentation for a specific region in the physical template</li>
+<li><code>tomcat/shared/classes/alfresco/web-extension/templates</code> - FreeMarker template location</li>
+</ul>
+<p>These paths are untouched by re-deployments and upgrades) For component Web Script file locations see: 
+<a href="/content-services/5.2/develop/share-ext-points/web-scripts/">Web Script</a> section.</p>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/pages</code></li>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/template-instances</code></li>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/components</code></li>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/templates</code></li>
+</ul>
+<p>For component web script file locations see: <a href="/content-services/5.2/develop/share-ext-points/web-scripts/">Web Script</a> section.</p>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/develop/software-architecture/#surfpageintro">Introduction to Surf Pages</a> - This page contains a walk-through on how to create a Surf page, and it also has links to a page that shows how to create the same page with Aikau.</li>
+<li><a href="/content-services/5.2/develop/reference/surf-framework-ref/">Spring Surf Framework Guide</a> - Deep dive into the Surf framework</li>
+</ul>
+<h2 class="is-collected" data-originalid="sample-code"><a class="is-hidden" data-header="H2" id="sample-code"></a>Sample Code<a class="button" href="#sample-code"></a></h2>
+<ul>
+<li><a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/alfresco-51/all-in-one/add-surf-dashlet-and-page-share" target="_blank">Custom Surf Pages, Surf Dashlets, and Surf Web Scripts</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/tutorial/share/pages/">Page tutorials</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="developer-blogs"><a class="is-hidden" data-header="H2" id="developer-blogs"></a>Developer Blogs<a class="button" href="#developer-blogs"></a></h2>
+<ul>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/advanced-share-customization-part-1/ba-p/293015" target="_blank">Adding a Surf page and making it the landing page</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/advanced-share-customization-part-2/ba-p/287517" target="_blank">Adding a Surf page and making it the login page</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/checksum-dependencies-in-surf/ba-p/287715" target="_blank">Checksum dependencies for page resources</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/css-data-image-support-in-spring-surf/ba-p/287698" target="_blank">CSS Data Image Support in pages</a></li>
+</ul>
+</article></body></html>

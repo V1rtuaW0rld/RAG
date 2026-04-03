@@ -1,0 +1,608 @@
+<html><head><title>
+      Alfresco Docs - Extension packaging (modules)
+    </title></head><body><article>
+<p>Extensions can be packaged as loadable modules. These modules are registered with Content Services and can be
+viewed from the Admin Console or the Share Admin Tools.</p>
+<p>There are two main types of extension that can be packaged as modules: Platform and Share extensions. For modules,
+there are two supported module packaging formats available: <strong>Alfresco Module Package (AMP)</strong> and <strong>Simple JAR Module</strong>.</p>
+<p>An extension must include a <code>module.properties</code> file to be identified as a module. It may also include a <code>module-context.xml</code>
+file if the extension uses Spring beans. The <code>module.properties</code> file is discussed in more detail here, and the <code>module-context.xml</code>
+file is discussed in more detail here.</p>
+<p>Customization packaging matrix:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Extension type</th>
+<th>Package format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform extension that includes third-party library</td>
+<td>AMP</td>
+</tr>
+<tr>
+<td>Platform extension that <strong>does not</strong> include third-party library</td>
+<td>Simple Module (JAR)</td>
+</tr>
+<tr>
+<td>Share extension that includes third-party library</td>
+<td>AMP</td>
+</tr>
+<tr>
+<td>Share extension that <strong>does not</strong> includes third-party library</td>
+<td>Simple Module (JAR)</td>
+</tr>
+<tr>
+<td>Client Application</td>
+<td>Web application (WAR)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="is-collected" data-originalid="viewing-installed-modules"><a class="is-hidden" data-header="H2" id="viewing-installed-modules"></a>Viewing installed modules<a class="button" href="#viewing-installed-modules"></a></h2>
+<p>You can view installed modules if you have Administrator privileges. In Share Admin Tools, you can use the following URL
+to view installed Module Packages:</p>
+<pre><div class="copy-pane"></div><code class="language-html hljs xml">http://<span class="hljs-tag">&lt;<span class="hljs-name">your_domain</span>&gt;</span>:<span class="hljs-tag">&lt;<span class="hljs-name">your_port</span>&gt;</span>/share/page/console/admin-console/module-package        
+</code></pre>
+<p>You can also use the Repository Admin Console (Enterprise Only) to view installed Module Packages using the following URL:</p>
+<pre><div class="copy-pane"></div><code class="language-html hljs xml">http://<span class="hljs-tag">&lt;<span class="hljs-name">your_domain</span>&gt;</span>:<span class="hljs-tag">&lt;<span class="hljs-name">your_port</span>&gt;</span>/alfresco/service/enterprise/admin/admin-systemsummary              
+</code></pre>
+<p>The System Summary includes information about installed Module Packages.</p>
+<p>You can find out more about using the Repository Admin Console <a href="/content-services/5.2/admin/admin-console/">here</a>.</p>
+<h2 class="is-collected" data-originalid="module-properties-file"><a class="is-hidden" data-header="H2" id="module-properties-file"></a>Module properties file<a class="button" href="#module-properties-file"></a></h2>
+<p>The module properties file is required by the module service to identify the module, and its details, when it is installed.</p>
+<p>The <code>module.properties</code> file should be located in the directory <code>extension_root/alfresco/module/module_name</code>. Where
+<code>extension_root</code> is the root directory of the extension, and <code>module_name</code> is the name of the module.</p>
+<p>The <code>module.properties</code> file itself contains the module id, version, title and description of the module. The following
+uses the records management module to give an example of a typical <code>module.properties</code> contents.</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># MyModule module properties
+module.id=net.sf.myproject.module.MyModule
+module.aliases=myModule-123, my-module
+module.version=2.0
+module.title=My Module
+module.description=This is my first Alfresco module
+
+# The following optional properties can be used to prevent the module from being added
+# to inappropriate versions of the WAR file.
+module.repo.version.min=4.0
+module.repo.version.max=4.1
+
+# The following describe dependencies on other modules
+# Depends on net.sf.myproject.module.SupportModuleA version 1.0 or later
+module.depends.net.sf.myproject.module.SupportModuleA=1.0-*
+# Depends on net.sf.myproject.module.SupportModuleB version 1.0 to 2.0
+module.depends.net.sf.myproject.module.SupportModuleB=1.0-2.0
+# Depends on net.sf.myproject.module.SupportModuleC - any version
+module.depends.net.sf.myproject.module.SupportModuleC=*  
+</code></pre>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>module.id</td>
+<td><em>Required</em>. The module ID specified in this file will act as a unique identifier for this module. It is important that the module ID is globally unique so that it never clashes with other modules when it is installed. For example: <code>org_alfresco_module_rm_share</code>.<br/><br/><strong>Note:</strong> Module IDs can contain a-z, A-Z, 0-9, dot, space, minus and underscore. Module renaming is supported using the alias mechanism.</td>
+</tr>
+<tr>
+<td>module.aliases</td>
+<td><em>Optional</em>. When a module gets renamed, it is necessary to add the original name to the list of aliases. This ensures that the module tool and repository startup can correctly match the new name to one of the old names.<br/><br/><strong>Attention:</strong> The <code>module.aliases</code> property can only be used in AMPs, not Simple Modules.</td>
+</tr>
+<tr>
+<td>module.version</td>
+<td><em>Required</em>. The module version number specifies the current version of the module. This is taken into consideration when installing the module into a WAR. It will determine whether it is a new install or an update to an existing installation of a previous version. The version number must be made up of numeric values separated by dots. For example <code>2.1.56</code> is a valid version number, <code>2.3.4a</code> is not.</td>
+</tr>
+<tr>
+<td>module.title</td>
+<td><em>Required</em>. The title of the module.</td>
+</tr>
+<tr>
+<td>module.description</td>
+<td><em>Required</em>. The description of the module.</td>
+</tr>
+<tr>
+<td>module.depends.*</td>
+<td><em>Optional</em>. When a module is installed, it might be a requirement that another module is installed. It might be a requirement that a specific version, set of versions or range of versions is present. The dependency has been met as long as the installed version of the dependency matches any of the ranges or versions give.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here are some examples of <code>module.depends.*</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># Any version of X must be installed
+module.depends.X=*
+# Need to have versions 1.0, 1.5 or 2.0 of Y installed
+module.depends.Y=1.0, 1.5, 2.0
+# Need to have any version of Z in the range between 1.0 and 2.0 inclusive
+module.depends.Z=1.0-2.0
+# Need to have version any version of Z less than 1.0 installed
+module.depends.Z=*-0.9.9
+# Need to have any version of Z greater than or equal to 1.0 installed
+module.depends.Z=1.0-* 
+</code></pre>
+<p>The Records Management Share extension also provides another example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># Alfresco Records Management Share Module                                                                                                                     
+module.id=org_alfresco_module_rm_share
+
+# 28/02/2012 - Renamed                                                                                                                                         
+module.aliases=org_alfresco_module_dod5015_share
+
+module.title=Alfresco Record Management Share Extension
+module.description=Alfresco Record Management Share Extension
+module.version=2.0
+
+module.repo.version.min=4.0
+</code></pre>
+<h2 class="is-collected" data-originalid="module-context-file"><a class="is-hidden" data-header="H2" id="module-context-file"></a>Module context file<a class="button" href="#module-context-file"></a></h2>
+<p>If a module uses Spring beans it requires a module context file. This is used to load the Spring configuration for the module.</p>
+<p>A module is initialized when the repository loads the root Spring configuration for that module.</p>
+<p>A module’s root Spring configuration must be placed in the package <code>alfresco/module/&lt;module_id&gt;</code> and should be called
+<code>module-context.xml</code>.</p>
+<p>When the module service is initialized, all the <code>module-context.xml</code> configurations found are loaded, thus initializing
+the installed modules ready for use.</p>
+<p>The <code>module-context.xml</code> file is a standard Spring configuration file and typically new beans will be defined,
+custom content models and client configuration specified and data loaded or patched.</p>
+<p>In a complex module the configuration can be split up into smaller Spring configurations which are included by <code>module-context.xml</code>.</p>
+<blockquote>
+<p><strong>Note:</strong> The property <code>executeOnceOnly</code>, the default value of which is true, tells the system how many times to execute your module. If you want your module to run every time Content Services is started, set <code>executeOnceOnly</code> to false.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="module-package-formats"><a class="is-hidden" data-header="H2" id="module-package-formats"></a>Module package formats<a class="button" href="#module-package-formats"></a></h2>
+<p>There are two supported ways of packaging extensions: Alfresco Module Packages (AMPs) and Simple JAR Modules.</p>
+<h3 class="is-collected" data-originalid="alfresco-module-package-amp"><a class="is-hidden" data-header="H3" id="alfresco-module-package-amp"></a>Alfresco Module Package (AMP)<a class="button" href="#alfresco-module-package-amp"></a></h3>
+<p>Alfresco Module Packages, known as AMPs, are Zip files containing the extension. The extension must follow a prescribed
+layout and include important files that describe the module.</p>
+<p>Alfresco Module Packages, known as AMPs, are the recommended way of packaging customizations and extensions for deployment,
+where those extensions depend on third-party libraries, as such dependencies are not yet supported by Simple JAR Modules.
+Simple JAR modules are generally the preferred type of packaging for extensions where dependencies on third-party libraries do not exist.</p>
+<p>AMPs can be used to package custom templates, custom models, web scripts, UI customizations, and can be used to implement
+extensive additions to the Content Services functionality. Records Management is an an example of an application
+that provides a significant enhancement to the capabilities ot Content Services and is distributed via AMP files.</p>
+<p>AMPs are Zip files that follow a specific layout and can be merged with the other WAR files such as <code>alfresco.war</code> or <code>share.war</code>
+using the Alfresco Module Management Tool (MMT), which is available as <code>alfresco-mmt.jar</code> in the <code>bin</code> directory of your installation.</p>
+<p>AMPs can be thought of as installable extensions to Content Services. Once packaged into an AMP file format,
+an extension can be applied to Content Services using the Module Management Tool (MMT). There are two directories
+that contain AMP files, the <code>amps</code> directory and the <code>amps_share</code> directory. Modules that extend the platform (repository) tier are
+located in the <code>amps</code> directory. Modules that extend the Share tier are located in the <code>amps_share</code> directory.</p>
+<p>When a module is installed using the MMT it is applied to the relevant WAR file. Content Services typically
+consists of at least two WAR files: <code>alfresco.war</code> for the content server and <code>share.war</code> for the Share web client.
+The module AMP file is applied to the appropriate WAR using the MMT.</p>
+<p>Larger, more complex modules can be distributed as two AMP files, one to be applied to the WAR file and another to be
+applied to the Share WAR file. Records Management, for example, is distributed in this manner.</p>
+<blockquote>
+<p><strong>Note:</strong> If your extension does not require third-party libraries you should use the Simple JAR Module format. Only use the AMP format where your extension has dependencies on third-party libraries.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="advantages-of-amp-files"><a class="is-hidden" data-header="H4" id="advantages-of-amp-files"></a>Advantages of AMP files<a class="button" href="#advantages-of-amp-files"></a></h4>
+<p>The difference between AMP packaging and JAR packaging is how 3rd-party dependencies are handled (e.g. libs - JAR files).
+An AMP can bundle all the 3rd-party dependencies it needs, while a JAR cannot and relies on either the deployment automation
+or the person doing a deployment to handle all the dependencies in addition to itself.</p>
+<h4 class="is-collected" data-originalid="amp-file-format"><a class="is-hidden" data-header="H4" id="amp-file-format"></a>AMP file format<a class="button" href="#amp-file-format"></a></h4>
+<p>The AMP file has a specific directory layout that contains the files that make up the extension. In addition it contains
+special files such as <code>module-context.xml</code>, <code>module.properties</code> and <code>file-mapping.properties</code> that control the behavior of the AMP.</p>
+<h5 class="is-collected" data-originalid="amp-file-structure"><a class="is-hidden" data-header="H5" id="amp-file-structure"></a>AMP file structure<a class="button" href="#amp-file-structure"></a></h5>
+<p>The module package format is a compressed zip file. The AMP file has the following structure:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">/
+|_ /config
+       |_ /alfresco
+                |
+                |_ /extension
+                       |_ /templates
+                              |_ /webscripts
+                |              
+                |_ /web-extension
+                       |_ /templates
+                              |_ /webscripts
+                |
+                |_ /module
+                       |_ /&lt;module_id&gt;
+                              |_ module-context.xml
+|_ /lib
+|_ /licenses
+|_ /web
+       |
+       |_ /jsp
+       |_ /css
+       |_ /images
+       |_ /scripts
+|_ module.properties
+|_ file-mapping.properties
+</code></pre>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>File or Dir</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>module</td>
+<td>The module directory contains a directory using the module’s ID. This ID provides a module namespace and should be unique. The convention is to use a reverse domain name (with underscore as the separator).</td>
+</tr>
+<tr>
+<td>module.properties</td>
+<td><em>Required</em>. This file stores module related properties such as the module’s ID, version, title and description. Module dependencies and required Content Services version can also be set in this file. This file is located in the root of the AMP structure.</td>
+</tr>
+<tr>
+<td>module-context.xml</td>
+<td><em>Required</em>. This is a Spring bean configuration file. All beans specified within this file will get initialized when Content Services starts and loads the module. Beans that import content or initialize the module would be referenced here. Other required context files would be imported from this file too. This file is located in the directory <code>config/alfresco/module/&lt;module_id&gt;/</code>.</td>
+</tr>
+<tr>
+<td>file-mapping.properties</td>
+<td>This file is used when your module does not conform to the standard directory structure. The mapping file maps a directory in the module to a directory in the exploded web application directory. the property <code>include.default</code> (which is true by default) specifies whether the default mappings should be applied. You can apply the defaults and then apply your own specific mappings. If you set <code>include.default</code> to false, you will need to provide all the necessary mappings for your module. This file is located in the root of the module directory structure.</td>
+</tr>
+<tr>
+<td>config</td>
+<td>This directory will be mapped into the <code>/WEB-INF/classes</code> directory in the WAR file. Generally your Spring and UI config will reside in the standard package structure within this directory.<br/><br/>Resources that are used by your extension, such as XML import files or ACPs can also reside in here, as it can often be convenient to place such things on the classpath for loading from Spring.<br/><br/>As a module developer, you will be required to provide a <code>module-context.xml</code> (and optionally a <code>module-disable-context.xml</code> and <code>module-uninstall-context.xml</code>) in the <code>alfresco.module.&lt;moduleId&gt;</code> package. These will reside in the <code>/config</code> directory.<br/><br/>You should place server-side webscripts here. AMP to war file mappings are:<br/><br/><code>config/alfresco/templates/webscripts</code> to <code>$CATALINA_HOME/webapps/alfresco/WEB-INF/classes/alfresco/templates/webscripts</code><br/><br/><code>config/alfresco/extension/templates/webscripts</code> to <code>$CATALINA_HOME/webapps/alfresco/WEB-INF/classes/alfresco/extension/templates/webscripts</code><br/><br/>To be more specific <code>/config/alfresco</code> locates to <code>$CATALINA_HOME/webapps/alfresco/WEB-INF/classes/alfresco/</code></td>
+</tr>
+<tr>
+<td>lib</td>
+<td>This directory will be mapped into <code>/WEB-INF/lib</code>. It should contain any JAR files that relate to your module.</td>
+</tr>
+<tr>
+<td>licenses</td>
+<td>If your module includes any third-party JARs that require the inclusion of licenses that are not currently included in the standard repository WAR, then these should be placed here.</td>
+</tr>
+<tr>
+<td>/web/jsp</td>
+<td>This directory should contain any custom or modified JSP’s that relate to your module. The contents are mapped into the <code>/jsp</code> directory in the WAR file.</td>
+</tr>
+<tr>
+<td>/web/css</td>
+<td>This directory should contain any CSS files that relate to your module. The contents are mapped into the <code>/css</code> directory in the WAR file.</td>
+</tr>
+<tr>
+<td>/web/images</td>
+<td>Any images that relate to your module should be placed here. The contents are mapped into the <code>/images</code> directory in the WAR file.</td>
+</tr>
+<tr>
+<td>/web/scripts</td>
+<td>JavaScript files that are used by the user interface should be placed here. The contents are mapped into the <code>/scripts</code> directory in the WAR file.<br/><br/>Any folder structures found in any of these directories are mapped, as they are found, into the destination folders in the WAR.<br/><br/>If a file already exists it is overridden in the WAR. When this happens a recoverable backup is saved by the Module Management Tool (MMT).</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="is-collected" data-originalid="defaultamp2warmap"><a class="is-hidden" data-header="H4" id="defaultamp2warmap"></a>AMP to WAR mapping<a class="button" href="#defaultamp2warmap"></a></h4>
+<p>When an AMP file is to be deployed it is applied to the target WAR file using the Module Management Tool. This is a
+convenient way of applying a number of files to a variety of directories within the target WAR’s exploded directory
+structure. When the AMP is applied, the default mappings can be applied to map from the module directory structure to
+the exploded WAR directory structure. Custom mappings can also be applied.</p>
+<p>By default the module directories, and their sub-directories, are mapped into the target WAR file using the
+Module Management Tool (MMT), as indicated in the following table. Any of the specified directories can be empty or
+missing if not required by the module.</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Description</th>
+<th>AMP to WAR file mapping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/config</td>
+<td>Typically contains Spring configuration and UI configuration. Files are organized in a directory structure that reflects the Java package structure of the application. XML import files or ACPs can also be conveniently located here. Any content that needs to be on the Tomcat classpath can be located here.<br/><br/>Modules also require a <code>module-context.xml</code> file, which is a Spring configuration file. This is located in the directory <code>alfresco_module_&lt;moduleId&gt;</code>.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/classes</code></td>
+</tr>
+<tr>
+<td>/config/alfresco/extension/templates/webscripts</td>
+<td>Server-side repository-tier web scripts can be located here.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/classes/alfresco/extension/templates/webscripts</code></td>
+</tr>
+<tr>
+<td>/config/alfresco/web-extension/templates/webscripts</td>
+<td>Server-side web-tier web scripts can be located here.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/classes/alfresco/web-extension/templates/webscripts</code></td>
+</tr>
+<tr>
+<td>/lib</td>
+<td>Any JAR files required by the module are located here.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/lib</code></td>
+</tr>
+<tr>
+<td>/licenses</td>
+<td>If the module requires any third party JARs that specify certain licenses, then those licenses can be located here.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/licenses</code></td>
+</tr>
+<tr>
+<td>/web/jsp</td>
+<td>This directory should contain any custom or modified JSPs that are required by the module.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/jsp</code></td>
+</tr>
+<tr>
+<td>/web/css</td>
+<td>This directory should contain any CSS style sheets required by the module.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/css</code></td>
+</tr>
+<tr>
+<td>/web/images</td>
+<td>This directory contains any images required by the module.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/images</code></td>
+</tr>
+<tr>
+<td>/web/scripts</td>
+<td>Client-side JavaScript files are located here.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/scripts</code></td>
+</tr>
+<tr>
+<td>module.properties</td>
+<td>The module.properties file is required to be present in the AMP file. It contains metadata about the module, most importantly the <code>id</code> and <code>version</code> of the module that the AMP file contains.</td>
+<td><code>./tomcat/webapps/&lt;target_webapp&gt;/WEB-INF/classes/alfresco/module/module_id/module.properties</code></td>
+</tr>
+<tr>
+<td>file-mapping.properties</td>
+<td>It is possible to customize the way the AMP file contents is mapped into the target WAR file by the MMT. This is achieved with the file-mapping.properties file. If this file is not present then the default mapping will be used.</td>
+<td>Not mapped - drives the mapping process.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="is-collected" data-originalid="customizing-the-amp-to-war-mapping"><a class="is-hidden" data-header="H4" id="customizing-the-amp-to-war-mapping"></a>Customizing the AMP to WAR mapping<a class="button" href="#customizing-the-amp-to-war-mapping"></a></h4>
+<p>A custom mapping from the AMP directory structure to the WAR file is sometimes useful, for example if you wish to use a
+non-standard module directory structure, or if you wish to map files into non-default locations in the target WAR.
+This custom mapping is achieved through use of the <code>file-mapping.properties</code> file.</p>
+<p>The <a href="#defaultamp2warmap">default mappings</a> are applied if the <code>file-mapping.properties</code> file
+is not provided.</p>
+<p>This file has the same format as a standard Java properties file. The <strong>key</strong> is the directory (with a leading <code>/</code>) in
+the source AMP file, and the <strong>value</strong> is the directory (also with a leading <code>/</code>) in the target WAR file. The contents
+of each mapped path will be recursively copied into the target WAR when the MMT applies the AMP.</p>
+<p>It is possible to control whether the default mappings are applied or not using the <code>include.default</code> property.
+The property is set to <code>true</code> by default. If it is set to <code>false</code> then the default mappings will not be applied.
+As custom mappings always take precedence over the default mappings it is possible to load the defaults and then
+override them on an individual basis.</p>
+<p>If the source directory does not exist in the AMP file, then the mapping will be ignored; however, the destination
+directory in the target WAR file must exist or a runtime exception will be raised when the MMT attempts to install the AMP.</p>
+<p>An example follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext"># Custom AMP to WAR location mappings
+
+#
+# The following property can be used to include the standard set of mappings.
+# The contents of this file will override any defaults.  The default is
+# 'true', i.e. the default mappings will be augmented or modified by values in
+# this file.
+#
+include.default=false
+
+#
+# Custom mappings.  If 'include.default' is false, then this is the complete set.
+#
+/WEB-INF=/WEB-INF
+/web=/        
+</code></pre>
+<h4 class="is-collected" data-originalid="project-layout"><a class="is-hidden" data-header="H4" id="project-layout"></a>Project layout<a class="button" href="#project-layout"></a></h4>
+<p>When developing a module it is recommended that code is structured in a consistent format to comply with AMP file requirements.</p>
+<p>When developing your module you will need to organize your source code. It is recommended that your project be laid out as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">\
+|-- source
+   |   
+   |-- java
+      |
+      |-- &lt;module package structure starts here&gt;
+   |
+   |-- web
+      |
+      |-- css
+      |
+      |-- images
+      |
+      |-- jsp 
+      |
+      |-- scripts
+|
+|-- config
+   |
+   |-- &lt;resource package structure starts here&gt;
+|
+|-- lib
+|
+|-- build
+   |
+   |-- dist
+|
+|-- project-build.xml
+</code></pre>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>source/java</td>
+<td>This contains the Java source for your Content Services module. The package structure can be anything suitable. Many of the Content Services written modules have the package structure <code>org_alfresco_module_&lt;module_id&gt;</code>, where <code>module_id</code> is the ID of the module.<br/><br/>This code will need to be built into a JAR and placed in the final AMP file.</td>
+</tr>
+<tr>
+<td>source/web</td>
+<td>This contains any web UI resources split into the various folders outlined previously, including JSP pages, images, CSS, and scripts.</td>
+</tr>
+<tr>
+<td>build</td>
+<td>The class files that implement the module are built into this directory, with any resulting JARs and the AMP file itself being built to the build/dist folder.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Note:</strong> If you are using the Alfresco SDK, then the correct directory structure will be created automatically for you.</p>
+</blockquote>
+<h4 class="is-collected" data-originalid="log4jpropsfile"><a class="is-hidden" data-header="H4" id="log4jpropsfile"></a>log4j.properties file<a class="button" href="#log4jpropsfile"></a></h4>
+<p>Each module can have its own Apache Log4j properties file.</p>
+<p>Each module can have its own <code>log4j.properties</code> file, which is placed in the same directory as the <code>module.properties</code> file.
+The collection of <code>log4j.properties</code> files within all modules installed into the <code>alfresco.war</code> act collectively to
+augment/override the global <code>WEB-INF/classes/log4j.properties</code> file.</p>
+<p>You can control the logging levels of classes within your module without having to modify the main <code>log4j.properties</code> file;
+this also allows the logging configuration of a module to be handled cleanly by the Module Management Tool.</p>
+<p>Given that <code>{module.id}</code> denotes the value of <code>module.id</code> set in <code>module.properties</code>, your <code>log4j.properties</code> file should
+be put in the following position within the source code directory structure of your module:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">config/alfresco/module/{module.id}/log4j.properties
+</code></pre>
+<p>At deployment time, this file will be copied to:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">WEB-INF/classes/alfresco/module/{module.id}/log4j.properties
+</code></pre>
+<p>For example, if <code>module.id=sample</code>, then in the module’s source tree you’ll have:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">config/alfresco/module/sample/log4j.properties
+</code></pre>
+<p>On the servlet container, your module’s <code>log4j.properties</code> file will be deployed to:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">WEB-INF/classes/alfresco/module/sample/log4j.properties
+</code></pre>
+<p>If you wish to configure Log4j properties in the extensions that aren’t packaged as AMP modules (i.e. as JAR modules),
+you can create <code>log4j.properties</code> file of the form: <code>{name}-log4j.properties</code> and place it within the <code>alfresco/extension</code>
+directory on the server’s classpath. These properties override the module <code>log4.properties</code> files. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">WEB-INF/classes/alfresco/extension/SIMPLE_EXAMPLE-log4j.properties
+</code></pre>
+<p>Finally, developers might also wish to maintain a <code>dev-log4j.properties</code> file outside of the webapp. This allows for
+changing Log4j settings without touching the “shipping product”, or any of a customer’s local settings. Your optional
+<code>dev-log4j.properties</code> file should be in the <code>alfresco/extension</code> directory within the server’s classpath, and outside
+the webapp itself (so you don’t accidentally delete it).</p>
+<p>The <code>dev-log4j.properties</code> file augments/overrides all others. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">$TOMCAT_HOME/shared/classes/alfresco/extension/dev-log4j.properties
+</code></pre>
+<h5 class="is-collected" data-originalid="best-log4j-configuration-practices"><a class="is-hidden" data-header="H5" id="best-log4j-configuration-practices"></a>Best Log4j Configuration Practices<a class="button" href="#best-log4j-configuration-practices"></a></h5>
+<p>Local customizations/licenses are kept outside of the webapp. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">$TOMCAT_HOME/shared/classes/alfresco/extension/...-log4j.properties
+</code></pre>
+<p>Shipping config files should be located within the webapp. For example:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">WEB-INF/classes/alfresco/extension/...-log4j.properties
+</code></pre>
+<p>A <code>dev-log4j.properties</code> file should never be used in an ongoing during production, nor packaged as a part of any product.</p>
+<h5 class="is-collected" data-originalid="advanced-log4jproperties-configuration"><a class="is-hidden" data-header="H5" id="advanced-log4jproperties-configuration"></a>Advanced log4j.properties Configuration<a class="button" href="#advanced-log4jproperties-configuration"></a></h5>
+<p>In the unlikely event that you need to configure the set directories Content Services uses to find
+module-specific <code>log4j.properties</code> files, look at <code>WEB-INF/classes/alfresco/core-services-context.xml</code> and find a
+bean definition fragment that looks something like:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"overriding_log4j_properties"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">list</span>&gt;</span>
+      <span class="hljs-comment">&lt;!-- <span class="hljs-doctag">NOTE:</span> value entries are listed from lowest precedence to highest.  --&gt;</span>
+      
+      <span class="hljs-comment">&lt;!--  Installed  AMP modules  --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath*:alfresco/module/*/log4j.properties<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      
+      <span class="hljs-comment">&lt;!--  Other installed extensions  --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath*:alfresco/extension/*-log4j.properties<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+      
+      <span class="hljs-comment">&lt;!--  private developer overrides --&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>classpath*:alfresco/extension/dev-log4j.properties<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">list</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+</code></pre>
+<p>You can add additional path expressions here; for more information on the <code>classpath*:</code> notation used here, see
+Spring’s <code>PathMatchingResourcePatternResolver</code> documentation. Generally this file will not need to be changed.</p>
+<h4 class="is-collected" data-originalid="using-the-module-management-tool-mmt"><a class="is-hidden" data-header="H4" id="using-the-module-management-tool-mmt"></a>Using the Module Management Tool (MMT)<a class="button" href="#using-the-module-management-tool-mmt"></a></h4>
+<p>The Module Management Tool (MMT) helps install and manage modules packaged as an AMP (Alfresco Module Package) files.
+These AMP files are applied to a target WAR file, for example, <code>alfresco.war</code> or <code>share.war</code>.</p>
+<p>The MMT supports the following: installation of AMP files including upgrades to later versions, uninstallation of
+installed modules, and listing of currently installed modules.</p>
+<p>Modules are packaged and installed as AMP files. An AMP file relates to a specific module and version. During the
+installation of an AMP file the module and version are taken into consideration.</p>
+<p>The MMT program, <code>alfresco-mmt.jar</code>, is available in the bin directory.</p>
+<h5 class="is-collected" data-originalid="running-the-mmt"><a class="is-hidden" data-header="H5" id="running-the-mmt"></a>Running the MMT<a class="button" href="#running-the-mmt"></a></h5>
+<p>Run the following command:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">java -jar alfresco-mmt.jar [args]
+</code></pre>
+<p>It is compatible with WAR files v 2.0 and above.</p>
+<p>Note that in some cases you must run <code>$ALF_HOME/scripts/setenv.sh</code> before this command, and to set <code>$ALF_HOME</code> and
+<code>$CATALINA_HOME</code> (as used in <code>$ALF_HOME/bin/apply_amps.sh</code>) is also recommended. <code>$ALF_HOME</code> is the installation directory.
+<code>$CATALINA_HOME</code> is the Tomcat installation directory.</p>
+<p><strong>MMT Commands</strong></p>
+<p>The MMT has a number of commands. Details of these are outlined as follows:</p>
+<ul>
+<li>
+<p><strong>install</strong></p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  usage: install &lt;AMPFileLocation&gt; &lt;WARFileLocation&gt; [options]
+        
+  valid options:
+          
+      -verbose   : <span class="hljs-built_in">enable</span> verbose output
+      -directory : indicates that the amp file location specified is a directory.
+        All amp files found <span class="hljs-keyword">in</span> the directory and its sub directories are installed.
+      -force     : forces installation of AMP regardless of currently installed module version
+      -preview   : previews installation of AMP without modifying WAR file
+      -nobackup  : indicates that no backup should be made of the WAR
+</code></pre>
+<p>This installs the files found in the AMP file into the <code>alfresco.war</code>, updating it if an older version is already installed. If the module represented by the AMP is already installed and the installing AMP is of a higher release version, then the files relating to the older version will be removed from the WAR and replaced with the newer files.</p>
+<p>It is the responsibility of the module developer to provide the appropriate module components to bootstrap or patch any data as required when updated WAR is run.</p>
+<p>If the installing module version is less than or equal to the version already installed in the WAR then installation will be aborted unless the <code>-force</code> option is specified. In this case the installing AMP will always replace the currently installed version. This option is especially useful when developing an AMP.</p>
+<p>Before an AMP is installed into a WAR a copy of the original WAR is taken and placed in the same directory. Specifying the <code>-nobackup</code> option prevents this from occurring.</p>
+<p>Example:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  java -jar alfresco-mmt-2.1.0.jar install /root/alfresco-recordsmanagement-2.1.0.amp /usr/jboss-4.0.3SP1/server/default/deploy/alfresco.war 
+</code></pre>
+</li>
+<li>
+<p><strong>list</strong></p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">   usage: list &lt;warFile&gt;
+</code></pre>
+<p>Lists the details about all the modules currently installed in the WAR file specified. The output is directed to the console.</p>
+</li>
+<li>
+<p><strong>uninstall</strong></p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  usage: uninstall &lt;moduleId&gt; &lt;warFile&gt;      
+</code></pre>
+</li>
+</ul>
+<h5 class="is-collected" data-originalid="best-practices"><a class="is-hidden" data-header="H5" id="best-practices"></a>Best practices<a class="button" href="#best-practices"></a></h5>
+<p>It is good practice to install modules using the <code>-preview</code> option prior to doing the install proper. This reports the
+modifications that will occur on the WAR without making any physical changes. The changes that are of most importance to
+note are those that are going to update existing files.</p>
+<p>As a general rule it is considered bad practice to overwrite an existing file in the WAR, however it is sometimes necessary.
+The MMT makes a backup copy of the updated file and stores it in the WAR. When an update of the module occurs and the
+old files are removed, this backup will be restored prior to the installation of the new files. Problems can occur if
+multiple installed modules modify the same existing file. In these cases a manual restore might be necessary if recovery
+to an existing state is required.</p>
+<blockquote>
+<p><strong>Note:</strong> Note that some application servers, such as Tomcat, are sometimes ineffective at cleaning up their temporary working files, and this can interfere with successful installation of an AMP file. To remedy this situation, it is recommended to clean out these directories while Tomcat is shut down, using the <code>clean_tomcat.sh</code> script in bin.</p>
+</blockquote>
+<h3 class="is-collected" data-originalid="simplemodule"><a class="is-hidden" data-header="H3" id="simplemodule"></a>Simple Module (JAR)<a class="button" href="#simplemodule"></a></h3>
+<p>Platform and Share extensions are most suitably packaged in the Simple Module format. This module type uses the standard
+JAR file format. A Simple Module contains, in addition to the files that comprise the extension, at least a <code>module.properties</code>
+file to identify the extension as a module.</p>
+<blockquote>
+<p><strong>Note:</strong> This is the preferred package format if the extension does not require any dependencies on third-party libraries to be contained within the extension.</p>
+</blockquote>
+<p>The main advantage of this format over the AMP format is that it does not require the modification of the standard WAR
+files, and so makes troubleshooting and support much easier.</p>
+<p>Simple Modules are located in the modules/platform or modules/share folder of your Content Services installation,
+depending on whether they are an extension for Platform or Share respectively.</p>
+<p>When Content Services starts up it will check the directories modules/platform and modules/share in the root of
+the installation directory for any modules it may find. Modules found will be loaded, their dependencies on Platform and
+Share versions checked as required, and dependent module versions also checked. If everything is not as required then
+Platform or Share will fail to start.</p>
+<p>As a minimum the Simple Module will contain a <a href="#module-properties-file">module.properties</a> file,
+but may also contain a <a href="#module-context-file">module-context.xml</a> file, if the extension has Spring beans.</p>
+<p>In the Simple Module the module.properties file and <code>module-context.xml</code> file should be located in the directory
+<code>extension_root/alfresco/module/module_name</code>. Where extension_root is the root directory of the extension, and <code>module_name</code>
+is the name of the module.</p>
+<p>Any web resources the extension might have would go in the directory <code>extension_root/META-INF/resources/module_name</code>.</p>
+<blockquote>
+<p><strong>Important:</strong> Although the web resources could go directly into the resources directory, it is <strong>best practice</strong> to use a further subdirectory based on the module name, as this means that when there are multiple modules, their web resources will not conflict with each other.</p>
+</blockquote>
+<p>You can examine the layout of a sample Simple Module on <a href="https://github.com/Alfresco/alfresco-sdk-samples/tree/master/samples/alfresco-simple-module">GitHub</a>.</p>
+<p>As a Simple Module uses the standard JAR file format, it can be deployed via a Maven repository. You can add a dependency
+on the module in the <code>pom.xml</code> file for your project:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.alfresco.tuturials<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>simple-module<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0.0.SNAPSHOT<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+</code></pre>
+<p>There are some important points to know when using Simple Modules:</p>
+<ol>
+<li>When creating Share extensions you should specify the new <code>module.share.version.min</code> and <code>module.share.version.max</code> properties (in the <code>module.properties</code> file for the module). These specify the minimum and maximum versions of Share required by the module. If these properties are not satisfied, Share will fail to start. Legacy extensions that instead specify <code>module.repo.version.min</code> and <code>module.repo.version.max</code> would have those values compared with the Share version. Note that from version 5.1 and above it is possible for the Platform and Share to have different version numbers, so Share extensions should ideally use the specific <code>module.share.version.min</code> and <code>module.share.version.max</code> properties.</li>
+<li>The <code>module.properties</code> file can contain <code>module.depends.(id_of_module)</code> to specify the presence and version of a required module. Note that for Share extensions only the presence of a module can be checked for, so version information (if supplied) will be ignored. This is a small limitation for Share modules that will be removed in the future.</li>
+<li>Note that when MMT applies AMPs to WARS it is essentially an “install time” check. If the operation fails at that time this can be remedied and the AMP reapplied. With Simple Modules however, checks are made at run (load) time, that is, as Content Services starts up. This means that if any version checks or module presence checks fail, Platform or Share will fail to start.</li>
+</ol>
+<h5 class="is-collected" data-originalid="simple-jar-modules-vs-amps"><a class="is-hidden" data-header="H5" id="simple-jar-modules-vs-amps"></a>Simple JAR modules vs AMPs<a class="button" href="#simple-jar-modules-vs-amps"></a></h5>
+<p>Simple JAR Modules have some advantages over AMPs:</p>
+<ul>
+<li>They can be easily installed and uninstalled</li>
+<li>They don’t accidentally overwrite files from the product or other extensions</li>
+<li>Maven likes and knows about JARs</li>
+<li>Development Environments knows about JARs</li>
+<li>Developers knows about JARs</li>
+</ul>
+<p>Working with JARs would have the following benefits for developers:</p>
+<ul>
+<li>It is easy to get going with the customization, project can be generated from archetype</li>
+<li>Less error prone implementation than managing AMPs</li>
+<li>When controlling the project template we can also promote best practices for how to structure JAR Module extensions.</li>
+<li>Customizations (JARs) can depend on other customizations (JARs)</li>
+<li>Build is faster than with AMPs</li>
+</ul>
+</article></body></html>

@@ -1,0 +1,117 @@
+<html><head><title>
+      Alfresco Docs - Site Presets Extension Point
+    </title></head><body><article>
+<p>A site preset contains the initial configuration for a Share site, such as the site Dashboard layout.</p>
+<p>Architecture Information: <a href="/content-services/6.0/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>When you access a site the Dashboard layout, with the dashlets in different columns, is determined by the Site Preset 
+that has been set for the site type. It looks something like this for the <code>Collaboration</code> site type:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">presets</span>&gt;</span>
+          <span class="hljs-comment">&lt;!-- Well known preset used to generate the default Collaboration Site dashboard --&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">preset</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"site-dashboard"</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">components</span>&gt;</span>         
+                  <span class="hljs-comment">&lt;!-- title --&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>title<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>site/${siteid}/dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/title/collaboration-title<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+                  <span class="hljs-comment">&lt;!-- navigation --&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>navigation<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>site/${siteid}/dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/navigation/collaboration-navigation<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+                  <span class="hljs-comment">&lt;!-- dashboard components --&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>component-1-1<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>site/${siteid}/dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/dashlets/colleagues<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">height</span>&gt;</span>504<span class="hljs-tag">&lt;/<span class="hljs-name">height</span>&gt;</span>
+                      <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>component-2-1<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>site/${siteid}/dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/dashlets/docsummary<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">component</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>page<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">region-id</span>&gt;</span>component-2-2<span class="hljs-tag">&lt;/<span class="hljs-name">region-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">source-id</span>&gt;</span>site/${siteid}/dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">source-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/components/dashlets/activityfeed<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">component</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">components</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">pages</span>&gt;</span>
+                  <span class="hljs-tag">&lt;<span class="hljs-name">page</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"site/${siteid}/dashboard"</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Collaboration Site Dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">title-id</span>&gt;</span>page.siteDashboard.title<span class="hljs-tag">&lt;/<span class="hljs-name">title-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Collaboration site's dashboard page<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">description-id</span>&gt;</span>page.siteDashboard.description<span class="hljs-tag">&lt;/<span class="hljs-name">description-id</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">template-instance</span>&gt;</span>dashboard-2-columns-wide-right<span class="hljs-tag">&lt;/<span class="hljs-name">template-instance</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+                      <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+                          <span class="hljs-tag">&lt;<span class="hljs-name">sitePages</span>&gt;</span>[{"pageId":"documentlibrary"}]<span class="hljs-tag">&lt;/<span class="hljs-name">sitePages</span>&gt;</span>
+                      <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+                  <span class="hljs-tag">&lt;/<span class="hljs-name">page</span>&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">pages</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">preset</span>&gt;</span>
+          ...    
+</code></pre>
+<p>Here is some Surf component configuration again. If you are not up to speed on Surf and the Share architecture, then 
+read the <a href="/content-services/6.0/develop/software-architecture/#surf-framework">Share architecture section</a>. 
+The first two <code>component</code> definitions sets the title and navigation bar for the site. The rest of the component 
+definitions sets the different dashlets that should be displayed on the Dashboard. The last <code>pages</code> section is used to 
+include the Dashboard page with layout and the different site pages.</p>
+<p>This site preset looks like this:</p>
+<p></p>
+<p>The default preset configuration for Share is specified in the <code>tomcat/webapps/share/WEB-INF/classes/alfresco/site-data/presets/presets.xml</code> file.</p>
+<p>When a new custom page has been added to Share it is not automatically visible in the navigation bar after a site has 
+bee created. To have a custom page be part of every new site that is created you can override the site preset for the site type.</p>
+<p>Here is an example of how to add a custom page to a site:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">preset</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"site-dashboard"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">components</span>&gt;</span>         
+    ...
+    <span class="hljs-tag">&lt;/<span class="hljs-name">components</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">pages</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">page</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"site/${siteid}/dashboard"</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Collaboration Site Dashboard<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">title-id</span>&gt;</span>page.siteDashboard.title<span class="hljs-tag">&lt;/<span class="hljs-name">title-id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Collaboration site's dashboard page<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">description-id</span>&gt;</span>page.siteDashboard.description<span class="hljs-tag">&lt;/<span class="hljs-name">description-id</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">template-instance</span>&gt;</span>dashboard-2-columns-wide-right<span class="hljs-tag">&lt;/<span class="hljs-name">template-instance</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">sitePages</span>&gt;</span>[{"pageId":"documentlibrary"},{"pageId":"helloworld"}]<span class="hljs-tag">&lt;/<span class="hljs-name">sitePages</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">page</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">pages</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">preset</span>&gt;</span>
+</code></pre>
+<p>In this case we have added a custom page called <code>helloworld</code> to the site, and this page will be directly accessible from inside the site.</p>
+<blockquote>
+<p><strong>Note:</strong> When you have set up a site preset, or a user preset, and it has been used by a site or a user. Then those site presets are stored in the database for the site and user. So you cannot change by redefining <code>presets.xml</code>.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-data/presets/presets.xml</code> (Untouched by re-deployments and upgrades)</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/presets/presets.xml</code></li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/6.0/tutorial/share/pages/#customizewscontroller">Adding a new Preset</a> - this tutorial is not really about site presets, but it starts off by setting up a new user preset.</li>
+</ul>
+<h2 class="is-collected" data-originalid="alfresco-developer-blogs"><a class="is-hidden" data-header="H2" id="alfresco-developer-blogs"></a>Alfresco Developer Blogs<a class="button" href="#alfresco-developer-blogs"></a></h2>
+<ul>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/create-and-edit-site-dialog-customization-with-aikau/ba-p/292994" target="_blank">Create and Edit Site Dialog</a></li>
+</ul>
+</article></body></html>

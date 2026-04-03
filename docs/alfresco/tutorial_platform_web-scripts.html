@@ -1,0 +1,2497 @@
+<html><head><title>
+      Alfresco Docs - Repository Web Scripts Tutorials
+    </title></head><body><article>
+<p>Use these hands-on tutorials to help get you up and running with repository web scripts as quickly as possible.</p>
+<p>These tutorials assume you have Content Services installed locally at <code>http://localhost:8080</code>. If this is not 
+the case you will need to amend the URLs used in the tutorials accordingly.</p>
+<p>See also <a href="/content-services/5.2/develop/repo-ext-points/web-scripts/">Repo Web Script</a> extension point.</p>
+<h2 class="is-collected" data-originalid="listing-pre-built-web-scripts"><a class="is-hidden" data-header="H2" id="listing-pre-built-web-scripts"></a>Listing pre-built web scripts<a class="button" href="#listing-pre-built-web-scripts"></a></h2>
+<p>There are many pre-built web scripts provided out-of-the-box available for reuse. Before developing a new web script, 
+always check to see if one already exists that supports your requirements or is near enough to save you time.</p>
+<p>The Web Script Framework keeps an index of all web scripts registered in the Content Services application server, 
+which makes it easy to establish what is already available. It is not unusual for hundreds of web scripts to be registered. 
+To ease navigation the index organizes web scripts by:</p>
+<ul>
+<li>URI</li>
+<li>Web script package</li>
+<li>Web script family</li>
+</ul>
+<p>A web script package is a collection of related web scripts, such as those for integrating with Microsoft Office or 
+those providing the CMIS AtomPub binding.</p>
+<p>A web script family identifies web scripts of a similar kind, such as portlets and Share dashlets. Think of families as 
+a way of tagging or categorizing web scripts.</p>
+<p>To display an HTML page of the index:</p>
+<ol>
+<li>
+<p>Type the URI <code>http://localhost:8080/alfresco/service/index</code>.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+<p>The Web Scripts Home page displays.</p>
+<p></p>
+<p>The index contains an entry for each registered web script and provides several ways to navigate through them.</p>
+<p>Each web script displays a full description including its URI(s) for invocation.</p>
+</li>
+<li>
+<p>Drill down into the implementation of the web script to see its descriptor, controller script, and response template components.</p>
+<p>This can be very useful as a learning resource or as the basis for a copy/paste approach to creating new web scripts.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="invoking-a-web-script-using-curl"><a class="is-hidden" data-header="H2" id="invoking-a-web-script-using-curl"></a>Invoking a web script using cURL<a class="button" href="#invoking-a-web-script-using-curl"></a></h2>
+<p>When exploring or developing web scripts, a web browser can be limiting as a client. For example, it cannot perform any 
+HTTP method other than GET without coding. You can use an alternative client called cURL, a command line tool that 
+supports common protocols such as FTP and HTTP. cURL is a valuable web script debugging and testing tool.</p>
+<p>This task describes how to invoke a web script using <a href="https://curl.se/" target="_blank">cURL</a>.</p>
+<ol>
+<li>
+<p>Install cURL.</p>
+<p>If using Linux or Mac OS X, you can install cURL through apt-get or Macports. If running Microsoft Windows, you can install cURL through Cygwin.</p>
+</li>
+<li>
+<p>Once installed, type the following in the command line to invoke an index of web scripts available:</p>
+<p><code>curl -uadmin:admin "http://localhost:8080/alfresco/service/index"</code></p>
+<p>This tells cURL to invoke the URL defined associated with the index web script, which returns in a categorized list of web scripts being returned.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="helloworldws"><a class="is-hidden" data-header="H2" id="helloworldws"></a>Developing a Hello World web script<a class="button" href="#helloworldws"></a></h2>
+<p>Building a Hello World web script is the best way to gain an understanding of the Web Script Framework. This example is 
+simple enough to build and execute within a few minutes.</p>
+<p>The Hello World web script consists of one web script description document and one FreeMarker response template, both 
+created by using Alfresco Share.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share.</p>
+<ol>
+<li>
+<p>Type <code>http://localhost:8080/share</code> in the web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click the <strong>Repository</strong> link on the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions</strong>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Create a web script description document for the Hello World example.</p>
+<ol>
+<li>
+<p>Click the Create menu item, and select <strong>XML</strong> to create a new XML file.</p>
+</li>
+<li>
+<p>Enter <code>hello.get.desc.xml</code> as the web script name in the <strong>Name</strong> field.</p>
+</li>
+<li>
+<p>Enter the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Hello<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Polite greeting<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/hello<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>Click Web Scripts Extensions folder again.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Create a web script response template to render the Hello World greeting.</p>
+<ol>
+<li>
+<p>In the Create menu, create a Plain Text file.</p>
+</li>
+<li>
+<p>Enter <code>hello.get.html.ftl</code> as the template name in the <strong>Name</strong> field.</p>
+</li>
+<li>
+<p>Type <code>Hello World</code> in the Enter Content box.</p>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Register the Hello World web script with Content Services.</p>
+<ol>
+<li>
+<p>Open a new browser tab.</p>
+</li>
+<li>
+<p>In the new tab, type <code>http://localhost:8080/alfresco/service/index</code>.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click <strong>Refresh Web Scripts</strong>.</p>
+</li>
+</ol>
+<p>A message indicates there is one additional web script.</p>
+</li>
+<li>
+<p>Type <code>http://localhost:8080/alfresco/service/hello</code> in the web browser to test the new web script.</p>
+<p>A Hello World message is displayed, indicating your web script is working.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="locating-the-hello-world-example"><a class="is-hidden" data-header="H3" id="locating-the-hello-world-example"></a>Locating the Hello World example<a class="button" href="#locating-the-hello-world-example"></a></h3>
+<p>One of the most useful uses of the index is to determine if a web script actually exists. To walk through this process, 
+you can locate the newly created Hello World example.</p>
+<p>To locate the Hello World sample web script, navigate to the Web Scripts Home page (<code>http://localhost:8080/alfresco/service/index</code>). 
+If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+<p>When invoking a web script URI, the Web Script Framework might respond with a Not Found error. This can be due to an 
+incorrectly formed URI or because the web script is not registered at all. To determine which, navigate the index to 
+see if the Web Script Framework knows of it.</p>
+<blockquote>
+<p><strong>Note:</strong> Notice that the web script index URI starts with <code>/alfresco/service</code>. This is correct: the web script index is itself just another web script. The index is a series of web scripts each providing a different navigation of the index at the following URIs:</p>
+<ul>
+<li>http://localhost:8080/alfresco/service/index/uri/</li>
+<li>http://localhost:8080/alfresco/service/index/package/</li>
+</ul>
+</blockquote>
+<ol>
+<li>
+<p>On the Web Scripts Home page, select the <strong>Browse by Web Script URI</strong> link.</p>
+</li>
+<li>
+<p>Use the web browser search feature to locate <code>/hello</code> within the page.</p>
+</li>
+<li>
+<p>Once found, click the <code>/hello</code> link to display the full description of the Hello World web script.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="how-hello-world-works"><a class="is-hidden" data-header="H3" id="how-hello-world-works"></a>How Hello World works<a class="button" href="#how-hello-world-works"></a></h3>
+<p>After creating the sample Hello World web script you typed the URL in the web browser to test it. This caused the 
+Web Script Framework to kick into action. It is triggered whenever a URL starting with <code>/alfresco/service</code> is invoked.</p>
+<p>First, the Web Script Framework determines which web script to invoke by matching the remainder of the URL and the 
+HTTP method of the HTTP request (in this case, a GET request from the web browser) to the appropriate registered web script 
+descriptor, if one matches. The Hello World web script is matched to the URL <code>/hello</code> as defined by its web script descriptor 
+file named <code>hello.get.desc.xml</code>.</p>
+<p>Having found a web script, the Web Script Framework executes it by first invoking its controller script, if one exists, 
+and then invoking its response template to render an HTTP response. The simple Hello World example does not consist of a 
+controller script and does not define a default kind of response to render, so the Web Script Framework assumes an HTML 
+response is to be rendered and locates the FreeMarker template named <code>hello.get.html.ftl</code>. The template renders an HTML 
+response back to the web browser, which in turn displays Hello World.</p>
+<h2 class="is-collected" data-originalid="creating-a-hello-user-web-script-with-authentication"><a class="is-hidden" data-header="H2" id="creating-a-hello-user-web-script-with-authentication"></a>Creating a Hello User web script with authentication<a class="button" href="#creating-a-hello-user-web-script-with-authentication"></a></h2>
+<p>To see authentication in action, you can make a slightly more interesting Hello World example named Hello User that 
+requires authenticated access and responds with a personalized greeting.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share.</p>
+<ol>
+<li>
+<p>Type <code>http://localhost:8080/share</code> in the web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions</strong>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Create a web script description document for the Hello User example.</p>
+<ol>
+<li>
+<p>In the Create menu, select <strong>XML</strong>.</p>
+</li>
+<li>
+<p>Enter <code>hellouser.get.desc.xml</code> as the web script name in the Name field.</p>
+</li>
+<li>
+<p>Enter the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Hello User<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Personalized greeting<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/hellouser<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"text/html"</span>&gt;</span>html<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"application/json"</span>&gt;</span>json<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>Click the Web Scripts Extensions directory again to return to the folder.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Create a web script response template to render the Hello User greeting.</p>
+<ol>
+<li>
+<p>In the Create menu, select Plain Text.</p>
+</li>
+<li>
+<p>Enter <code>hellouser.get.html.ftl</code> as the template name in the Name field.</p>
+</li>
+<li>
+<p>Type <code>Hello ${person.properties.userName}</code> in the content box.</p>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>Again, navigate back to the Web Scripts Extensions folder by clicking on it in the breadcrumb trail.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Register the Hello User web script with Content Services.</p>
+<ol>
+<li>
+<p>Open a new browser tab.</p>
+</li>
+<li>
+<p>Type <code>http://localhost:8080/alfresco/service/index</code> in the web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click <strong>Refresh Web Scripts</strong>.</p>
+<p>A message indicates there is one additional web script.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Type <code>http://localhost:8080/alfresco/service/hellouser</code> in the web browser to test the new web script.</p>
+<p>A Hello admin message displays indicating your web script is working.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="returning-a-json-response-format"><a class="is-hidden" data-header="H3" id="returning-a-json-response-format"></a>Returning a JSON response format<a class="button" href="#returning-a-json-response-format"></a></h3>
+<p>While a web script that returns HTML (such as the Hello World sample web script) is fine for rendering a user interface, 
+it is not so good for a data web script that needs to returns a format that is machine-readable, such as JSON. (JSON, 
+short for JavaScript Object Notation, is a lightweight data interchange format, often used for transmitting structured 
+data over a network connection.)</p>
+<p>A web script can offer multiple response formats where each format is supported by its own response template. Clients 
+that invoke the web script either rely on the default response format or can explicitly ask for a specific response format.</p>
+<p>Add another response format to the Hello User web script that returns the greeting in JSON format.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share.</p>
+<ol>
+<li>
+<p>Type <code>http://localhost:8080/share</code> in the web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions</strong>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Create a new web script response template to render the Hello User greeting in JSON.</p>
+<ol>
+<li>
+<p>In the Create menu, select Plain Text.</p>
+</li>
+<li>
+<p>Enter <code>hellouser.get.json.ftl</code> as the template name in the <strong>Name</strong> field.</p>
+</li>
+<li>
+<p>Type the following in the Enter Content box.</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{greeting: <span class="hljs-string">"hello"</span>, user: <span class="hljs-string">"${person.properties.userName}"</span>}
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>
+<p>Navigate back to the Web Scripts Extensions folder by clicking on it in the bread crumb trail.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Re-register the Hello User web script with Content Services.</p>
+<ol>
+<li>
+<p>Open a new browser tab.</p>
+</li>
+<li>
+<p>In the new tab, navigate to <code>http://localhost:8080/alfresco/service/index</code> in the web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+<li>
+<p>Click <strong>Refresh Web Scripts</strong>.</p>
+</li>
+</ol>
+<p>A message indicates there is <em>no</em> additional web script (just a response format has been added).</p>
+</li>
+<li>
+<p>Finally, type the following on the command line to test the web script.</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser.json"</span>
+</code></pre>
+<p>The message <code>{greeting: "hello", user: "admin"}</code> displays indicating your web script is working.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="selecting-a-response-format"><a class="is-hidden" data-header="H3" id="selecting-a-response-format"></a>Selecting a response format<a class="button" href="#selecting-a-response-format"></a></h3>
+<p>There are several ways for a client to explicitly select a response format: URL extension, URL query parameter, and 
+<code>Accept</code> header.</p>
+<p>The URL extension approach simply requires the URL to end with the format of the response to select, such as <code>&lt;webscript url&gt;.&lt;format&gt;</code>.</p>
+<p>Sometimes, a web script URL cannot support the format extension approach as the URL might naturally end with an extension 
+anyway. For example, web script URL paths that refer to folder and file names in the content repository already have the 
+extension inherited from the file name. For these scenarios, it is possible to explicitly select the response format by 
+using the URL query parameter, such as <code>&lt;webscript url&gt;?format=&lt;format&gt;</code>.</p>
+<p>Each format actually maps to a MIME type, which is set on the HTTP response allowing a client to process or render the 
+response appropriately. The Web Script Framework provides a registry of formats where the commonly used MIME types are 
+mapped as follows:</p>
+<ul>
+<li>html =&gt; text/html</li>
+<li>text =&gt; text/plain</li>
+<li>xml =&gt; text/xml</li>
+<li>atom =&gt; application/atom+xml</li>
+<li>rss =&gt; application/rss+xml</li>
+<li>json =&gt; application/json</li>
+</ul>
+<p>Another approach to selecting a response format is to use the HTTP Accept header, as defined by RFC 2616 section 14. 
+A client uses an Accept header to specify a prioritized list of preferred MIME types for the response. When the Web Script 
+Framework accepts an HTTP request with an Accept header, it responds with the response format that most closely matches 
+the highest priority preference.</p>
+<blockquote>
+<p><strong>Note:</strong> RFC 2616 (<a href="https://www.ietf.org/rfc/rfc2616.txt" target="_blank">https://www.ietf.org/rfc/rfc2616.txt</a>) is the specification for the Hypertext Transfer Protocol – HTTP/1.1.</p>
+</blockquote>
+<p>Web browsers typically provide an Accept header on all their HTTP requests, but most HTTP clients offer some way of 
+specifying an <code>Accept</code> header.</p>
+<p>If a client does not explicitly request a specific response format, the web script uses its predefined default response format.</p>
+<p>Refer to the following instructions to explicitly select a response format. Each option uses the Hello User sample web script.</p>
+<p>To use the URL extension approach, type one of the following statements in your command line to explicitly select 
+either HTML or JSON:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser.json"</span>
+</code></pre>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser.html"</span>
+</code></pre>
+<p>To explicitly select the response format for the Hello User web script using the URL query parameter, type one of the 
+following statements in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser?format=json"</span>
+</code></pre>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser?format=html"</span>
+</code></pre>
+<p>To use an Accept header when invoking the Hello User web script to select the response format, type the following in 
+your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin -H <span class="hljs-string">"Accept: text/html"</span> <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser"</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="how-hello-user-works"><a class="is-hidden" data-header="H3" id="how-hello-user-works"></a>How Hello User works<a class="button" href="#how-hello-user-works"></a></h3>
+<p>The sample web script required user level authentication in its <code>hellouser.get.desc.xml</code> descriptor file. This indicated 
+to the Web Script Framework that prior to invoking the web script, a user has to first log in.</p>
+<p>By default, the Web Script Framework initiates the login process through HTTP Basic authentication, which informs the 
+web browser to display a login box for the user to enter their user name and password. Upon successful authentication, 
+which is performed by Content Services, the web script is invoked. Otherwise, the process stops and the 
+invocation of the web script fails.</p>
+<p>Having found the <code>hellouser.get.html.ftl</code> response template, the Web Script Framework renders its result back to the 
+web browser. The template, which is now running as an authenticated user, has access to special Content Services 
+objects. In this case, the template renders the name of the authenticated user through the object <code>${person.properties.userName}</code>.</p>
+<blockquote>
+<p><strong>Note:</strong> HTTP Basic authentication is a method designed to allow a web browser or other client program to provide credentials in the form of a user name and password when making an HTTP request.</p>
+</blockquote>
+<h3 class="is-collected" data-originalid="specifying-user-identity"><a class="is-hidden" data-header="H3" id="specifying-user-identity"></a>Specifying user identity<a class="button" href="#specifying-user-identity"></a></h3>
+<p>There are several options for specifying the user with which to invoke a web script: HTTP Basic authentication, ticket, 
+or as a Guest.</p>
+<p>HTTP Basic authentication allows you to specify your user name and password within an HTTP request. A request to a 
+web script can include the user name and password of the Content Services user to authenticate as, meaning the 
+client does not have to ask for them. The cURL client supports this feature.</p>
+<p>You can specify a ticket instead of an explicit user name and password. A ticket represents a pre-authenticated user 
+who has already performed the login process. Tickets can be programmatically established by using the pre-built Login 
+web script.</p>
+<p>A final option enables you to specify that a web script be executed as the guest user. Guests are not named users, so 
+do not need to log in; however, they might be restricted in what they can see or do in the repository.</p>
+<p>Refer to the following instructions to specify user identity. Each option uses the <a href="#helloworldws">Hello User sample web script</a>.</p>
+<ul>
+<li>
+<p>For <strong>HTTP Basic authentication</strong>, type the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser"</span>
+</code></pre>
+<p>This informs cURL to invoke the URL defined by your Hello User web script as the user admin, which returns Hello admin.</p>
+<p>When comparing this to invoking the Hello User web script through the web browser, you can see that the cURL client did not subsequently ask for the user name and password, whereas the web browser did.</p>
+<blockquote>
+<p><strong>Note:</strong> Upon successful authentication, a client might remember that the current session is authenticated, thus requiring the authentication process to be initiated only once. For example, a user already logged in using the current web browser session won’t be asked to log in again.</p>
+</blockquote>
+</li>
+<li>
+<p>To specify a ticket, type the following in your command line to log in:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  curl <span class="hljs-string">"http://localhost:8080/alfresco/service/api/login?u=admin&amp;pw=admin"</span>
+</code></pre>
+<p>This informs cURL to invoke the URL defined by the Login web script, which returns XML similar to the following:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">  <span class="hljs-meta">&lt;?xml version="1.0" encoding="URF-8"?&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ticket</span>&gt;</span>TICKET_0a748bc2543f2b271dc4cb9955c11a042cad72cd<span class="hljs-tag">&lt;/<span class="hljs-name">ticket</span>&gt;</span>
+</code></pre>
+<ol>
+<li>
+<p>With a ticket established, it is possible to invoke other web scripts with that ticket, indicating to the Web Script Framework to execute the web script as the user represented by the ticket. This is achieved by adding the following URL query parameter to the web script URL: <code>alf_ticket=&lt;ticket&gt;</code></p>
+</li>
+<li>
+<p>To execute the Hello User web script with a ticket, type the following in your command line, substituting the ticket with the value returned from your web script login:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser?alf_ticket=TICKET_0a748bc2543f2b271dc4cb9955c11a042cad72cd"</span>
+</code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>For <strong>Guest invocation</strong>, add the following URL query parameter to the web script URL: <code>guest=true</code></p>
+<p>Remember, guests can only invoke web scripts that require Guest authentication; they cannot invoke User or Admin required web scripts. To invoke the Hello User web script as guest, type the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">  curl <span class="hljs-string">"http://localhost:8080/alfresco/service/hellouser?guest=true"</span>
+</code></pre>
+<p>You might expect this to respond with a polite greeting, but instead you will receive a 401 error message stating that the Hello User web script requires user authentication and a guest has attempted access.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="using-the-json-callback"><a class="is-hidden" data-header="H3" id="using-the-json-callback"></a>Using the JSON callback<a class="button" href="#using-the-json-callback"></a></h3>
+<p>Creating a callback example involves creating an HTML page that invokes the Hello User web script with a callback that 
+displays the JSON response in an alert box.</p>
+<blockquote>
+<p><strong>Note:</strong> For security reasons, this mechanism is disabled by default. To enable it on any web scripts container, set the bean property: <code>allowCallbacks = true</code>. This change can be made in <code>web-scripts-application-context.xml</code>, or more conveniently outside of the <code>alfresco.war</code> file in <code>tomcat/shared/classes/alfresco/extension/custom-web-context.xml</code>.</p>
+</blockquote>
+<ol>
+<li>
+<p>Create a <code>custom-web-context.xml</code> file in the extension directory (<code>tomcat/shared/classes/alfresco/extension</code>).</p>
+</li>
+<li>
+<p>Copy the complete bean <code>bean id="webscripts.container</code> from the <code>web-scripts-application-context.xml</code> file located (v5.1) in the <code>./alfresco/WEB-INF/lib/alfresco-remote-api-5.1.jar/alfresco/web-scripts-application-context.xml</code> into the custom context file.</p>
+</li>
+<li>
+<p>Add the property <code>&lt;property name="allowCallbacks"&gt;</code> to the bean (see example below):</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscripts.container"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"org.alfresco.repo.web.scripts.TenantRepositoryContainer"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"baseAlfrescoRepositoryContainer"</span> <span class="hljs-attr">init-method</span>=<span class="hljs-string">"setup"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"configService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webscripts.config"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"name"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>Repository<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"allowCallbacks"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">value</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">value</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"scriptObjects"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">map</span> <span class="hljs-attr">merge</span>=<span class="hljs-string">"true"</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">entry</span> <span class="hljs-attr">key</span>=<span class="hljs-string">"paging"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">ref</span> <span class="hljs-attr">bean</span>=<span class="hljs-string">"webscripts.js.paging"</span>/&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">entry</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">map</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">property</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"webScriptsRegistryCache"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webScriptsRegistryCache"</span>/&gt;</span>
+    <span class="hljs-comment">&lt;!-- Use the time-limited transaction helper to keep request times to an acceptable duration --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"transactionService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"transactionService"</span> /&gt;</span>
+    <span class="hljs-comment">&lt;!-- The transaction helper used to generate error responses must be unlimited --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"fallbackTransactionHelper"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"retryingTransactionHelper"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"authorityService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"AuthorityService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"repository"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"repositoryHelper"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"repositoryImageResolver"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webscripts.repo.imageresolver"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"templateProcessorRegistry"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webscripts.repo.registry.templateprocessor"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"scriptProcessorRegistry"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"webscripts.repo.registry.scriptprocessor"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"descriptorService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"DescriptorService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"tenantAdminService"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"tenantAdminService"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"encryptTempFiles"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${webscripts.encryptTempFiles}"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"tempDirectoryName"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${webscripts.tempDirectoryName}"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"memoryThreshold"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${webscripts.memoryThreshold}"</span>/&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"maxContentSize"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"${webscripts.setMaxContentSize}"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Restart application server.</p>
+</li>
+<li>
+<p>Create the HTML page.</p>
+<ol>
+<li>
+<p>Create a file named <code>callback.html</code> on your machine’s local file system.</p>
+</li>
+<li>
+<p>Edit the file and add the following HTML:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="javascript">
+        <span class="hljs-comment">// callback function to display greeting</span>
+        <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">showGreeting</span>(<span class="hljs-params">res</span>) </span>{alert(res.greeting + <span class="hljs-string">' '</span> + res.user);}
+        <span class="hljs-comment">// invoke web script hello user web script</span>
+        <span class="hljs-keyword">var</span> script = <span class="hljs-built_in">document</span>.createElement(<span class="hljs-string">'SCRIPT'</span>);
+        script.type = <span class="hljs-string">'text/javascript'</span>;
+        script.src = <span class="hljs-string">'http://localhost:8080/alfresco/s/hellouser.json?alf_callback=showGreeting'</span>;
+        <span class="hljs-built_in">document</span>.body.appendChild(script);
+        </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+        
+        
+</code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>Test the callback.</p>
+<ol>
+<li>
+<p>Open the file <code>callback.html</code> file in your web browser.</p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+</ol>
+<p>An alert box displaying the message hello admin indicates your callback is working.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="understanding-how-the-json-callback-works"><a class="is-hidden" data-header="H3" id="understanding-how-the-json-callback-works"></a>Understanding how the JSON callback works<a class="button" href="#understanding-how-the-json-callback-works"></a></h3>
+<p>The easiest way to understand the callback example is to invoke the Hello User web script directly and interrogate the response.</p>
+<p>Type the following in the command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/s/hellouser.json?alf_callback=showGreeting"</span>
+</code></pre>
+<p>This mimics the web script invocation made in the <code>callback.html</code> file.</p>
+<p>The response is:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">showGreeting({<span class="hljs-attr">greeting</span>: <span class="hljs-string">"hello"</span>, <span class="hljs-attr">user</span>: <span class="hljs-string">"admin"</span>})
+</code></pre>
+<p>This is simply the vanilla Hello User web script response passed as an argument to the function named <code>showGreeting</code> as 
+defined by the <code>alf_callback</code> query parameter. The full response is treated as JavaScript by the web browser, which executes it.</p>
+<h2 class="is-collected" data-originalid="processing-complex-http-requests"><a class="is-hidden" data-header="H2" id="processing-complex-http-requests"></a>Processing complex HTTP requests<a class="button" href="#processing-complex-http-requests"></a></h2>
+<p>Content negotiation makes it possible to serve different versions of a document at a given URI so that a client can 
+specify which version best fits its capabilities. For example, a web browser can specify which type of image is preferred, 
+such as GIF or PNG, for display purposes.</p>
+<p>A client uses an Accept header to specify a prioritized list of preferred MIME types for the response. When the 
+Web Script Framework receives an HTTP request with an Accept header, it responds with the web script response format 
+that most closely matches the highest-priority MIME type preference.</p>
+<p>By default, content negotiation is disabled; however, each web script can enable content negotiation by declaring its 
+requirements in its descriptor document. This involves mapping an incoming Accept header MIME type preference to one of 
+its response formats.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions</strong>.</p>
+</li>
+<li>
+<p>Create a folder to represent the top-level package structure (skip this step if the <strong>org</strong> space already exists):</p>
+<ol>
+<li>In the Create menu, select <strong>Create Folder</strong>.</li>
+<li>Enter the name for the folder in the Name field: <code>org</code></li>
+<li>Click <strong>Save</strong>.</li>
+<li>Navigate to the freshly created org folder.</li>
+</ol>
+</li>
+<li>
+<p>Create a sub-package (skip this step if the <strong>example</strong> space already exists):</p>
+<ol>
+<li>In the Create menu, select <strong>Create Folder</strong>.</li>
+<li>Enter the name for the folder in the Name field: <code>example</code></li>
+<li>Click Save.</li>
+<li>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</li>
+</ol>
+</li>
+<li>
+<p>Create a web script description document for your content negotiation sample:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field as: <code>negotiate.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Negotiation Sample<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Response format driven by content negotiation<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/negotiate<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"text/html"</span>&gt;</span>html<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"application/json"</span>&gt;</span>json<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create an HTML response template for your content negotiation sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>negotiate.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>HTML response.<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder</li>
+</ol>
+</li>
+<li>
+<p>Create a JSON response template for your content negotiation sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>negotiate.get.json.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{<span class="hljs-attr">"response"</span>: <span class="hljs-string">"json"</span>}
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+</ol>
+</li>
+<li>
+<p>Register the web script with Content Services.</p>
+<ol>
+<li>Open a new tab in the web browser.</li>
+<li>In the new tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>. (The number of web scripts will increase.)</li>
+</ol>
+<p>Content negotiation is declared by listing the mappings between an incoming preferred MIME type and a web script response format. In your sample, the HTML and JSON response formats are mapped to the <code>text/html</code> and application/json MIME types, respectively:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"text/html"</span>&gt;</span>html<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">negotiate</span> <span class="hljs-attr">accept</span>=<span class="hljs-string">"application/json"</span>&gt;</span>json<span class="hljs-tag">&lt;/<span class="hljs-name">negotiate</span>&gt;</span>
+...
+</code></pre>
+</li>
+<li>
+<p>Type the following in your command line to test that your sample web script responds appropriately to content negotiation by explicitly requesting JSON:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -H <span class="hljs-string">"Accept: application/json"</span> <span class="hljs-string">"http://localhost:8080/alfresco/service/negotiate"</span>
+</code></pre>
+<p>The response is:</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{<span class="hljs-attr">"response"</span>: <span class="hljs-string">"json"</span>}
+</code></pre>
+</li>
+<li>
+<p>Type the following in your command line to test that the best response format is chosen:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -H <span class="hljs-string">"Accept: text/xml,text/*"</span> <span class="hljs-string">"http://localhost:8080/alfresco/service/negotiate"</span>
+</code></pre>
+<p>This time the response is:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>HTML response.<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+</ol>
+<p>Your sample web script does not provide an XML response format so cannot respond to the preferred <code>text/xml</code> MIME type; 
+however, it can respond with the HTML response format that matches the second preference of <code>text/*</code>.</p>
+<h2 class="is-collected" data-originalid="configuring-a-web-script"><a class="is-hidden" data-header="H2" id="configuring-a-web-script"></a>Configuring a web script<a class="button" href="#configuring-a-web-script"></a></h2>
+<p>When developing a web script, you can implement capabilities that provide flexibility in how they behave. The 
+Web Script Framework supports this by allowing each web script to carry a configuration file, which the web script can 
+interrogate to alter its behavior.</p>
+<p>This task demonstrates how to create a web script whose response is driven by a configuration file.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click on the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for your configuration sample:</p>
+<ol>
+<li>In the Create menu, select XML.</li>
+<li>Enter the name for the web script in the <strong>Name</strong> field as: <code>configuration.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Configuration Sample<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Response driven from configuration<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/config<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Create</strong>.</p>
+</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a configuration file for your configuration sample:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name in the <strong>Name</strong> field: <code>configuration.get.config.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">greeting</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">text</span>&gt;</span>Hello<span class="hljs-tag">&lt;/<span class="hljs-name">text</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">repeat</span>&gt;</span>3<span class="hljs-tag">&lt;/<span class="hljs-name">repeat</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">greeting</span>&gt;</span>        
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a controller script for your configuration sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the <strong>Name</strong> field: <code>configuration.get.js</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">var</span> greeting = <span class="hljs-keyword">new</span> XML(config.script); 
+model.repeat = <span class="hljs-built_in">parseInt</span>(greeting.repeat);
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a response template for your configuration sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the <strong>Name</strong> field, such as: <code>configuration.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">1..repeat</span> <span class="hljs-attr">as</span> <span class="hljs-attr">i</span>&gt;</span>
+    ${config.script.greeting.text}
+<span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the web script with Content Services.</p>
+<ol>
+<li>In a web browser, create a new tab.</li>
+<li>In the newly created tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>. The number of web scripts available will increment.</li>
+</ol>
+<p>The configuration file name <code>configuration.get.config.xml</code> adheres to the naming convention defined by the Web Script Framework. Configuration file names are structured as: <code>&lt;web script id&gt;.&lt;http method&gt;.config.xml</code>.</p>
+<p>The <code>&lt;web script id&gt;</code> identifies the web script and must be the same as the web script ID defined in the file name of the associated web script description document. The <code>&lt;http method&gt;</code> specifies which HTTP method initiates the web script and must be the same as the associated web script description document.</p>
+<p>Finally, all configuration file names must end with <code>.config.xml</code>, which indicates to the Web Script Framework that the file is a configuration file.</p>
+<p>Configuration is expressed as any valid XML. In your sample, you specify the greeting text to render and the number of times to repeat the greeting. Controller scripts access the configuration XML through the root object named <code>config.script</code>. Additionally, E4X, a JavaScript XML API, is used to traverse the XML structure and extract values.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+var greeting = <span class="hljs-keyword">new</span> XML(config.script); 
+model.repeat = greeting.repeat; 
+... 
+</code></pre>
+<p>Your sample extracts the number of times to repeat the greeting from the configuration XML and places the value into the Web script model with the name <code>repeat</code>.</p>
+</li>
+<li>
+<p>Test your configuration sample by typing the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin <span class="hljs-string">"http://localhost:8080/alfresco/service/config"</span>
+</code></pre>
+<p>The response is:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Hello 
+Hello 
+Hello
+</code></pre>
+</li>
+</ol>
+<p>You have altered the configuration by modifying the configuration XML file, or by creating a new configuration file of 
+the same name in a web script location that comes earlier in the Web Script Framework search path.</p>
+<h2 class="is-collected" data-originalid="creating-a-web-script-using-cache-controls"><a class="is-hidden" data-header="H2" id="creating-a-web-script-using-cache-controls"></a>Creating a web script using cache controls<a class="button" href="#creating-a-web-script-using-cache-controls"></a></h2>
+<p>Caching is an important aspect of web scripts and is often required to support high-load applications such as websites 
+backed by Content Services. You should consider caching when developing web scripts.</p>
+<p>This task demonstrates cache controls by creating a sample web script that sets the last modified date.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for your cache sample:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>cache.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Cache example<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Demonstrate cache controls<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/cache<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">cache</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">never</span>&gt;</span>false<span class="hljs-tag">&lt;/<span class="hljs-name">never</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">mustrevalidate</span>/&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">cache</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a controller script for your cache sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>cache.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Cached response
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the web script with Content Services.</p>
+<ol>
+<li>Create a new browser tab.</li>
+<li>In the browser tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>.</li>
+</ol>
+<p>A message indicates there is an additional web script.</p>
+<blockquote>
+<p><strong>Note:</strong> The Web Script Framework does not perform any caching of its own. It ensures correct HTTP headers are transmitted based on the web script cache controls for an external cache to interpret.</p>
+</blockquote>
+</li>
+<li>
+<p>Test your cache sample with cURL by typing the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin -v <span class="hljs-string">"http://localhost:8080/alfresco/service/cache"</span>
+</code></pre>
+<p>The returned response is similar to the following, where the <code>Cache-Control</code> and <code>Last-Modified</code> headers are present:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">* About to connect() to localhost port 8080 (#0)
+* Trying ::1... connected
+* Connected to localhost (::1) port 8080 (#0)
+* Server auth using Basic with user ‘admin’
+&gt; GET /alfresco/service/cache HTTP/1.1
+&gt; Authorization: Basic YWRtaW46YWRtaW4=
+&gt; Host: localhost:8080
+&gt; Accept: */*
+&gt;
+&lt; HTTP/1.1 200 OK
+&lt; Server: Apache-Coyote/1.1
+&lt; Cache-Control: must-revalidate
+&lt; Last-Modified: Tue, 02 Feb 2010 09:07:05 GMT
+&lt; Content-Type: text/html;charset=UTF-8
+&lt; Content-Length: 16
+&lt; Date: Tue, 02 Feb 2010 09:07:05 GMT
+</code></pre>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="processing-multipart-forms"><a class="is-hidden" data-header="H2" id="processing-multipart-forms"></a>Processing multipart forms<a class="button" href="#processing-multipart-forms"></a></h2>
+<p>This task demonstrates how to handle <code>multipart/form-data</code> form submits by creating two web scripts for the 
+following functions:</p>
+<ul>
+<li>Present a form that allows the selection of a file along with title and description</li>
+<li>Upload the selected file into the repository</li>
+</ul>
+<ol>
+<li>
+<p>Log in to Alfresco Share</p>
+<ol>
+<li>Open a web browser and enter the following URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for your form:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>multipart.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>File Upload Sample<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Form to upload file.<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/multipart<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create an HTML response template for your form:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>multipart.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">action</span>=<span class="hljs-string">"${url.service}"</span> <span class="hljs-attr">method</span>=<span class="hljs-string">"post"</span> <span class="hljs-attr">enctype</span>=<span class="hljs-string">"multipart/form-data"</span>&gt;</span>
+      File: <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"file"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"file"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">br</span>&gt;</span>
+      Title: <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"title"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">br</span>&gt;</span>
+      Description: <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"description"</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">br</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"submit"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"submit"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"Upload"</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a web script description document for your upload web script:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name in the Name field: <code>multipart.post.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>File Upload Sample<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Handling of multipart/form-data requests.<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/multipart<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a controller script for your upload web script:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>multipart.post.js</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// extract file attributes</span>
+<span class="hljs-keyword">var</span> title = args.title;
+<span class="hljs-keyword">var</span> description = args.description;
+        
+<span class="hljs-comment">// extract file</span>
+<span class="hljs-keyword">var</span> file = <span class="hljs-literal">null</span>;
+<span class="hljs-keyword">for</span> each (field <span class="hljs-keyword">in</span> formdata.fields)
+{
+  <span class="hljs-keyword">if</span> (field.name == <span class="hljs-string">"file"</span> &amp;&amp; field.isFile)
+  {
+    file = field;
+  }
+}
+        
+<span class="hljs-comment">// ensure file has been uploaded</span>
+<span class="hljs-keyword">if</span> (file.filename == <span class="hljs-string">""</span>)
+{
+  status.code = <span class="hljs-number">400</span>;
+  status.message = <span class="hljs-string">"Uploaded file cannot be located"</span>;
+  status.redirect = <span class="hljs-literal">true</span>;
+}
+<span class="hljs-keyword">else</span>
+{
+  <span class="hljs-comment">// create document in company home from uploaded file</span>
+  upload = companyhome.createFile(file.filename) ;
+  upload.properties.content.guessMimetype(file.filename);
+  upload.properties.content.write(file.content);
+  upload.properties.title = title;
+  upload.properties.description = description;
+  upload.save();
+  <span class="hljs-comment">// setup model for response template</span>
+  model.upload = upload;
+}
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a response template for your upload web script:</p>
+<ol>
+<li>In the Create menu, select <strong>plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>multipart.post.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    Uploaded ${upload.name} of size ${upload.properties.content.size}.
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the web scripts with Alfresco.</p>
+<ol>
+<li>Switch to a new browser tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>.</li>
+</ol>
+<p>A message indicates there are two additional web scripts.</p>
+</li>
+</ol>
+<p>Your sample form consists of only three input fields, where one is of type <code>file</code>. The form posts its content to the 
+action URI as identified by the root object <code>url.service</code>, which for this sample is <code>/multipart</code> and specifies the 
+<code>multipart/form-data</code> content type.</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">... 
+<span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">action</span>=<span class="hljs-string">"${url.service}"</span> <span class="hljs-attr">method</span>=<span class="hljs-string">"post"</span> <span class="hljs-attr">enctype</span>=<span class="hljs-string">"multipart/form-data"</span>&gt;</span> 
+...
+</code></pre>
+<p>Your two web scripts are mapped to the same URI. However, the form is attached to the HTTP GET method and the upload is 
+attached to the HTTP POST method, which allows your form to post to the same URI as the form itself.</p>
+<p>When <code>multipart/form-data</code> is posted to a web script, the Web Script Framework provides a special root object named 
+<code>formdata</code> that allows access to the posted request through a simple API, hiding the complexities of parsing the request 
+directly. The API provides access to each form field, including its name and value. For form fields of type <code>file</code>, 
+the content of the uploaded file is also provided. To simplify even further, all fields other than those of type file 
+are also added to the root objects <code>args</code> and <code>argsM</code>. Your upload web script extracts the form title and description 
+fields from the <code>args</code> root object and locates the uploaded file through the <code>formdata</code> root object.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+var title = args.title;
+<span class="hljs-keyword">var</span> description = args.description;
+<span class="hljs-keyword">var</span> file = <span class="hljs-literal">null</span>;
+<span class="hljs-keyword">for</span> each (field <span class="hljs-keyword">in</span> formdata.fields)
+{
+  <span class="hljs-keyword">if</span> (field.name == <span class="hljs-string">"file"</span> &amp;amp;&amp;amp; field.isFile)
+  {
+    file = field;
+  }
+}
+...
+</code></pre>
+<p>If a file has been uploaded, the upload web script creates a new document within the Alfresco content repository under 
+the <code>Company Home</code> folder. The document is named after the file name of the uploaded file and its content is taken from 
+the file content.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+upload = companyhome.createFile(file.filename) ;
+upload.properties.content.guessMimetype(file.filename);
+upload.properties.content.write(file.content);
+...
+</code></pre>
+<p>The created document is placed into the web script model, allowing the upload response template to render a message 
+confirming the name and size of the uploaded file.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+model.upload = upload;
+...
+</code></pre>
+<h3 class="is-collected" data-originalid="testing-the-upload-web-script"><a class="is-hidden" data-header="H3" id="testing-the-upload-web-script"></a>Testing the upload web script<a class="button" href="#testing-the-upload-web-script"></a></h3>
+<p>This task demonstrates how to test an upload web script.</p>
+<ol>
+<li>
+<p>Launch the upload form:</p>
+<ol>
+<li>Open a web browser and enter the following URL: <code>http://localhost:8080/alfresco/service/multipart</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Fill in the file, title, and description fields of the form.</li>
+<li>Click <strong>Upload</strong>.</li>
+</ol>
+<p>If you see a confirmation message detailing the name and size of the uploaded file, your web script is working.</p>
+</li>
+<li>
+<p>Locate the created document in the repository.</p>
+<ol>
+<li>Open a web browser and enter the following URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click the Repository link in the Share header and locate the document whose name matches the uploaded file name.</li>
+<li>Examine the properties and content of the created document.</li>
+</ol>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="creating-request-processing-web-scripts"><a class="is-hidden" data-header="H2" id="creating-request-processing-web-scripts"></a>Creating request processing web scripts<a class="button" href="#creating-request-processing-web-scripts"></a></h2>
+<p>When performing an HTTP POST to a web script, the posted request body often contains content that needs processing by 
+the web script. To allow access to the request body, the Web Script Framework provides a special root object named 
+<code>requestbody</code> that represents the content of the request. The <code>requestbody</code> is a <code>ScriptContent</code> object allowing access 
+to the request content either as a string or as a content stream.</p>
+<p>This task demonstrates request processing by creating a web script, which simply responds with the content of the HTTP request.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for your request body sample:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>requestbody.post.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Request Body Sample<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Render the request body in the response<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/requestbody<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a controller script for your request body sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>requestbody.post.js</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.requestcontent = requestbody.content;
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create an HTML response template for your request body sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>requestbody.post.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">${requestcontent}
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the web scripts with Content Services.</p>
+<ol>
+<li>In a new web browser tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>.</li>
+</ol>
+<p>A message indicates there is an additional web script.</p>
+<p>Your example consists of just two lines of code. The controller script extracts the request content from the <code>requestbody</code> root object and places it into the Web script model under the name <code>requestcontent</code>. The response template simply outputs the model value into the response.</p>
+</li>
+<li>
+<p>Test this web script with cURL by typing the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin -H <span class="hljs-string">"Content-Type: application/json"</span> --data-binary <span class="hljs-string">"{\"request\":\"body\"}"</span> <span class="hljs-string">"http://localhost:8080/alfresco/service/requestbody"</span>
+</code></pre>
+<p>This posts a request body of <code>{"request": "body"}</code> to your web script, which in turn responds with: <code>{"request": "body"}</code></p>
+</li>
+</ol>
+<p>Often the content posted in a request is structured using data formats such as XML or JSON, which the web script has to 
+parse. Parser code is generally painful to develop, so the Web Script Framework provides a mechanism known as a 
+Format Reader that parses a request of a given MIME type into an object that represents the request content. The object 
+is then supplied to the controller script, which can interrogate the object to extract request content.</p>
+<h3 class="is-collected" data-originalid="extending-the-request-processing-web-script"><a class="is-hidden" data-header="H3" id="extending-the-request-processing-web-script"></a>Extending the request processing web script<a class="button" href="#extending-the-request-processing-web-script"></a></h3>
+<p>You can extend the request processing web script example by adding a new controller script that uses the <code>json</code> root 
+object provided by the Web Script Framework.</p>
+<p>This task demonstrates how to extend the request processing web script.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create an additional controller script for your request body sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name in the Name field: <code>requestbody.post.json.js</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.requestcontent = json.get(<span class="hljs-string">"request"</span>);
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+</ol>
+</li>
+<li>
+<p>Re-register the web script with Content Services.</p>
+<ol>
+<li>In a web browser tab, enter the URL: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>.</li>
+</ol>
+<p>Format Readers are not invoked automatically. You have to ask the Web Script Framework to convert the response and provide the resulting object to the controller script. You can do this by creating a controller script with an alternate naming convention: <code>&lt;web script id&gt;.&lt;httpmethod&gt;.&lt;format&gt;.js</code></p>
+<p>The difference here is that the controller script file name also contains the <code>&lt;format&gt;</code> segment, indicating to the Web Script Framework that requests of the specified format are handled by this controller and require the converted root object.</p>
+<p>In the example, you create a new controller script named requestbody.post.json.js to handle JSON posted requests. This controller now has access to the <code>json</code> root object, as provided by the JSON Format Reader, and can extract values directly from the JSON document.</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+model.requestcontent = json.get(<span class="hljs-string">"request"</span>);
+...
+</code></pre>
+</li>
+<li>
+<p>Test the updated web script with cURL by typing the following in your command line:</p>
+<pre><div class="copy-pane"></div><code class="language-bash hljs">curl -uadmin:admin -H <span class="hljs-string">"Content-Type: application/json"</span> --data-binary
+<span class="hljs-string">"{\"request\": \"body\"}"</span> <span class="hljs-string">"http://localhost:8080/alfresco/service/requestbody"</span>
+</code></pre>
+<p>This posts a request body of <code>{"request": "body"}</code> to your web script, which in turn responds with: <code>body</code></p>
+<p>Instead of echoing the complete request as before, the updated controller script extracts the value named request from the JSON document and places it into the web script model, which in this case is the value <code>body</code>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="creating-a-photo-search-script"><a class="is-hidden" data-header="H2" id="creating-a-photo-search-script"></a>Creating a photo search script<a class="button" href="#creating-a-photo-search-script"></a></h2>
+<p>This tutorial shows you how to develop a script that provides the ability to search a site for photos.</p>
+<p>There are no prerequisites for this tutorial.</p>
+<p>This tutorial takes you through the creation of a simple web script to search a site for photos.</p>
+<ol>
+<li>
+<p>Create the web script description file:In your favorite editor create the file <code>photo-search.get.desc.xml</code> with the following contents:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Photo Search<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Searches the specified site for photos<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/photo-search/{site}?maxResults={maxResults?}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"html"</span>&gt;</span>extension<span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>Save the file in the following directory <code>&lt;installLocation&gt;/tomcat/shared/classes/alfresco/extension/templates/webscripts</code>. You will need to create the <code>templates</code> and <code>webscripts</code> sub-directories as they do not exist by default. You might also need to change this directory path if you are using a Java application server other than Tomcat.</p>
+</li>
+<li>
+<p>In the same directory create the JavaScript controller, <code>photo-search.get.js</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-keyword">const</span> DEFAULT_MAX_RESULTS = <span class="hljs-number">500</span>;
+<span class="hljs-keyword">const</span> SITES_SPACE_QNAME_PATH = <span class="hljs-string">"/app:company_home/st:sites/"</span>;
+    
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">doSearch</span>(<span class="hljs-params">siteId, maxResults</span>)
+</span>{
+    <span class="hljs-keyword">var</span> alfQuery =
+        <span class="hljs-string">'ASPECT:"exif:exif"'</span> +
+        <span class="hljs-string">' AND PATH:"'</span> + SITES_SPACE_QNAME_PATH + <span class="hljs-string">'/cm:'</span> + siteId +
+        <span class="hljs-string">'/cm:documentLibrary//*"'</span> +
+        <span class="hljs-string">' AND NOT TYPE:"{http://www.alfresco.org/model/content/1.0}thumbnail"'</span> +
+        <span class="hljs-string">' AND NOT TYPE:"{http://www.alfresco.org/model/content/1.0}folder"'</span>;
+    
+    <span class="hljs-keyword">var</span> queryDef = {
+        <span class="hljs-attr">query</span>: alfQuery,
+        <span class="hljs-attr">language</span>: <span class="hljs-string">"fts-alfresco"</span>,
+        <span class="hljs-attr">page</span>: {<span class="hljs-attr">maxItems</span>: maxResults},
+        <span class="hljs-attr">templates</span>: []
+    };
+    
+    <span class="hljs-keyword">return</span> search.query(queryDef);
+}
+    
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">main</span>(<span class="hljs-params"></span>)
+</span>{
+    <span class="hljs-keyword">var</span> siteId = url.templateArgs.site;
+    <span class="hljs-keyword">var</span> maxResults = (args.maxResults !== <span class="hljs-literal">null</span>) ? <span class="hljs-built_in">parseInt</span>(args.maxResults) : 
+        DEFAULT_MAX_RESULTS; 
+    
+    <span class="hljs-keyword">var</span> nodes = doSearch(siteId, maxResults);
+    
+    model.nodes = nodes;
+    model.site = siteId;
+}
+    
+main();
+</code></pre>
+</li>
+<li>
+<p>Now create a template file, <code>photo-search.get.html.ftl</code>, in the same directory, to display some information about the photos found:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>List of photos in site: ${site}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">table</span> <span class="hljs-attr">border</span>=<span class="hljs-string">"3"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>File name<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Properties<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>Manufacturer<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>dateTimeOriginal<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">th</span>&gt;</span>focalLength<span class="hljs-tag">&lt;/<span class="hljs-name">th</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
+    
+  <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">manufacturer</span> = <span class="hljs-string">"{http://www.alfresco.org/model/exif/1.0}manufacturer"</span>/&gt;</span>  
+  <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">dateTimeOriginal</span> = <span class="hljs-string">"{http://www.alfresco.org/model/exif/1.0}dateTimeOriginal"</span>/&gt;</span>  
+  <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">focalLength</span> = <span class="hljs-string">"{http://www.alfresco.org/model/exif/1.0}focalLength"</span>/&gt;</span>  
+    
+  <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">nodes</span> <span class="hljs-attr">as</span> <span class="hljs-attr">node</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${node.name}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#assign</span> <span class="hljs-attr">keys</span> = <span class="hljs-string">node.properties?keys/</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">keys</span> <span class="hljs-attr">as</span> <span class="hljs-attr">k</span>&gt;</span>
+          ${k}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+     <span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">node.properties</span>[<span class="hljs-attr">manufacturer</span>]?<span class="hljs-attr">exists</span>&gt;</span>
+          ${node.properties[manufacturer]}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">node.properties</span>[<span class="hljs-attr">dateTimeOriginal</span>]?<span class="hljs-attr">exists</span>&gt;</span>
+          ${node.properties[dateTimeOriginal]?date}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">node.properties</span>[<span class="hljs-attr">focalLength</span>]?<span class="hljs-attr">exists</span>&gt;</span>
+          ${node.properties[focalLength]}
+        <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
+</code></pre>
+<p>This FreeMarker template displays some EXIF information for each photo.</p>
+</li>
+<li>
+<p>Restart Content Services to ensure that the newly created <code>templates/webscripts</code> directory is added to the Tomcat classpath.</p>
+</li>
+<li>
+<p>In Share, create a sample site such as <code>sample-site</code>.</p>
+</li>
+<li>
+<p>Upload a number of different files, including some photos, into your sample site’s document library.</p>
+</li>
+<li>
+<p>Run the script using a URL such as <code>http://localhost:8080/alfresco/service/photo-search/&lt;sample-site&gt;</code>. You can change <code>&lt;sample-site&gt;</code> to be the name of a site you have created.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="developing-a-folder-listing-web-script"><a class="is-hidden" data-header="H2" id="developing-a-folder-listing-web-script"></a>Developing a Folder Listing web script<a class="button" href="#developing-a-folder-listing-web-script"></a></h2>
+<p>This tutorial describes how to create a Folder Listing web script that mimics the behavior of the <code>dir</code> command in 
+Microsoft Windows, or <code>ls</code> in Linux and Mac OS X.</p>
+<p>Given a folder path, the web script lists the contents of that folder in the repository in abbreviated or verbose form 
+depending on a user provided flag.</p>
+<h3 class="is-collected" data-originalid="creating-a-description-document"><a class="is-hidden" data-header="H3" id="creating-a-description-document"></a>Creating a description document<a class="button" href="#creating-a-description-document"></a></h3>
+<p>This task creates a web script description document for a Folder Listing web script.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>
+<p>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></p>
+</li>
+<li>
+<p>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for the Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>dir.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span> 
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Folder Listing Utility<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span> 
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Sample demonstrating the listing of folder contents<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/dir/{folderpath}?verbose={verbose?}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span> 
+  <span class="hljs-tag">&lt;<span class="hljs-name">format</span> <span class="hljs-attr">default</span>=<span class="hljs-string">"html"</span>&gt;</span>extension<span class="hljs-tag">&lt;/<span class="hljs-name">format</span>&gt;</span> 
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span> 
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+</ol>
+<p>You now have a web script package named<code>/org/example</code> where you will place all your component files for the Folder 
+Listing web script. You have already placed the description document there, which is named <code>dir.get.desc.xml</code>.</p>
+<p>Your Folder Listing web script defines the following short name and description:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Folder Listing Utility<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Sample demonstrating the listing of folder contents<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+</code></pre>
+<p>As the Folder Listing web script queries the repository, you must ensure that only authenticated users have access. 
+This means the web script will only return folder contents that the authenticated user has permission to see.</p>
+<p>Your Folder Listing web script defines the following level of authentication: <code>&lt;authentication&gt;user&lt;/authentication&gt;</code></p>
+<h3 class="is-collected" data-originalid="creating-a-controller-script"><a class="is-hidden" data-header="H3" id="creating-a-controller-script"></a>Creating a controller script<a class="button" href="#creating-a-controller-script"></a></h3>
+<p>The description document describes the Folder Listing web script and a JavaScript controller script implements its 
+behavior. The controller establishes the folder to list from the invoked URI and query the repository for that folder 
+ensuring error conditions are catered for.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script controller script for your Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>dir.get.js</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs"><span class="hljs-comment">// extract folder listing arguments from URI</span>
+<span class="hljs-keyword">var</span> verbose = (args.verbose == <span class="hljs-string">"true"</span> ? <span class="hljs-literal">true</span> : <span class="hljs-literal">false</span>);
+<span class="hljs-keyword">var</span> folderpath = url.templateArgs.folderpath;
+        
+<span class="hljs-comment">// search for folder within Alfresco content repository</span>
+<span class="hljs-keyword">var</span> folder = roothome.childByNamePath(folderpath);
+        
+<span class="hljs-comment">// validate that folder has been found</span>
+<span class="hljs-keyword">if</span> (folder == <span class="hljs-literal">undefined</span> || !folder.isContainer) {
+   status.code = <span class="hljs-number">404</span>;
+   status.message = <span class="hljs-string">"Folder "</span> + folderpath + <span class="hljs-string">" not found."</span>;
+   status.redirect = <span class="hljs-literal">true</span>;
+}
+        
+<span class="hljs-comment">// construct model for response template to render</span>
+model.verbose = verbose;
+model.folder = folder; 
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+</ol>
+<p>The component script file name <code>dir.get.js</code> adheres to the naming convention defined by the Web Script Framework.</p>
+<p>Your Folder Listing example now comprises the following two component files:</p>
+<ol>
+<li><code>/org/example/dir.get.desc.xml</code></li>
+<li><code>/org/example/dir.get.js</code></li>
+</ol>
+<p>The Web Script Framework knows that both these files are related to the same web script, as they share web script 
+package, web script ID, and HTTP method.</p>
+<h3 class="is-collected" data-originalid="parsing-the-web-script-uri"><a class="is-hidden" data-header="H3" id="parsing-the-web-script-uri"></a>Parsing the web script URI<a class="button" href="#parsing-the-web-script-uri"></a></h3>
+<p>A web script is invoked when a URI is requested that matches one of the URI templates defined by the web script. The 
+web script might need to access the requested URI to allow it to extract arguments that might have been passed in as 
+URI query parameters or embedded as values in the URI path.</p>
+<p>Your Folder Listing web script defines the following URI template with one URI-path token and one query parameter token: 
+<code>&lt;uri&gt;/dir/{folderpath}?verbose={verbose?}&lt;/uri&gt;</code></p>
+<p>To extract the values provided for the <code>{folderpath}</code> and <code>{verbose}</code> tokens, your Folder Listing controller script uses 
+the following JavaScript:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+var verbose = (args.verbose == <span class="hljs-string">"true"</span> ? <span class="hljs-literal">true</span> : <span class="hljs-literal">false</span>);
+<span class="hljs-keyword">var</span> folderpath
+...
+</code></pre>
+<p>The <code>args</code> root object is a special object provided by the Web Script Framework to all controller scripts. 
+It represents a map of the URI query-parameter values indexed by their name. In this case, the controller script is 
+extracting the <code>verbose</code> query parameter. If the query parameter is not specified on the URI, the returned value is null.</p>
+<p>The <code>url.templateArgs</code> root object is another special object provided by the Web Script Framework. It represents a map 
+of all values provided for tokens in the URI path, indexed by token name. In this case, the controller script is 
+extracting the value for the <code>folderpath</code> token. URI-path values are never null.</p>
+<p>Imagine a client has made the following URI request: <code>/dir/Company%20Home?verbose=true</code></p>
+<p>The resulting value of <code>verbose</code> is true and the value of <code>folderpath</code> is <code>Company Home</code>.</p>
+<h3 class="is-collected" data-originalid="calling-services"><a class="is-hidden" data-header="H3" id="calling-services"></a>Calling services<a class="button" href="#calling-services"></a></h3>
+<p>Controller scripts have access to services provided by Content Services. This allows a web script to query or 
+perform operations against content residing in the repository. Services are exposed as root objects and each service 
+provides its own API to program against.</p>
+<p>Your Folder Listing web script needs to retrieve the folder value provided on the URI, identified by the 
+<code>{folderpath}</code> token:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+var folder = roothome.childByNamePath(folderpath);
+...
+</code></pre>
+<p>The <code>roothome</code> root object is a special object provided by the Web Script Framework, which represents the root folder 
+in the repository. From this object, it is possible to navigate through the content repository folder hierarchy or find 
+sub-folders by name. Your controller script finds a sub-folder using the folder name provided in the URI.</p>
+<p>There are many other root objects available to controller templates.</p>
+<h3 class="is-collected" data-originalid="constructing-the-model"><a class="is-hidden" data-header="H3" id="constructing-the-model"></a>Constructing the model<a class="button" href="#constructing-the-model"></a></h3>
+<p>The controller script creates a model for subsequent rendering by a response template. A model is a map of values 
+indexed by their name, which can be read from and written to by the controller script.</p>
+<p>The Folder Listing web script adds the verbose flag and retrieved folder to the model:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">...
+model.verbose = verbose;
+model.folder = folder;
+...
+</code></pre>
+<p>The <code>model</code> root object is provided to the controller script by the Web Script Framework. All items added to the model 
+are available to the response template.</p>
+<h3 class="is-collected" data-originalid="creating-a-response-template"><a class="is-hidden" data-header="H3" id="creating-a-response-template"></a>Creating a response template<a class="button" href="#creating-a-response-template"></a></h3>
+<p>The final stage of web script execution is to render a response back to the initiating client in an appropriate format 
+based on the client’s preference. A response template written in FreeMarker is responsible for rendering each format 
+provided by the web script.</p>
+<p>The Folder Listing web script provides a response in HTML for rendering to a web browser, and one in JSON for consumption 
+by other clients. The response lists all the documents and folders contained within the folder retrieved by the 
+controller script as specified in the Folder Listing web script URL.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script response template for your Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>dir.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Folder ${folder.displayPath}/${folder.name}<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Alfresco ${server.edition} Edition v${server.version} : dir<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Contents of folder ${folder.displayPath}/${folder.name}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">folder.children</span> <span class="hljs-attr">as</span> <span class="hljs-attr">child</span>&gt;</span>
+       <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">child.isContainer</span>&gt;</span>d<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">verbose</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.properties.modifier}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">child.isDocument</span>&gt;</span>
+                 ${child.properties.content.size}<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.properties.modified?date}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+           <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+           <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.name}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+       <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate to the org/example folder using the breadcrumb trail.</li>
+</ol>
+<p>The component script file name<code>dir.get.html.ftl</code>, adheres to the naming convention defined by the Web Script Framework. All response template file names must end with <code>.ftl</code>. The <code>&lt;web script id&gt;</code> identifies the web script and must be the same as the web script ID defined in the file name of the associated web script description document. The <code>&lt;http method&gt;</code> specifies which HTTP method will initiate the web script and again must be the same as the associated web script description document. The format rendered by the response template is represented by <code>&lt;format&gt;</code>, the Web Script Framework abbreviation for a MIME type.</p>
+</li>
+</ol>
+<p>Your Folder Listing example now has the following three component files:</p>
+<ol>
+<li><code>/org/example/dir.get.desc.xml</code></li>
+<li><code>/org/example/dir.get.js</code></li>
+<li><code>/org/example/dir.get.html.ftl</code></li>
+</ol>
+<p>The Web Script Framework knows that all of these files are related to the same web script as they share web script 
+package, web script ID, and HTTP method.</p>
+<h4 class="is-collected" data-originalid="accessing-the-model"><a class="is-hidden" data-header="H4" id="accessing-the-model"></a>Accessing the model<a class="button" href="#accessing-the-model"></a></h4>
+<p>Response templates have access to the model created by the controller script. Each named value added to the model is 
+accessible as a template root object by its respective model name.</p>
+<p>Your Folder Listing controller script placed two values into the model: one named folder, a folder object, and the 
+other named verbose, a boolean. Your response template uses these two values to drive the rendered output on the response:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+Contents of folder ${folder.displayPath}/${folder.name}
+. . .
+<span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">folder.children</span> <span class="hljs-attr">as</span> <span class="hljs-attr">child</span>&gt;</span>
+. . .
+<span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">verbose</span>&gt;</span>
+. . .
+<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+...
+</code></pre>
+<p>The <code>folder</code> object renders properties of the folder and iterates through its children while the <code>verbose</code> flag 
+determines if extra detail should be output.</p>
+<h4 class="is-collected" data-originalid="accessing-services"><a class="is-hidden" data-header="H4" id="accessing-services"></a>Accessing services<a class="button" href="#accessing-services"></a></h4>
+<p>As well as model root objects, response templates have access to services provided by the Content Services 
+server, allowing a response template to directly query or navigate parts of the repository or access the context within 
+which the web script is executing, such as the currently authenticated user.</p>
+<p>Although response templates can perform their own logic, this should not be encouraged. It is better to implement 
+web script logic in controller scripts, allowing the response template to focus only on rendering the output. 
+This allows the easy creation of multiple response templates, as logic does not have to be duplicated in each. 
+It also means logic is encapsulated in one place, so changes to logic are centralized.</p>
+<p>The Folder Listing web script first renders details about the server:</p>
+<p><code>Alfresco ${server.edition} Edition v${server.version} : dir</code></p>
+<p>The <code>server</code> root object is a special object provided by the Web Script Framework, which represents the server within 
+which the web script is executing. In this case, the response template simply accesses properties of the server.</p>
+<p>There are many other root objects available to response templates.</p>
+<h3 class="is-collected" data-originalid="registering-and-testing-web-scripts"><a class="is-hidden" data-header="H3" id="registering-and-testing-web-scripts"></a>Registering and testing web scripts<a class="button" href="#registering-and-testing-web-scripts"></a></h3>
+<p>The web script index provides some administration of web scripts, in particular, for those developers creating new web scripts.</p>
+<p>With a complete Folder Listing web script implementation, you can register and test your web script.</p>
+<ol>
+<li>
+<p>Register the web script with Content Services:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click <strong>Refresh Web Scripts</strong> on the Web Scripts Home page.</p>
+<p>The Web Script Framework find all web scripts and registers them with Content Services. When there is a problem registering a web script, the index provides a list of web scripts that failed registration along with the reason for the failure.</p>
+</li>
+<li>
+<p>Perform your first test:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/dir/Company%20Home</code></li>
+<li>If you see the contents of the Company Home folder listed, your web script is working.</li>
+</ol>
+</li>
+<li>
+<p>Check the verbose flag:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/dir/Company%20Home?verbose=true</code></li>
+<li>If you see the contents of the Company Home folder listed in verbose form, your web script is working.</li>
+</ol>
+</li>
+<li>
+<p>Check the error handling of a folder that does not exist:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/dir/doesnotexist</code></li>
+<li>If you see an error page detailing a 404 status response, your web script is working.</li>
+</ol>
+<p>When testing status response codes, it is useful to test with the cURL client to access to the status code sent on the HTTP response. For example, to repeat the ‘folder does not exist’ test with cURL, type the following in your command line:</p>
+<p><code>curl -uadmin:admin -v "http://localhost:8080/alfresco/service/dir/doesnotexist"</code></p>
+<p>The returned response is similar to the following where the 404 status code is explicitly logged:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">* About to connect() to localhost port 8080 (#0)
+*   Trying ::1... connected
+* Connected to localhost (::1) port 8080 (#0)
+* Server auth using Basic with user 'admin'
+&gt; GET /alfresco/service/dir/doesnotexist HTTP/1.1
+&gt; Authorization: Basic YWRtaW46YWRtaW4=
+&gt; Host: localhost:8080
+&gt; Accept: */*
+&gt; 
+&lt; HTTP/1.1 404 Not Found
+&lt; Server: Apache-Coyote/1.1
+&lt; Cache-Control: no-cache
+&lt; Pragma: no-cache
+&lt; Content-Type: text/html;charset=UTF-8
+&lt; Content-Length: 1487
+&lt; Date: Tue, 26 Jan 2010 10:28:28 GMT
+</code></pre>
+</li>
+</ol>
+<p>You have registered and tested a web script implementation. Each time a web script component file is modified, you must 
+register the web script again by using the web script index page.</p>
+<h3 class="is-collected" data-originalid="creating-multiple-response-templates"><a class="is-hidden" data-header="H3" id="creating-multiple-response-templates"></a>Creating multiple response templates<a class="button" href="#creating-multiple-response-templates"></a></h3>
+<p>A web script can support multiple response formats to allow it to be used by a variety of clients. For example, it can 
+render an HTML response for human consumption in a web browser, and a JSON response for machine consumption by other clients.</p>
+<p>This task adds support for JSON to the Folder Listing web script, in addition to HTML.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/share/</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click on the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a JSON response template for your Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>dir.get.json.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-json hljs">{ 
+  <span class="hljs-attr">"server"</span> : <span class="hljs-string">"Alfresco ${server.edition} Edition v${server.version}"</span>,
+  <span class="hljs-attr">"folder"</span> :
+  {
+    <span class="hljs-attr">"path"</span> : <span class="hljs-string">"${folder.displayPath}"</span>,
+    <span class="hljs-attr">"name"</span> : <span class="hljs-string">"${folder.name}"</span> 
+  },
+  <span class="hljs-attr">"children"</span> : [
+    &lt;#list folder.children as child&gt;
+    {
+        <span class="hljs-attr">"isfolder"</span> : &lt;#if child.isContainer&gt;<span class="hljs-literal">true</span>&lt;#else&gt;<span class="hljs-literal">false</span>&lt;/#if&gt;,
+        &lt;#if verbose&gt;
+        <span class="hljs-attr">"modifier"</span> : <span class="hljs-string">"${child.properties.modifier}"</span>,
+        <span class="hljs-attr">"size"</span> : &lt;#if child.isDocument&gt;
+          ${child.properties.content.size?c}&lt;#else&gt;<span class="hljs-literal">null</span>&lt;/#if&gt;,
+        <span class="hljs-attr">"modified"</span> : <span class="hljs-string">"${child.properties.modified?date}"</span>,
+        &lt;/#if&gt;
+        <span class="hljs-attr">"name"</span> : <span class="hljs-string">"${child.name}"</span>
+    }&lt;#if child_has_next&gt;,&lt;/#if&gt;
+  &lt;/#list&gt;
+  ]
+}
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the web script again:</p>
+<ol>
+<li>In a new browser tab, enter: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>Click <strong>Refresh Web Scripts</strong>. A message indicates all web scripts have refreshed.</li>
+</ol>
+</li>
+<li>
+<p>Test your response template:</p>
+<ol>
+<li>
+<p>Type the following in your command line:</p>
+<p><code>curl -uadmin:admin "http://localhost:8080/alfresco/service/dir/Company%20Home.json"</code></p>
+</li>
+<li>
+<p>If you see the contents of the Company Home folder, your response template is working.</p>
+</li>
+</ol>
+<p>Each web script supports an unlimited number of response templates; however, there can only be one response template for each format. This is enforced by the naming convention for response templates. Your Folder Listing web script now supports two formats: HTML and JSON.</p>
+</li>
+<li>
+<p>Type the following in your command line to request the contents of a folder that does not exist in JSON format:</p>
+<p><code>curl -uadmin:admin "http://localhost:8080/alfresco/service/dir/doesnotexist.json"</code></p>
+<p>The web script responds with an error response, but in JSON format, as the client requested.</p>
+<blockquote>
+<p><strong>Note:</strong> Whenever you change a web script implementation, including adding and removing response templates, you must re-register the web script by using the web script index.</p>
+</blockquote>
+</li>
+</ol>
+<h4 class="is-collected" data-originalid="adding-a-response-status-code-template"><a class="is-hidden" data-header="H4" id="adding-a-response-status-code-template"></a>Adding a response status code template<a class="button" href="#adding-a-response-status-code-template"></a></h4>
+<p>Response status code templates allow a web script to render a custom response for a given status code. This is useful 
+for providing unique information about a status code or to render a custom human readable interface. Your Folder Listing 
+web script returns a 404 (Not Found) status code if the requested folder to list does not exist in the content repository. 
+By default, the web script responds with a generic response that provides details about the status including its 
+descriptive message. This is useful for diagnosis but might not be consumable by the typical user of the web script. 
+You can add a custom response status code template that renders a human readable message when the folder cannot be found.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click on the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create the response status code template:</p>
+<ol>
+<li>In the Create menu, select <code>Plain Text</code>.</li>
+<li>Enter the name for the web script in the Name field: <code>dir.get.html.404.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Alfresco ${server.edition} Edition v${server.version} : dir<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Folder <span class="hljs-tag">&lt;<span class="hljs-name">b</span>&gt;</span>${url.templateArgs.folderpath}<span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span> not found.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the folder org/example using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Test your response code template:</p>
+<ol>
+<li>
+<p>Type the following in a new browser tab:</p>
+<p><code>http://localhost:8080/alfresco/service/dir/doesnotexist</code></p>
+</li>
+<li>
+<p>If you see the custom message, your response status code template is working.</p>
+</li>
+</ol>
+<p>As with all web script component files, response status code template file names adhere to a naming convention as defined by the Web Script Framework.</p>
+</li>
+</ol>
+<p>Response status code templates have access to the same root objects as normal web script response templates except the 
+default templates <code>&lt;code&gt;.ftl</code> and <code>status.ftl</code> only have access to the root objects <code>url</code>, <code>status</code>, <code>server</code>, and <code>date</code>.</p>
+<p>When developing web scripts, leave the implementation of response status code templates until the end as they are not 
+essential to their execution. You can test without custom response status code templates, as the Web Script Framework 
+will always eventually find the default template <code>status.ftl</code> in the root package.</p>
+<p>As with all other response templates, adding and removing a response status code template requires you to re-register 
+the web script.</p>
+<h3 class="is-collected" data-originalid="debugging-a-controller-script"><a class="is-hidden" data-header="H3" id="debugging-a-controller-script"></a>Debugging a controller script<a class="button" href="#debugging-a-controller-script"></a></h3>
+<p>The Content Services server provides a built-in JavaScript Debugger that can be applied to web scripts. It is 
+a useful tool for diagnosing the cause of issues and for stepping through the controller scripts of others to learn how 
+they have implemented capabilities and used services.</p>
+<p>When developing a web script, you might encounter an issue for which the solution is not obvious. In this case, it is 
+useful to step through the controller script code line by line to pinpoint the cause of the issue.</p>
+<blockquote>
+<p>CAUTION: If you are running Content Services on Microsoft Windows as a Service then the debugger might not display. A work around is to start Content Services from the command line for debugging purposes.</p>
+</blockquote>
+<ol>
+<li>
+<p>Log in:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/index</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Enable the JavaScript Debugger:</p>
+<ol>
+<li>Click <strong>Refresh Web Scripts</strong> on the Web Scripts Home page to ensure the Web Script Framework has cleared its caches.</li>
+<li>Click <strong>List Web Scripts.</strong></li>
+<li>Click <strong>JavaScript Debugger</strong>.</li>
+<li>Click <strong>Enable</strong> to launch the <strong>JavaScript Debugger</strong>in a separate window.</li>
+</ol>
+</li>
+<li>
+<p>Invoke your web script:</p>
+<ol>
+<li>In your browser, enter: <code>http://localhost:8080/alfresco/service/dir/Company%20Home</code></li>
+<li>Log in if required using user name <code>admin</code> and password <code>admin</code>.</li>
+<li>If you see your web script’s controller script inside the JavaScript Debugger window, you are ready to debug.</li>
+</ol>
+</li>
+<li>
+<p>Debug the controller script:</p>
+<ol>
+<li>Click <strong>Step Over</strong> in the JavaScript Debugger to execute the currently highlighted line.</li>
+<li>Interrogate the value of the verbose variable by typing <code>verbose</code> in the Expression window of the JavaScript Debugger.</li>
+<li>Interrogate the value of the <code>{folderpath}</code> token by typing <code>url.templateArgs.folderpath</code> in the Expression window of the JavaScript Debugger.</li>
+</ol>
+</li>
+<li>
+<p>Continue web script execution:</p>
+<ol>
+<li>Click <strong>Go</strong> in the JavaScript Debugger.</li>
+<li>If you see the output of your web script in the web browser, you have successfully used the JavaScript Debugger.</li>
+</ol>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="creating-a-folder-listing-java-backed-web-script"><a class="is-hidden" data-header="H2" id="creating-a-folder-listing-java-backed-web-script"></a>Creating a Folder Listing Java-backed web script<a class="button" href="#creating-a-folder-listing-java-backed-web-script"></a></h2>
+<p>A Folder Listing Java-backed web script mimics the behavior of the <code>dir</code> command in Microsoft Windows, or <code>ls</code> in 
+Linux and Mac OS X.The controller script in this implementation is in Java. The client interacts with it through HTTP 
+requests and responses. In comparison to an implementation with JavaScript, this allows you to build a library of 
+scripted web scripts exposing a well-defined interface and then, over time, replace their implementation with Java, 
+if requirements such as performance become critical. As long as the interface does not change, the user will not notice.</p>
+<h3 class="is-collected" data-originalid="creating-the-scripted-components-of-a-folder-listing-web-script"><a class="is-hidden" data-header="H3" id="creating-the-scripted-components-of-a-folder-listing-web-script"></a>Creating the scripted components of a Folder Listing web script<a class="button" href="#creating-the-scripted-components-of-a-folder-listing-web-script"></a></h3>
+<p>The first task in creating a Folder Listing web script is to create the scripted components.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Click the Repository link in the Share header.</p>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for the Java Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>javadir.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Folder Listing Utility<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Java-backed implementation of listing folder contents
+  <span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/javadir/{folderpath}?verbose={verbose?}<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a web script response template for your Java Folder Listing example:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>javadir.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+ <span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Folder ${folder.displayPath}/${folder.name}<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+ <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Alfresco ${server.edition} Edition v${server.version} : dir<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Contents of folder ${folder.displayPath}/${folder.name}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">table</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#list</span> <span class="hljs-attr">folder.children</span> <span class="hljs-attr">as</span> <span class="hljs-attr">child</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">tr</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">child.isContainer</span>&gt;</span>d<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">verbose</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.properties.modifier}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">#if</span> <span class="hljs-attr">child.isDocument</span>&gt;</span>
+       ${child.properties.content.size}<span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+     <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.properties.modified?date}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#if</span>&gt;</span>
+   <span class="hljs-tag">&lt;<span class="hljs-name">td</span>&gt;</span>${child.name}<span class="hljs-tag">&lt;/<span class="hljs-name">td</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">tr</span>&gt;</span>
+   <span class="hljs-tag">&lt;/<span class="hljs-name">#list</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">table</span>&gt;</span>
+ <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the org/example folder using the breadcrumb trail.</li>
+</ol>
+</li>
+</ol>
+<p>The web script description specifies a URI template containing the tokens <code>{folderpath}</code> and <code>{verbose?}</code>. The 
+<code>folderpath</code> token represents the folder to list and the <code>verbose</code> URI argument specifies whether a verbose listing 
+is required or not. The HTML response template renders the contents of the specified folder, taking into account the 
+<code>verbose</code> flag. It does this by accessing the web script model values named <code>folder</code> and <code>verbose</code>.</p>
+<p>The web script is not yet complete, as it is still missing its controller. The controller must parse the URI to extract 
+the token values, interact with the repository to locate the specified folder, and populate the model for subsequent 
+rendering by the HTML response template.</p>
+<p>It is also possible to create these files as stand-alone files using an external text editor. Once these files are 
+created you could locate them as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">./tomcat/shared/classes/alfresco/extension/templates/webscripts/org/example/javadir.get.desc.xml
+./tomcat/shared/classes/alfresco/extension/templates/webscripts/org/example/javadir.get.html.ftl     
+</code></pre>
+<h3 class="is-collected" data-originalid="developing-a-controller-for-a-folder-listing-java-backed-web-script"><a class="is-hidden" data-header="H3" id="developing-a-controller-for-a-folder-listing-java-backed-web-script"></a>Developing a controller for a Folder Listing Java-backed web script<a class="button" href="#developing-a-controller-for-a-folder-listing-java-backed-web-script"></a></h3>
+<p>To complete the Folder Listing Java-backed web script, you must create its controller. The controller parses the URI to 
+extract the token values, interacts with the repository to locate the specified folder, and populates the model for 
+subsequent rendering by the HTML response template.</p>
+<p>This develops a controller in Java.</p>
+<ol>
+<li>
+<p>Create the Java class for the Folder Listing web script:</p>
+<ol>
+<li>Launch your Java IDE.</li>
+<li>Create a Java package called <code>org.example</code></li>
+<li>Create a Java class called <code>JavaDir</code></li>
+<li>
+<p>Implement the Java class as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">package</span> org.example;
+        
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+        
+<span class="hljs-keyword">import</span> org.alfresco.repo.model.Repository;
+<span class="hljs-keyword">import</span> org.alfresco.service.cmr.repository.NodeRef;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.Cache;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.DeclarativeWebScript;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.Status;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.WebScriptException;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.WebScriptRequest;
+        
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">JavaDir</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span>
+</span>{
+	<span class="hljs-keyword">private</span> Repository repository;
+        
+	<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRepository</span><span class="hljs-params">(Repository repository)</span>
+	</span>{
+		<span class="hljs-keyword">this</span>.repository = repository;
+	}
+        
+	<span class="hljs-function"><span class="hljs-keyword">protected</span> Map&lt;String, Object&gt; <span class="hljs-title">executeImpl</span><span class="hljs-params">(WebScriptRequest req,
+			Status status, Cache cache)</span>
+   			</span>{
+        
+		NodeRef folder;
+        		
+		<span class="hljs-comment">// extract folder listing arguments from URI</span>
+		String verboseArg = req.getParameter(<span class="hljs-string">"verbose"</span>);
+		Boolean verbose = Boolean.parseBoolean(verboseArg);
+        		
+		Map&lt;String, String&gt; templateArgs =
+				req.getServiceMatch().getTemplateVars();
+		String folderPath = templateArgs.get(<span class="hljs-string">"folderpath"</span>);
+        		
+		<span class="hljs-keyword">if</span> (folderPath.equals(<span class="hljs-string">"Company Home"</span>)){
+        			
+			folder = repository.getCompanyHome();	
+        						
+		}
+		<span class="hljs-keyword">else</span> {
+			String nodePath = <span class="hljs-string">"workspace/SpacesStore/"</span> + folderPath;
+			folder = repository.findNodeRef(<span class="hljs-string">"path"</span>, nodePath.split(<span class="hljs-string">"/"</span>));
+		}
+        		
+		<span class="hljs-comment">// validate that folder has been found</span>
+		<span class="hljs-keyword">if</span> (folder == <span class="hljs-keyword">null</span>)
+		{
+			<span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> WebScriptException(Status.STATUS_NOT_FOUND,
+					<span class="hljs-string">"Folder "</span> + folderPath + <span class="hljs-string">" not found"</span>);
+		}
+        
+		<span class="hljs-comment">// construct model for response template to render</span>
+		Map&lt;String, Object&gt; model = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+		model.put(<span class="hljs-string">"verbose"</span>, verbose);
+		model.put(<span class="hljs-string">"folder"</span>, folder);
+		<span class="hljs-keyword">return</span> model;
+  			}
+}
+</code></pre>
+</li>
+<li>
+<p>Compile the Java class.</p>
+<blockquote>
+<p><strong>Note:</strong> You will need to link against the various required classes that are imported, such as <code>DeclarativeWebScript</code>. To do this you will need to import the Alfresco SDK into your IDE workspace, or you can import the various Alfresco projects into your workspace from the source code. You can then configure your project properties to include the required projects and libraries into your Java Build Path. Projects that need to be linked could include <code>Core</code>, <code>Data Model</code>, <code>Deployment</code>, <code>MBean</code>, <code>Remote API</code>, <code>Repository</code>, and <code>Web Framework Commons</code>. Libraries could include the <code>spring-webscripts</code> and <code>spring-webscripts-api</code> JAR files. The projects and libraries you need to include will depend on what your Java-backed web script actually needs to do.</p>
+</blockquote>
+</li>
+<li>Place the compiled Java class into the folder <code>&lt;install_dir&gt;/tomcat/webapps/alfresco/WEB-INF/classes/org/example</code>.</li>
+</ol>
+</li>
+<li>
+<p>Create the Spring Framework configuration for registering your web script Java class:</p>
+<ol>
+<li>Create an XML file called <code>javadir-context.xml</code>.</li>
+<li>
+<p>Register the Java class as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+<span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-meta-keyword">beans</span> <span class="hljs-meta-keyword">PUBLIC</span> <span class="hljs-meta-string">'-//SPRING//DTD BEAN 2.0//EN'</span>
+  <span class="hljs-meta-string">'http://www.springframework.org/dtd/spring-beans-2.0.dtd'</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">beans</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.org.example.javadir.get"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.example.JavaDir"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"repository"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"repositoryHelper"</span>/&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">beans</span>&gt;</span>
+</code></pre>
+</li>
+<li>
+<p>Place the Spring Framework configuration file into the extension classpath of the Content Services server, in this case <code>&lt;install_dir&gt;/tomcat/shared/classes/alfresco/extension/javadir-context.xml</code>.</p>
+<blockquote>
+<p><strong>Important:</strong> When deploying a Java-backed web script to the Content Services server, you must restart the server to fully register the web script.</p>
+</blockquote>
+</li>
+</ol>
+</li>
+<li>
+<p>In Share, create a folder test under the Repository root.</p>
+</li>
+<li>
+<p>Upload some sample content files to the <code>test</code> folder.</p>
+</li>
+<li>
+<p>Test your Java-backed web script by typing the following in a tab of your web browser:</p>
+<p><code>http://localhost:8080/alfresco/service/javadir/Company%20Home/test?verbose=true</code></p>
+<p>If successful, a verbose listing of the contents of the test folder displays.</p>
+</li>
+<li>
+<p>Test your Java-backed web script again by typing the following in your web browser:</p>
+<p><code>http://localhost:8080/alfresco/service/javadir/Company%20Home</code></p>
+<p>If successful, a verbose listing of the contents of the Company Home folder displays. Externally, this Folder Listing web script looks and behaves the same as its scripted web script implementation.</p>
+</li>
+</ol>
+<p>For ease of reference here are the standalone files that were created in this project, along with their locations:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">./tomcat/shared/classes/alfresco/extension/javadir-context.xml
+./tomcat/shared/classes/alfresco/extension/templates/webscripts/org/example/javadir.get.desc.xml
+./tomcat/shared/classes/alfresco/extension/templates/webscripts/org/example/javadir.get.html.ftl
+./tomcat/webapps/alfresco/WEB-INF/classes/org/example/JavaDir.class     
+</code></pre>
+<h3 class="is-collected" data-originalid="parsing-the-uri"><a class="is-hidden" data-header="H3" id="parsing-the-uri"></a>Parsing the URI<a class="button" href="#parsing-the-uri"></a></h3>
+<p>Your Folder Listing web script defines the following URI template with one URI-path token and one query parameter 
+token: <code>&lt;uri&gt;/javadir/{folderpath}?verbose={verbose?}&lt;/uri&gt;</code></p>
+<p>To extract the values provided for the <code>{folderpath}</code> and <code>{verbose}</code> tokens, the following Java code is used:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+String verboseArg = req.getParameter(<span class="hljs-string">"verbose"</span>);
+Boolean verbose = Boolean.parseBoolean(verboseArg);
+Map&lt;String, String&gt; templateArgs = req.getServiceMatch().getTemplateVars();
+String folderPath = templateArgs.get(<span class="hljs-string">"folderpath"</span>);
+...
+</code></pre>
+<p>Access to the request that invoked the web script is through the <code>req</code> parameter of the <code>executeImpl()</code> method. This 
+parameter encapsulates everything about the request, including its URI, query parameters, and header values. In particular, 
+the <code>getParameter()</code> method of the request provides access to query parameters, which your web script uses to retrieve 
+the value of the verbose flag. If the query parameter is not specified on the URI, the returned value is null.</p>
+<p>Access to tokens specified in the URI path is also through the <code>req</code> parameter. A map of all URI-path token values 
+indexed by token name is provided by <code>req.getServiceMatch().getTemplateVars()</code>. Your web script uses this map to 
+retrieve the value of the folderpath token. URI-path token values are never null.</p>
+<p>Imagine a client has made the following URI request: <code>/javadir/Company%20Home?verbose=true</code></p>
+<p>The resulting value of <code>verbose</code> is true and the value of <code>folderpath</code> is <code>Company Home</code>.</p>
+<h3 class="is-collected" data-originalid="calling-services-1"><a class="is-hidden" data-header="H3" id="calling-services-1"></a>Calling services<a class="button" href="#calling-services-1"></a></h3>
+<p>As a Java-backed web script, all services provided by the Content Services server are available for use. Any 
+Java API within the server process, subject to security controls, is accessible.</p>
+<p>Access to services is provided through Dependency Injection (DI); instead of the Java-backed web script locating its 
+dependent services, the dependent services are handed to the web script.</p>
+<p>Content Services uses the Spring Framework for its Dependency Injection capabilities. This means that 
+dependencies are specified in a separate XML configuration file as part of the Java-backed web script registration. 
+For each dependency, the Java-backed web script provides a setter method for accepting a reference to the dependent 
+service. The Spring Framework invokes each of the setter methods with the appropriate configured dependency during the 
+initialization of the Java-backed web script. By the time the web script is executed, all dependent services are 
+available within the <code>executeImpl()</code> method.</p>
+<p>Your Folder Listing web script must locate the folder within the repository, identified by the <code>folderpath</code> token. 
+To accomplish this, the web script injects a Repository service that provides some simple content repository access 
+capabilities.</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">JavaDir</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span>
+</span>{
+  <span class="hljs-keyword">private</span> Repository repository;
+  <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRepository</span><span class="hljs-params">(Repository repository)</span>
+  </span>{
+    <span class="hljs-keyword">this</span>.repository = repository;
+  }
+  <span class="hljs-function"><span class="hljs-keyword">protected</span> Map&lt;String, Object&gt; <span class="hljs-title">executeImpl</span><span class="hljs-params">(WebScriptRequest req,
+    Status status, Cache cache)</span>
+  </span>{
+    ...
+		<span class="hljs-keyword">if</span> (folderPath.equals(<span class="hljs-string">"Company Home"</span>)){		
+			folder = repository.getCompanyHome();	
+		}
+		<span class="hljs-keyword">else</span> {
+			String nodePath = <span class="hljs-string">"workspace/SpacesStore/"</span> + folderPath;
+			folder = repository.findNodeRef(<span class="hljs-string">"path"</span>, nodePath.split(<span class="hljs-string">"/"</span>));
+		}    ...
+   }
+}
+</code></pre>
+<h3 class="is-collected" data-originalid="setting-the-response-status-code"><a class="is-hidden" data-header="H3" id="setting-the-response-status-code"></a>Setting the response status code<a class="button" href="#setting-the-response-status-code"></a></h3>
+<p>A web script uses a response status code to inform the calling client of its execution outcome. In Java, exceptions are 
+often used for this and Java-backed web scripts can follow suit.</p>
+<p>The Folder Listing web script validates that the provided folder path actually exists in the repository using the 
+following code pattern:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+<span class="hljs-keyword">if</span> (folder == <span class="hljs-keyword">null</span>)
+{
+   <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> WebScriptException(Status.STATUS_NOT_FOUND,
+    <span class="hljs-string">"Folder "</span> + folderPath + <span class="hljs-string">" not found"</span>);
+}
+...
+</code></pre>
+<p>The <code>WebScriptException</code> class is a special kind of exception supported by the Web Script Framework, which carries a 
+status code and message. Whenever a web script throws this kind of exception, the Web Script Framework translates it 
+into the equivalent status on the HTTP response. All other exceptions are caught by the Web Script Framework and 
+translated into the 500 status code, which means an internal error occurred. In all cases, the status response template 
+has access to details such as the status code, status message, and exception call stack. Throwing an exception is not 
+always ideal, so the Web Script Framework provides another approach to setting the response status code. The <code>executeImpl()</code> 
+method is passed a Status object, which allows the web script to set the status explicitly.</p>
+<p>Your Folder Listing Web script can implement folder validation using the following alternate code:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+<span class="hljs-keyword">if</span> (folder == <span class="hljs-keyword">null</span>)
+{
+   status.setCode(Status.SC_NOT_FOUND);
+   status.setMessage(<span class="hljs-string">"Folder "</span> + folderPath + <span class="hljs-string">" not found"</span>);
+   status.setRedirect(<span class="hljs-keyword">true</span>);
+   <span class="hljs-keyword">return</span>;
+}
+...
+</code></pre>
+<p>One advantage of setting the status explicitly is that the web script can control whether a status response template is 
+used to render the status through the <code>setRedirect()</code> method. Exceptions can be handled in a similar manner:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+<span class="hljs-keyword">catch</span>(ConstraintException e)
+{
+  status.setCode(Status.SC_FORBIDDEN);
+  status.setMessage(<span class="hljs-string">"Cannot create folder"</span>);
+  status.setException(e);
+  status.setRedirect(<span class="hljs-keyword">true</span>);
+}
+...      
+</code></pre>
+<p>The <code>setException()</code> method allows the web script to associate the status with the caught exception.</p>
+<h3 class="is-collected" data-originalid="constructing-the-model-1"><a class="is-hidden" data-header="H3" id="constructing-the-model-1"></a>Constructing the model<a class="button" href="#constructing-the-model-1"></a></h3>
+<p>The controller creates a model for subsequent rendering by a response template. A model is a map of values indexed by 
+name. In Java, the model is simply returned from the <code>executeImpl()</code> method as a <code>Map</code>.</p>
+<p>The Folder Listing web script constructs a <code>HashMap</code> and places the <code>verbose</code> flag and located <code>folder</code> into it:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+  Map&lt;String, Object&gt; model = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+  model.put(<span class="hljs-string">"verbose"</span>, verbose);
+  model.put(<span class="hljs-string">"folder"</span>, folder);
+  <span class="hljs-keyword">return</span> model;
+...
+</code></pre>
+<p>The model is then subsequently available to response templates, which can use the values to render the output. Values 
+placed into the map by Java are converted to values that the FreeMarker template language can access. For example, 
+your Java Folder Listing web script places a <code>NodeRef</code> into the model under the name <code>folder</code>, which it received from 
+the <code>Repository</code> service. A <code>NodeRef</code> represents a reference to an object residing in the content repository. The 
+Web Script Framework converts <code>NodeRefs</code> into full objects so that FreeMarker templates can easily reference their 
+object properties and methods as demonstrated by your Folder Listing response template:</p>
+<p><code>Contents of folder ${**folder**.displayPath}/${**folder**.name}</code></p>
+<p>A Java-backed web script does not have to create a model. In this case, the <code>executeImpl()</code> method can return null.</p>
+<h3 class="is-collected" data-originalid="registering-a-java-backed-web-script"><a class="is-hidden" data-header="H3" id="registering-a-java-backed-web-script"></a>Registering a Java-backed web script<a class="button" href="#registering-a-java-backed-web-script"></a></h3>
+<p>You must register a Java-backed web script with the Web Script Framework through Spring Framework configuration, which 
+supports the notion of a bean: a declaration of a Java class instance.</p>
+<p>Each Java-backed web script is defined by its own bean declaration. For example, the Java Folder Listing web script is 
+declared as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">beans</span>&gt;</span>
+...
+  <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.org.example.javadir.get"</span>
+   <span class="hljs-attr">class</span>=<span class="hljs-string">"org.example.JavaDir"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>&gt;</span>
+...
+  <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+...
+<span class="hljs-tag">&lt;/<span class="hljs-name">beans</span>&gt;</span>
+</code></pre>
+<p>Spring beans have a unique identifier through their <code>id</code> attribute and construct an instance of the Java class as named 
+through their <code>class</code> attribute. The Web Script Framework uses the following bean <code>id</code> naming convention for locating 
+Java-backed web scripts:</p>
+<p><code>webscript.&lt;web script package&gt;.&lt;web script id&gt;.&lt;http method&gt;</code></p>
+<p>The <code>&lt;web script package&gt;</code>, <code>&lt;web script id&gt;</code>, and <code>&lt;http method&gt;</code> bind the Java class to the associated web script. 
+The <code>class</code> attribute refers to the Java class implementing the Java-backed web script. Finally, all web script bean 
+declarations must have the parent <code>'webscript</code>.</p>
+<p>In this tutorial the bean file was located at:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">./tomcat/shared/classes/alfresco/extension/javadir-context.xml
+</code></pre>
+<h3 class="is-collected" data-originalid="declaring-service-dependencies"><a class="is-hidden" data-header="H3" id="declaring-service-dependencies"></a>Declaring service dependencies<a class="button" href="#declaring-service-dependencies"></a></h3>
+<p>The Spring bean is where service dependencies are declared.</p>
+<p>The Folder Listing web script declares a single dependency on the <code>Repository</code> service as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs">...
+<span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.org.example.javadir.get"</span>
+  <span class="hljs-attr">class</span>=<span class="hljs-string">"org.example.JavaDir"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>&gt;</span>
+** <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"repository"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"repositoryHelper"</span>/&gt;</span>**
+<span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+...    
+
+</code></pre>
+<p>Each dependency is represented by a <code>&lt;property&gt;</code> element whose <code>name</code> attribute identifies the setter method to call 
+and whose <code>ref</code> attribute identifies the service to depend on. The <code>ref</code> value is actually an ID of another bean. 
+All Content Services services are declared as beans, so can be injected in this way. In the example, repository 
+maps to the <code>setRepository()</code> method and <code>repositoryHelper</code> maps to the bean representing the <code>Repository</code> service.</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs">...
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">JavaDir</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span>
+</span>{
+  ...
+  <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> &lt;b&gt;setRepository&lt;/b&gt;(Repository repository)
+  {
+  ...
+  }
+}
+</code></pre>
+<p>Although this example only declares a single dependency, you can declare multiple dependencies. The Spring Framework 
+calls setter methods during the initialization of the Java-backed web script, so all dependencies are resolved by the 
+time the <code>executeImpl()</code> is invoked.</p>
+<h2 class="is-collected" data-originalid="creating-a-new-kind-of-web-script"><a class="is-hidden" data-header="H2" id="creating-a-new-kind-of-web-script"></a>Creating a new kind of web script<a class="button" href="#creating-a-new-kind-of-web-script"></a></h2>
+<p>To extend the capabilities of the Web Script Framework, you can develop a new kind of web script to encapsulate behavior 
+you want to reuse across many scripted web scripts.</p>
+<p>This example encapsulates the logic for finding a node in the content repository given a node path and placing that 
+node into the web script model. Web scripts of this kind only have to declaratively specify the node path in their 
+web script description for the model to automatically populate with the associated node.</p>
+<ol>
+<li>
+<p>Create the Java class for your new web script:</p>
+<ol>
+<li>Launch your Java IDE.</li>
+<li>Create a Java package whose name is: <code>org.example</code></li>
+<li>Create a Java class whose name is: <code>NodeWebScript</code></li>
+<li>
+<p>Implement the Java class as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">package</span> org.example;
+        
+<span class="hljs-keyword">import</span> java.io.Serializable;
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+        
+<span class="hljs-keyword">import</span> org.alfresco.repo.model.Repository;
+<span class="hljs-keyword">import</span> org.alfresco.service.cmr.repository.NodeRef;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.Cache;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.DeclarativeWebScript;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.Status;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.WebScriptException;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.WebScriptRequest;
+        
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NodeWebScript</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">DeclarativeWebScript</span> </span>{
+        
+	<span class="hljs-keyword">private</span> Repository repository;
+        
+	<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">setRepository</span><span class="hljs-params">(Repository repository)</span> </span>{
+		<span class="hljs-keyword">this</span>.repository = repository;
+	}
+        
+	<span class="hljs-function"><span class="hljs-keyword">protected</span> Map&lt;String, Object&gt; <span class="hljs-title">executeImpl</span><span class="hljs-params">(WebScriptRequest req,
+			Status status, Cache cache)</span> </span>{
+        
+		<span class="hljs-comment">// extract node path from description extensions</span>
+		Map&lt;String, Serializable&gt; extensions = getDescription().getExtensions();
+		String path = (String) extensions.get(<span class="hljs-string">"path"</span>);
+        
+		<span class="hljs-comment">// search for folder within Alfresco content repository</span>
+		String nodePath = <span class="hljs-string">"workspace/SpacesStore/"</span> + path;
+		NodeRef node = repository.findNodeRef(<span class="hljs-string">"path"</span>, nodePath.split(<span class="hljs-string">"/"</span>));
+        
+		<span class="hljs-comment">// validate that node has been found</span>
+		<span class="hljs-keyword">if</span> (node == <span class="hljs-keyword">null</span>) {
+			<span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> WebScriptException(Status.STATUS_NOT_FOUND, <span class="hljs-string">"Path "</span>
+					+ path + <span class="hljs-string">" not found"</span>);
+		}
+		<span class="hljs-comment">// construct model for response template to render</span>
+		Map&lt;String, Object&gt; model = <span class="hljs-keyword">new</span> HashMap&lt;String, Object&gt;();
+		model.put(<span class="hljs-string">"node"</span>, node);
+		<span class="hljs-keyword">return</span> model;
+	}
+}
+</code></pre>
+</li>
+<li>Compile the Java class.</li>
+<li>Place the compiled Java class into the folder <code>org/example</code> within the web application classpath of the Content Services server. For example, you can use ./tomcat/webapps/alfresco/WEB-INF/classes/org/example.</li>
+</ol>
+</li>
+<li>
+<p>Create a Java class for extracting the node path configuration for your new kind of web script:</p>
+<ol>
+<li>Create a Java class in the package <code>org.example</code> whose name is: <code>NodeWebScriptExtension</code>.</li>
+<li>
+<p>Implement the Java class as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-java hljs"><span class="hljs-keyword">package</span> org.example;
+        
+<span class="hljs-keyword">import</span> java.io.InputStream;
+<span class="hljs-keyword">import</span> java.io.Serializable;
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> org.dom4j.Document;
+<span class="hljs-keyword">import</span> org.dom4j.DocumentException;
+<span class="hljs-keyword">import</span> org.dom4j.Element;
+<span class="hljs-keyword">import</span> org.dom4j.io.SAXReader;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.DescriptionExtension;
+<span class="hljs-keyword">import</span> org.springframework.extensions.webscripts.WebScriptException;
+        
+<span class="hljs-keyword">public</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NodeWebScriptExtension</span> <span class="hljs-keyword">implements</span> <span class="hljs-title">DescriptionExtension</span>
+</span>{
+	<span class="hljs-function"><span class="hljs-keyword">public</span> Map&lt;String, Serializable&gt; <span class="hljs-title">parseExtensions</span><span class="hljs-params">(String serviceDescPath,
+			InputStream servicedesc)</span>
+			</span>{
+		Map&lt;String, Serializable&gt; extensions =
+				<span class="hljs-keyword">new</span> HashMap&lt;String, Serializable&gt;();
+				SAXReader reader = <span class="hljs-keyword">new</span> SAXReader();
+				<span class="hljs-keyword">try</span>
+				{
+        
+					<span class="hljs-comment">// extract path value from description document</span>
+					Document document = reader.read(servicedesc);
+					Element rootElement = document.getRootElement();
+					Element pathElement = rootElement.element(<span class="hljs-string">"path"</span>);
+					String path = pathElement.getTextTrim();
+					extensions.put(<span class="hljs-string">"path"</span>, path);
+				}
+				<span class="hljs-keyword">catch</span> (DocumentException e)
+				{
+					<span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> WebScriptException(<span class="hljs-string">"Failed to parse"</span>, e);
+				}
+				<span class="hljs-keyword">return</span> extensions;
+			}
+}
+</code></pre>
+</li>
+<li>Compile the Java class.</li>
+<li>Place the compiled Java class into the folder <code>org/example</code> within the web application classpath of the Content Services server. For example, you can use ./tomcat/webapps/alfresco/WEB-INF/classes/org/example.</li>
+</ol>
+</li>
+<li>
+<p>Create the Spring Framework configuration file for registering your new web script.</p>
+<ol>
+<li>Create an XML file whose name is: <code>nodewebscript-context.xml</code></li>
+<li>
+<p>Register the Java classes as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-meta">&lt;?xml version='1.0' encoding='UTF-8'?&gt;</span>
+<span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-meta-keyword">beans</span> <span class="hljs-meta-keyword">PUBLIC</span> <span class="hljs-meta-string">'-//SPRING//DTD BEAN 2.0//EN'</span>
+<span class="hljs-meta-string">'http://www.springframework.org/dtd/spring-beans-2.0.dtd'</span>&gt;</span>
+        
+<span class="hljs-tag">&lt;<span class="hljs-name">beans</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscript.org.example.nodewebscript"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.example.NodeWebScript"</span> <span class="hljs-attr">parent</span>=<span class="hljs-string">"webscript"</span>
+    <span class="hljs-attr">scope</span>=<span class="hljs-string">"prototype"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">property</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"repository"</span> <span class="hljs-attr">ref</span>=<span class="hljs-string">"repositoryHelper"</span>/&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">bean</span>&gt;</span>
+        
+  <span class="hljs-tag">&lt;<span class="hljs-name">bean</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"webscriptdesc.org.example.nodewebscript"</span>
+    <span class="hljs-attr">class</span>=<span class="hljs-string">"org.example.NodeWebScriptExtension"</span>/&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">beans</span>&gt;</span>
+</code></pre>
+</li>
+<li>Place the Spring Framework configuration into the extension classpath of the Content Services server. For example, you can use <code>./tomcat/shared/classes/alfresco/extension</code>.</li>
+</ol>
+</li>
+<li>
+<p>Restart Content Services to fully register the Java-backed web script.</p>
+</li>
+</ol>
+<p>Your example Java class extends <code>DeclarativeWebScript</code> just like other Java-backed web scripts. Its primary purpose is 
+to locate a node in the repository given a node path, which it does using the <code>Repository</code> service. The <code>NodeRef</code> 
+returned from the <code>Repository</code> service is placed into the web script model under the name <code>node</code>.</p>
+<h3 class="is-collected" data-originalid="testing-the-new-kind-of-web-script"><a class="is-hidden" data-header="H3" id="testing-the-new-kind-of-web-script"></a>Testing the new kind of web script<a class="button" href="#testing-the-new-kind-of-web-script"></a></h3>
+<p>When developing a scripted web script, you can specify its kind through its web script description document. If the new 
+kind of web script supports extensions to the web script description document, you must provide those as well. Otherwise, 
+development of the web script is the same as any other web script.</p>
+<p>This example implements a simple web script based on the example <code>NodeWebScript</code> kind, which renders information about 
+the <code>Data Dictionary</code> folder in the repository.</p>
+<ol>
+<li>
+<p>Log in to Alfresco Share:</p>
+<ol>
+<li>Open a web browser and enter the URL: <code>http://localhost:8080/share</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+</ol>
+</li>
+<li>
+<p>Navigate to <strong>Data Dictionary &gt; Web Scripts Extensions &gt; org &gt; example</strong>.</p>
+</li>
+<li>
+<p>Create a web script description document for your Data Dictionary information sample:</p>
+<ol>
+<li>In the Create menu, select <strong>XML</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>info.get.desc.xml</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span> <span class="hljs-attr">kind</span>=<span class="hljs-string">"org.example.nodewebscript"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">shortname</span>&gt;</span>Node Info<span class="hljs-tag">&lt;/<span class="hljs-name">shortname</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">description</span>&gt;</span>Demonstration of Web script Kind<span class="hljs-tag">&lt;/<span class="hljs-name">description</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">url</span>&gt;</span>/info<span class="hljs-tag">&lt;/<span class="hljs-name">url</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">authentication</span>&gt;</span>user<span class="hljs-tag">&lt;/<span class="hljs-name">authentication</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">path</span>&gt;</span>Company Home/Data Dictionary<span class="hljs-tag">&lt;/<span class="hljs-name">path</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the folder org/example using the breadcrumb trail.</li>
+</ol>
+</li>
+<li>
+<p>Create a web script response template for your Data Dictionary information sample:</p>
+<ol>
+<li>In the Create menu, select <strong>Plain Text</strong>.</li>
+<li>Enter the name for the web script in the Name field: <code>info.get.html.ftl</code></li>
+<li>
+<p>Type the following in the content box:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">${node.name} created on ${node.properties.created?date}
+</code></pre>
+</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Navigate back to the <code>org/example</code> folder using the breadcrumbs trail.</li>
+</ol>
+</li>
+<li>
+<p>Register the Data Dictionary Information web script with Content Services:</p>
+<ol>
+<li>Type the following in your web browser, and log in with the user name <code>admin</code> and password <code>admin</code> if requested:<code>http://localhost:8080/alfresco/service/index</code></li>
+<li>Click <strong>Refresh Web Scripts</strong>. A message displays indicating there is one additional web script.</li>
+</ol>
+</li>
+<li>
+<p>Test the web script:</p>
+<ol>
+<li>Open a web browser tab and enter: <code>http://localhost:8080/alfresco/service/info</code></li>
+<li>If prompted, log in with the user name <code>admin</code> and password <code>admin</code>.</li>
+<li>
+<p>Look for a message similar to the following:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">Data Dictionary created on Feb 15, 2013                       
+</code></pre>
+<p>This means your web script is working.</p>
+</li>
+</ol>
+</li>
+</ol>
+<p>The web script kind is specified through the <code>kind</code> attribute of the <code>&lt;webscript&gt;</code> element contained within the 
+web script description document. Its value is the <code>&lt;web script kind id&gt;</code> as defined in the Spring configuration for 
+the new kind of web script.</p>
+<p>In your example, the <code>NodeWebScript</code> kind is selected by specifying its identifier of <code>org.example .nodewebscript</code>:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">webscript</span> **<span class="hljs-attr">kind</span>=<span class="hljs-string">"org.example.nodewebscript"</span>**&gt;</span>
+. . .
+**<span class="hljs-tag">&lt;<span class="hljs-name">path</span>&gt;</span>**Company Home/Data Dictionary<span class="hljs-tag">&lt;/<span class="hljs-name">path</span>&gt;</span>
+. . .
+<span class="hljs-tag">&lt;/<span class="hljs-name">webscript</span>&gt;</span>
+</code></pre>
+<p>As expected by the <code>NodeWebScript</code>, the description document also specifies a path to a node in the repository. In the 
+example, you specify the Data Dictionary folder through the custom <code>&lt;path&gt;</code> element. Your example does not provide a 
+controller script, as the <code>NodeWebScript</code> Java class already encapsulates the behavior of locating a node given a path 
+and populating the web script model. In this case, the located node is placed into the web script model under the 
+name <code>node</code>.</p>
+<p><code>${node.name} created on ${node.properties.created?date}</code></p>
+<p>This means the response template can simply refer to <code>node</code> to render the output.</p>
+</article></body></html>

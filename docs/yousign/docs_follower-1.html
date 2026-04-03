@@ -1,0 +1,32 @@
+<html><head><title>Follower</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Follower</h1></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="what-is-a-follower"></div><div class="heading-text">What is a Follower?</div><a aria-label="Skip link to What is a Follower?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#what-is-a-follower"></a></h1>
+<p>A Follower is a person with no action to take on the signature request (neither a Signer nor an Approver) who wishes to be notified by email when an event occurs on the Signature Request.</p>
+<p>All the endpoints available to manage Followers can be found in our <a href="/reference/follower-2" target="_self">API Reference</a>.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-can-i-add-a-follower-to-my-signature-request"></div><div class="heading-text">How can I add a Follower to my Signature Request?</div><a aria-label="Skip link to How can I add a Follower to my Signature Request?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-can-i-add-a-follower-to-my-signature-request"></a></h3>
+<p>A Follower can be added to a Signature Request with <a href="/reference/post-signature_requests-signaturerequestid-followers-1" target="_self">this endpoint</a>.<br/>
+You cannot add a Follower to a Signature Request if its status is: <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">cancelled</span></code>.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="how-many-followers-can-be-added-to-my-signature-request"></div><div class="heading-text">How many Followers can be added to my Signature Request?</div><a aria-label="Skip link to How many Followers can be added to my Signature Request?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#how-many-followers-can-be-added-to-my-signature-request"></a></h3>
+<p>A maximum of 100 Followers can be added to a Signature Request.</p>
+<p>If you use the Sandbox environment during your 40-day API trial, only 3 Followers can be added to a Signature Request.</p>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="when-is-a-follower-notified"></div><div class="heading-text">When is a Follower notified?</div><a aria-label="Skip link to When is a Follower notified?" class="heading-anchor-icon fa fa-regular fa-anchor" href="#when-is-a-follower-notified"></a></h3>
+<p>A Follower will be notified when:</p>
+<ul>
+<li>The Follower is added to a sent Signature Request</li>
+<li>The Signature Request is activated</li>
+<li>The Signature Request is approved</li>
+<li>Request is rejected</li>
+<li>Request is signed (partially)</li>
+<li>Request is done (fully signed)</li>
+<li>Request is cancelled</li>
+<li>Request is expired</li>
+</ul>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="custom-follower-notifications"></div><div class="heading-text">Custom Follower notifications</div><a aria-label="Skip link to Custom Follower notifications" class="heading-anchor-icon fa fa-regular fa-anchor" href="#custom-follower-notifications"></a></h3>
+<p>Follower's notification settings can be overridden by <a href="/docs/custom-experiences-new" target="_self">setting up a Custom Experience</a>. You will be able to choose which notifications are received by the Follower.</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/dfaec11c1024aa8f75cb6c038c327d59a179bcc78de11305aa321a1d967ab92e-image.png" title="" width="50% "/></span></span>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="followers-can-also-be-listed"></div><div class="heading-text">Followers can also be listed</div><a aria-label="Skip link to Followers can also be listed" class="heading-anchor-icon fa fa-regular fa-anchor" href="#followers-can-also-be-listed"></a></h3>
+<p>Followers can be listed using the API. The endpoint details can be found <a href="/reference/get-signature_requests-signaturerequestid-followers-1" target="_self">here</a>.</p>
+<p>The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">follower_link</span></code> is available in both endpoints <a href="/reference/get-signature_requests-signaturerequestid-followers-1" target="_self">List Followers</a> and <a href="/reference/post-signature_requests-signaturerequestid-followers-1" target="_self">Add Followers</a></p>
+<p>Please note that <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">follower_link</span></code> is:</p>
+<ul>
+<li><code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">null</span></code> if the Signature Request is not activated</li>
+<li><strong>valued</strong> with the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">follower_link</span></code> if the Signature Request is activated</li>
+</ul></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 27 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>

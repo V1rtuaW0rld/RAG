@@ -1,0 +1,197 @@
+<html><head><title>
+      Alfresco Docs - Overview
+    </title></head><body><article>
+<p>When using the Alfresco Content Services documentation, there are a number of conventions for common system paths.</p>
+<h2 class="is-collected" data-originalid="system-path-conventions"><a class="is-hidden" data-header="H2" id="system-path-conventions"></a>System path conventions<a class="button" href="#system-path-conventions"></a></h2>
+<ul>
+<li>
+<p>Explicit Linux paths use forward slashes: <code>/srv/adirectory</code></p>
+</li>
+<li>
+<p>Explicit Windows paths use back slashes: <code>C:\Adirectory</code></p>
+</li>
+<li>
+<p>Where you see forward slashes, the same path can apply in both Linux or Windows environments: <code>/adirectory/</code></p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="alfresco-content-services-installation-location"><a class="is-hidden" data-header="H3" id="alfresco-content-services-installation-location"></a>Alfresco Content Services installation location<a class="button" href="#alfresco-content-services-installation-location"></a></h3>
+<p>The installation directory is referenced throughout this guide as <code>&lt;installLocation&gt;</code>.</p>
+<h3 class="is-collected" data-originalid="-directory-linux"><a class="is-hidden" data-header="H3" id="-directory-linux"></a><classpathroot> directory (Linux)</classpathroot><a class="button" href="#-directory-linux"></a></h3>
+<p>The <code>&lt;classpathRoot&gt;</code> is a directory whose contents are automatically added to the start of your application server classpath. The location of this directory varies depending on your application server. For example:</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby">(Tomcat) <span class="hljs-string">`tomcat/shared/classes/`</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="-directory-windows"><a class="is-hidden" data-header="H3" id="-directory-windows"></a><classpathroot> directory (Windows)</classpathroot><a class="button" href="#-directory-windows"></a></h3>
+<p>The <code>&lt;classpathRoot&gt;</code> is a directory whose contents are automatically added to the start of your application server classpath. The location of this directory varies depending on your application server. For example:</p>
+<pre><div class="copy-pane"></div><code class="hljs ruby">(Tomcat) <span class="hljs-string">`C:\Alfresco\tomcat\shared\classes`</span>
+</code></pre>
+<h3 class="is-collected" data-originalid="alfresco-globalproperties-file"><a class="is-hidden" data-header="H3" id="alfresco-globalproperties-file"></a>alfresco-global.properties file<a class="button" href="#alfresco-globalproperties-file"></a></h3>
+<p>The <code>alfresco-global.properties</code> file is where you store all the configuration settings for your environment. The file is in Java properties format, so backslashes must be escaped. The file should be placed in <code>&lt;classpathRoot&gt;</code>. When you install using the setup wizard, an <code>alfresco-global.properties</code> file is created, which contains the settings that you specified in the setup wizard. An <code>alfresco-global.properties.sample</code> file is supplied with the setup wizard and also with the WAR zip file. This <code>.sample</code> file contains examples of common settings that you can copy into your <code>alfresco-global.properties</code> file.</p>
+<h3 class="is-collected" data-originalid="-directory"><a class="is-hidden" data-header="H3" id="-directory"></a><extension> directory</extension><a class="button" href="#-directory"></a></h3>
+<p>The <code>&lt;extension&gt;</code> directory is where you store Spring configuration files that extend and override the system configuration. This directory can be found at <code>&lt;classpathRoot&gt;/alfresco/extension</code>.</p>
+<h3 class="is-collected" data-originalid=""><a class="is-hidden" data-header="H3" id=""></a><web-extension></web-extension><a class="button" href="#"></a></h3>
+<p>The <code>&lt;web-extension&gt;</code> directory is where you store Spring configurations that extend and override the system Share configuration. This directory can be found at <code>&lt;classpathRoot&gt;/alfresco/web-extension</code>.</p>
+<h3 class="is-collected" data-originalid="-1"><a class="is-hidden" data-header="H3" id="-1"></a><solrrootdir></solrrootdir><a class="button" href="#-1"></a></h3>
+<p>The <code>&lt;solrRootDir&gt;</code> directory is the Solr home directory which contains the Solr core directories and configuration files. This directory can be found at <code>&lt;ALFRESCO_HOME&gt;/solr4</code>.</p>
+<h3 class="is-collected" data-originalid="-2"><a class="is-hidden" data-header="H3" id="-2"></a><configroot></configroot><a class="button" href="#-2"></a></h3>
+<p>The <code>&lt;configRoot&gt;</code> directory contains the default application configuration. For example, for Tomcat, <code>&lt;configRoot&gt;</code> is <code>&lt;TOMCAT_HOME&gt;/webapps/alfresco/WEB-INF</code>.</p>
+<h3 class="is-collected" data-originalid="-3"><a class="is-hidden" data-header="H3" id="-3"></a><configrootshare></configrootshare><a class="button" href="#-3"></a></h3>
+<p>The <code>&lt;configRootShare&gt;</code> directory contains the default application configuration for Share. For example, for Tomcat, <code>&lt;configRootShare&gt;</code> is <code>&lt;TOMCAT_HOME&gt;/webapps/share/WEB-INF</code>.</p>
+<ul>
+<li>
+<p><strong><a href="#starting-and-stopping-alfresco-content-services">Starting and stopping Alfresco Content Services</a></strong><br/>
+Use this information to understand how to run the Alfresco Content Services server and Alfresco Share.</p>
+</li>
+<li><strong><a href="/content-services/5.2/admin/admin-console/">Using the Admin Console</a></strong><br/>
+The Admin Console application that gives you control over the management and settings of the Alfresco Content Services environment.</li>
+<li><strong><a href="/content-services/5.2/admin/share-admin-tools/#using-the-alfresco-share-admin-tools">Using the Alfresco Share Admin Tools</a></strong><br/>
+Share Admin Tools help you to manage your administration operations.</li>
+<li><strong><a href="/content-services/5.2/admin/share-admin-tools/#managing-alfresco-share-features">Managing Alfresco Share features</a></strong><br/>
+Use the Admin Tools to manages features of Alfresco Share such as look and feel, tagging, categories, and sites.</li>
+<li><strong><a href="/content-services/5.2/admin/users-groups/#managing-users-and-groups">Managing users and groups</a></strong><br/>
+Use this information to administer your users and groups in Alfresco Content Services.</li>
+<li><strong><a href="/content-services/5.2/admin/license/#working-with-licenses">Working with licenses</a></strong><br/>
+Access to Alfresco Content Services is licensed on a per user basis.</li>
+<li><strong><a href="/content-services/5.2/admin/security/">Setting up authentication and security</a></strong><br/>
+Use this information to manage authentication in Alfresco Content Services, and to configure keystores for repository encryption.</li>
+<li><strong><a href="/content-services/5.2/admin/search/">Managing search services</a></strong><br/>
+Use this information to configure and manage the search services for Alfresco Content Services 5.2.7.</li>
+<li><strong><a href="/content-services/5.2/admin/#setting-up-clustering">Setting up clustering</a></strong><br/>
+You can implement multiple Alfresco Content Services instances in a clustered environment.</li>
+<li><strong><a href="/content-services/5.2/admin/multi-tenancy/#setting-up-multi-tenancy">Setting up multi-tenancy</a></strong><br/>
+Alfresco Content Services supports a single-instance, single-tenant (ST) environment where each tenant (for example, customer, company, or organization) runs a single instance that is installed on one server or across a cluster of servers.</li>
+<li><strong><a href="/content-services/5.2/admin/workflows/">Creating and managing workflows</a></strong><br/>
+Alfresco Content Services comes with a set of predefined workflow definitions which can be used right out of the box. For more complex requirements, you can also create, deploy, and manage your own workflows.</li>
+<li><strong><a href="/content-services/5.2/admin/transformations/">Managing transformations</a></strong><br/>
+When you are working with transformations, it is important to understand how file types map to one another and the transformation formats that each file type supports.</li>
+<li><strong><a href="/content-services/5.2/admin/content-stores/#setting-up-content-stores">Setting up content stores</a></strong><br/>
+A content store provides low-level access to stored binaries ensuring that, for every write, a new binary storage location is made available. This information gives an overview on the content stores, their types, and configuration details with examples.</li>
+<li><strong><a href="/content-services/5.2/admin/replication/">Setting up and managing content replication</a></strong><br/>
+ You can automatically replicate folders and content between repositories using replication jobs. These jobs are controlled by the replication service, which finds content that needs to be replicated and then calls the transfer service to carry out the replication. Replication suits an environment where you are running multiple, separate instances of Alfresco Content Services and then replicating a subset of the content between these servers.</li>
+<li><strong><a href="/content-services/5.2/admin/import-transfer/">Importing and transferring files</a></strong><br/>
+Use this information to import files using the Bulk Import Tool, or transfer files using the File System Transfer Receiver (FSTR).</li>
+<li><strong><a href="/content-services/5.2/admin/migration/">Migrating</a></strong><br/>
+You can perform various migration procedures for Alfresco Content Services servers and databases.</li>
+<li><strong><a href="/content-services/5.2/admin/support-tools/#support-tools">Support Tools</a></strong><br/>
+With the Support Tools you can monitor your Alfresco Content Services system and diagnose performance, communication, and memory issues.</li>
+<li><strong><a href="/content-services/5.2/admin/backup-restore/#backing-up-and-restoring">Backing up and restoring</a></strong><br/>
+This information describes the process for backing up the content repository only. It assumes that components other than the data residing in Alfresco Content Services (operating system, database, JRE, application server, binaries and configuration, etc.) are being backed up independently.</li>
+<li><strong><a href="/content-services/5.2/admin/audit/#Auditing">Auditing</a></strong><br/>
+Alfresco Content Services provides the ability to audit activity. The auditing system is disabled by default, as it has the potential to impact performance, but the auditing system is highly configurable, so that you only need generate data for those events of particular interest.</li>
+</ul>
+<h2 class="is-collected" data-originalid="starting-and-stopping-alfresco-content-services"><a class="is-hidden" data-header="H2" id="starting-and-stopping-alfresco-content-services"></a>Starting and stopping Alfresco Content Services<a class="button" href="#starting-and-stopping-alfresco-content-services"></a></h2>
+<p>Use this information to understand how to run the Alfresco Content Services server and Alfresco Share.</p>
+<ul>
+<li><strong><a href="#starting-the-alfresco-content-services-server">Starting the Alfresco Content Services server</a></strong><br/>
+The server must be running before you can use Alfresco Share. When you install using the setup wizard, the server is automatically installed and started as a service.</li>
+<li><strong><a href="#stopping-the-alfresco-content-services-server">Stopping the Alfresco Content Services server</a></strong><br/>
+Choose one of these options to stop the server.</li>
+<li><strong><a href="#starting-alfresco-share">Starting Alfresco Share</a></strong><br/>
+Once you have installed Alfresco Content Services, you can start Alfresco Share using a browser.</li>
+</ul>
+<h3 class="is-collected" data-originalid="starting-the-alfresco-content-services-server"><a class="is-hidden" data-header="H3" id="starting-the-alfresco-content-services-server"></a>Starting the Alfresco Content Services server<a class="button" href="#starting-the-alfresco-content-services-server"></a></h3>
+<p>The server must be running before you can use Alfresco Share. When you install using the setup wizard, the server is automatically installed and started as a service.</p>
+<ul>
+<li>
+<p>If you installed as a service, from the <strong>Start</strong> menu select <strong>All Programs &gt; Alfresco Content Services &gt; Start Alfresco Content Services services</strong>.</p>
+</li>
+<li>
+<p>Alternatively, from a command prompt, navigate to the Alfresco installation directory (C:/Alfresco) and run <code>servicerun START</code>.</p>
+<p>You need administrator rights to run this command.</p>
+<p>These services are also available from the <strong>Start</strong> menu under <strong>Control Panel &gt; System and Security &gt; Administrative Tools &gt; Services</strong>.</p>
+</li>
+<li>
+<p>If you installed as a service, double click the Application Manager tool in the Alfresco Content Services root directory and start the <code>PostgreSQL Database</code> and <code>Tomcat Server</code> services.</p>
+</li>
+<li>
+<p>Alternatively, browse to <code>/opt/alfresco/</code> and run <code>./alfresco.sh</code> start as an administrator.</p>
+<blockquote>
+<p><strong>Important:</strong> If you installed using the setup wizard, the alfresco.sh script included in the installation disables the Security-Enhanced Linux (SELinux) feature across the system.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> The default shell for this script is sh. You can edit the alfresco.sh file to change to your preferred shell. For example, change the <code>#!/bin/sh</code> line to <code>#!/bin/bash</code>.</p>
+</blockquote>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="stopping-the-alfresco-content-services-server"><a class="is-hidden" data-header="H3" id="stopping-the-alfresco-content-services-server"></a>Stopping the Alfresco Content Services server<a class="button" href="#stopping-the-alfresco-content-services-server"></a></h3>
+<p>Choose one of these options to stop the server.</p>
+<ul>
+<li>
+<p>(Windows)</p>
+<ul>
+<li>Open the Control Panel Services window and stop the following services:
+        <ul>
+<li><code>alfrescoPostgreSQL</code></li>
+<li><code>alfrescoTomcat</code></li>
+</ul>
+</li>
+<li>Click the <strong>Start</strong> menu, and select <strong>All Programs &gt; Alfresco Content Services &gt; Stop Alfresco Content Services services</strong>.
+The command prompt that opened during startup closes. Alfresco Content Services has now stopped.</li>
+</ul>
+</li>
+<li>
+<p>(Linux) Browse to <code>/opt/alfresco/</code>, and run <code>./alfresco.sh</code> stop.</p>
+</li>
+</ul>
+<h3 class="is-collected" data-originalid="starting-alfresco-share"><a class="is-hidden" data-header="H3" id="starting-alfresco-share"></a>Starting Alfresco Share<a class="button" href="#starting-alfresco-share"></a></h3>
+<p>Once you have installed Alfresco Content Services, you can start Alfresco Share using a browser.</p>
+<ol>
+<li>
+<p>Browse to the location of your installation.</p>
+<p>For example, <code>http://&lt;your-host&gt;:8080/share</code>.</p>
+<p>In Windows, alternatively, you can click the <strong>Start</strong> menu, and select <strong>All Programs &gt; Alfresco One &gt; Alfresco Share</strong>.</p>
+<p>Alfresco Share opens in a browser.</p>
+</li>
+<li>
+<p>Sign in using a user name and password.</p>
+<p>If you are logging on as the administrator who installed Alfresco Content Services, use the credentials that you set during installation. The default administrator user name is <code>admin</code>.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="administrator-best-practices"><a class="is-hidden" data-header="H2" id="administrator-best-practices"></a>Administrator best practices<a class="button" href="#administrator-best-practices"></a></h2>
+<p>Best practice guidelines for Alfresco Content Services administrators.</p>
+<ul>
+<li><strong><a href="#tips-for-getting-the-most-out-of-alfresco-content-services">Tips for getting the most out of Alfresco Content Services</a></strong><br/>
+Use these tips to improve your experience of Alfresco Content Services.</li>
+<li><strong><a href="#common-mistakes-made-by-administrators">Common mistakes made by administrators</a></strong><br/>
+Avoid these common mistakes when administering an Alfresco Content Services environment.</li>
+<li><strong><a href="#tips-for-alfresco-content-services-administrators">Tips for Alfresco Content Services administrators</a></strong><br/>
+If you’re an administrator, use these tips to help you manage your environment.</li>
+</ul>
+<h3 class="is-collected" data-originalid="tips-for-getting-the-most-out-of-alfresco-content-services"><a class="is-hidden" data-header="H3" id="tips-for-getting-the-most-out-of-alfresco-content-services"></a>Tips for getting the most out of Alfresco Content Services<a class="button" href="#tips-for-getting-the-most-out-of-alfresco-content-services"></a></h3>
+<p>Use these tips to improve your experience of Alfresco Content Services.</p>
+<ol>
+<li>Allow sufficient time to plan your project and identify the most optimal path for you.</li>
+<li>Benchmark the system you want to use to ensure you can tune it for best performance and high availability before you go live.</li>
+<li>Ensure customizations occur using the <code>&lt;extensions&gt;</code> and <code>&lt;web-extensions&gt;</code> directories, and/or AMP files to help smooth upgrade and debugging processes.</li>
+<li>Discover more about FreeMarker templates. You can create custom views for your spaces, and email templates to fit your organization, among other things.</li>
+<li>Discover more about web scripts. This requires some, but not extensive, technical knowledge, and is very powerful.</li>
+<li>Use a space template to create reusable components and enable business processes.</li>
+<li>Leverage the CIFS interface to easily integrate with existing applications using drag and drop.</li>
+<li>Microsoft Office integration makes adoption of Alfresco Content Services seamless.</li>
+<li>Email integration provides simple and safe way to store emails inside the repository.</li>
+<li>Coordinate with Alfresco on short-term consulting. This allows you and/or your System Integrator to work with Alfresco on architecture and planning.</li>
+<li>Take advantage of the support for multiple security protocols, which makes it suitable for large enterprises.</li>
+<li>Use <a href="https://community.hyland.com/" target="_blank">Hyland Community</a>, a subscription site that provides downloads, further documentation, and a Knowledge Base.</li>
+<li>Take advantage of Alfresco Content Services training. Get the knowledge and information you need to make your implementation successful.</li>
+</ol>
+<h3 class="is-collected" data-originalid="common-mistakes-made-by-administrators"><a class="is-hidden" data-header="H3" id="common-mistakes-made-by-administrators"></a>Common mistakes made by administrators<a class="button" href="#common-mistakes-made-by-administrators"></a></h3>
+<p>Avoid these common mistakes when administering an Alfresco Content Services environment.</p>
+<ol>
+<li>Not keeping extended configurations and customizations separate in the shared directory. Do not put them in the configuration root. If you do, you will lose them during upgrades.</li>
+<li>Not ensuring that the database driver is copied to the application server lib directory when installing.</li>
+<li>Not testing the backup strategy.</li>
+<li>Making changes to the system without testing them thoroughly on a test and pre-production machine first.</li>
+<li>Failing to set the <code>dir.root</code> property to an absolute path location.</li>
+<li>Not fully shutting down a running instance of Alfresco Content Services, so the next time you try and start it, Alfresco Content Services says: <code>Address already in use: JVM_Bind:8080 (especially on Linux)</code>.</li>
+</ol>
+<h3 class="is-collected" data-originalid="tips-for-alfresco-content-services-administrators"><a class="is-hidden" data-header="H3" id="tips-for-alfresco-content-services-administrators"></a>Tips for Alfresco Content Services administrators<a class="button" href="#tips-for-alfresco-content-services-administrators"></a></h3>
+<p>If you’re an administrator, use these tips to help you manage your environment.</p>
+<ol>
+<li>Make sure you use a transactional database.</li>
+<li>Keep your Search indexes on your fastest local disk.</li>
+<li>Version only what and when you need to.</li>
+<li>If you find yourself constantly creating the same space hierarchy as well as rules and aspects to them, consider creating a Space template instead.</li>
+<li>Increase the database connection pool size for large numbers of concurrent users or sessions.</li>
+<li>Use the System Information to view system properties, such as schema and server versions.</li>
+<li>Use the Node Browser (searchable by node reference, xpath, or lucene) to view all properties, parent and child nodes, aspects applied, permissions, and associations.</li>
+</ol>
+</article></body></html>

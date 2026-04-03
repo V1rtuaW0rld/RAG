@@ -1,0 +1,14 @@
+{
+  "project_name": "Support API Yousign",
+  "page_icon": "🖋️",
+  "page_title": "🖋️ Assistant Intégration API Yousign 💻",
+  "loading_message": "Recherche dans la documentation API...",
+  "index_name": "yousign-api",
+  "api_url": "https://rag.virtuaworld.org/api/v1/run/88e570ba-06aa-4f28-bc87-4aa64b4b3835",
+  "api_key": "sk-oq1dX8xOkOLoRUP5UrlyARsDlDhtlHIOQIm348LY68g",
+  "db_path": "chat_history.db",
+  "opensearch_url": "http://localhost:9200",
+  "opensearch_component_id": "OpenSearchVectorStoreComponent-M4APr",
+  "embedding_component_id": "OllamaEmbeddings-Lkaxv",
+  "llm_component_id": "LanguageModelComponent-zPIgf"
+}

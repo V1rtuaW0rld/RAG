@@ -1,0 +1,14 @@
+{
+    "project_name": "Master RAG Admin",
+    "page_icon": "🔬",
+    "page_title": "🔬 Master RAG Admin - Comparateur",
+    "loading_message": "Analyse en cours...",
+    "api_url": "https://rag.virtuaworld.org/api/v1/run/0bafef1f-6794-4a00-afd0-2ffbc6562b4b",
+    "api_key": "sk-oq1dX8xOkOLoRUP5UrlyARsDlDhtlHIOQIm348LY68g",
+    "db_path": "master_chat_history.db",
+    "opensearch_url": "http://localhost:9200",
+    "ollama_base_url": "http://192.168.0.1:11434",
+    "opensearch_component_id": "OpenSearchVectorStoreComponent-M4APr",
+    "embedding_component_id": "OllamaEmbeddings-Lkaxv",
+    "llm_component_id": "LanguageModelComponent-zPIgf"
+}

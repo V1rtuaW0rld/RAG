@@ -1,0 +1,712 @@
+<html><head><title>
+      Alfresco Docs - Upgrade
+    </title></head><body><article>
+<p>Use this information for upgrading from a version of Alfresco Content Services to a later version, for applying a Service Pack, or for upgrading the search subsystem.</p>
+<p>Before performing an upgrade or applying a Service Pack, make sure you check the recommended upgrade path and the prerequisites checklist. As a part of upgrade, you need to validate and test to ensure that Alfresco upgrade was successful.</p>
+<p>For upgrading from a previous version of Alfresco Content Services to a later version, see <a href="#upgrading-alfresco-content-services">Upgrading Alfresco Content Services</a>.</p>
+<ul>
+<li><strong><a href="#upgrade-paths">Alfresco Content Services upgrade paths</a></strong><br/>
+When you upgrade Alfresco Content Services, it is recommended that you follow a structured upgrade path between versions.</li>
+<li><strong><a href="#upgrading-from-alfresco-community-edition">Upgrading from Alfresco Community Edition</a></strong><br/>
+Any GA (General Availability) release of Alfresco Community Edition can be upgraded to the latest version of Alfresco Content Services that includes the same Content Repository version family.</li>
+<li><strong><a href="#upgrade-guide">Upgrade guide</a></strong><br/>
+Use this information to upgrade Alfresco Content Services on a single instance and in a distributed and clustered environment.</li>
+<li><strong><a href="#upgrade-prerequisites-checklist">Upgrade prerequisites checklist</a></strong><br/>
+This checklist describes the requirements and prerequisites necessary to begin planning for upgrading an existing version to Alfresco Content Services 5.2.7.</li>
+<li><strong><a href="#upgrading-alfresco-content-services">Upgrading Alfresco Content Services</a></strong><br/>
+Use this procedure to upgrade from a previous version of Alfresco Content Services. The process involves a new installation of the Alfresco Content Services binaries and configuration, and an in-place upgrade of a copy of the repository. Use this procedure to upgrade from a previous version of Alfresco Content Services.</li>
+<li><strong><a href="#applying-a-service-pack">Applying a Service Pack</a></strong><br/>
+Service packs of Alfresco Content Services are constrained in what they can contain in order to make the application process as safe as possible.</li>
+<li><strong><a href="#new-alfresco-content-services-configuration-properties">New Alfresco Content Services configuration properties</a></strong><br/>
+Alfresco Content Services 5.2.7 provides a range of new properties for configuring your installation, along with their default settings. These properties can be set in the <code>alfresco-global.properties</code> file.</li>
+<li><strong><a href="#upgrading-search">Upgrading search</a></strong><br/>
+Use this information to migrate the search subsystem during an upgrade to 5.2.7.</li>
+<li><strong><a href="#validating-an-upgrade">Validating an upgrade</a></strong><br/>
+Once you have upgraded, follow these steps to validate the new installation.</li>
+<li><strong><a href="#testing-an-upgrade">Testing an upgrade</a></strong><br/>
+Testing an upgrade checks that Alfresco Content Services is successfully upgraded and is working as expected after the upgrade.</li>
+<li><strong><a href="#restoring-production-data">Restoring production data</a></strong><br/>
+Use this information to restore production data.</li>
+</ul>
+<h2 class="is-collected" data-originalid="upgrade-paths"><a class="is-hidden" data-header="H2" id="upgrade-paths"></a>Upgrade paths<a class="button" href="#upgrade-paths"></a></h2>
+<p>When you upgrade Alfresco Content Services, it is recommended that you follow a structured upgrade path between versions.</p>
+<p>The following diagram shows the upgrade paths for major versions:</p>
+<p></p>
+<p>The upgrade path recommendations are:</p>
+<ul>
+<li>Direct upgrades to Alfresco Content Services 5.2.7 are supported from only 4.1.x and later, with the latest Service Pack applied.</li>
+<li>See <a href="#upgrading-from-alfresco-community-edition">Upgrading from Alfresco Community Edition</a> for guidance on upgrades from Alfresco Community Edition.</li>
+<li>Upgrades from Alfresco 4.x using Lucene require migration to Solr 1.4 before being able to upgrade to Alfresco 5.0 with Solr 1.4. Once Alfresco 5.0 and Solr 1.4 are running, then migration to 5.0 with Solr 4 will complete the upgrade. See <a href="/content-services/5.2/upgrade/#upgrading-search">Upgrading search subsystems</a> for more information.</li>
+<li>Upgrades from Alfresco 3.x require the latest service pack of version 4.x before upgrading to version 5.1, and then upgrading to 5.2.7.</li>
+<li>Upgrades from Alfresco 2.2.x require the service pack 2.2.8 to be applied first, followed by the latest service pack of version 3.4.x, and then the latest service pack of version 4.x before being able to upgrade to 5.0.</li>
+</ul>
+<blockquote>
+<p><strong>Note:</strong> If you are upgrading from an earlier release that is not shown on this diagram, contact Alfresco Support for assistance.</p>
+</blockquote>
+<h2 class="is-collected" data-originalid="upgrading-from-alfresco-community-edition"><a class="is-hidden" data-header="H2" id="upgrading-from-alfresco-community-edition"></a>Upgrading from Alfresco Community Edition<a class="button" href="#upgrading-from-alfresco-community-edition"></a></h2>
+<p>Any GA (General Availability) release of Alfresco Community Edition can be upgraded to the latest version of Alfresco Content Services that includes the same Content Repository version family.</p>
+<p>The following table shows the upgrade path for major versions:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>From Community</th>
+<th>To Enterprise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alfresco Community Edition 201602 GA</td>
+<td>Alfresco One 5.1.0</td>
+</tr>
+<tr>
+<td>Alfresco Community Edition 201701 GA</td>
+<td>Alfresco Content Services 5.2.0</td>
+</tr>
+<tr>
+<td>Alfresco Community Edition 201707 GA</td>
+<td>Alfresco Content Services 5.2.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Please contact Alfresco Support for upgrade advice that’s specific to your environment.</p>
+<blockquote>
+<p><strong>Note:</strong> When migrating from Community to Enterprise it is advisable to validate the Community source version to Enterprise target version that you’re planning, and whether that path has been tested, or if an alternative path is advised. In some cases, the latest version of Community may supersede the current Enterprise version, and may require that you wait until the next Enterprise version of the service pack line is available.</p>
+</blockquote>
+<p>You can then follow the upgrade path to Alfresco Content Services to upgrade to the most current release. See <a href="#upgrade-paths">Alfresco Content Services upgrade paths</a> for more information.</p>
+<h2 class="is-collected" data-originalid="upgrade-guide"><a class="is-hidden" data-header="H2" id="upgrade-guide"></a>Upgrade guide<a class="button" href="#upgrade-guide"></a></h2>
+<p>Use this information to upgrade Alfresco Content Services on a single instance and in a distributed and clustered environment.</p>
+<p>Follow this checklist when upgrading or clustering an installation of Alfresco Content Services. For detailed step-by-step instructions for upgrading see <a href="#upgrading-alfresco-content-services">Upgrading Alfresco Content Services</a>.</p>
+<p>When upgrading Alfresco Content Services, in order to configure distribution and clustering optimally, contact <a href="http://www.alfresco.com/services/consulting">Alfresco Consulting</a> or your Alfresco certified partner.</p>
+<ul>
+<li><strong><a href="#upgrading-on-a-single-instance">Upgrading on a single instance</a></strong><br/>
+Use this information to upgrade a single instance of Alfresco Content Services.</li>
+<li><strong><a href="#upgrading-in-a-distributed-environment">Upgrading in a distributed environment</a></strong><br/>
+Use this information to understand how to upgrade Alfresco Content Services in a distributed environment.</li>
+</ul>
+<h3 class="is-collected" data-originalid="upgrading-on-a-single-instance"><a class="is-hidden" data-header="H3" id="upgrading-on-a-single-instance"></a>Upgrading on a single instance<a class="button" href="#upgrading-on-a-single-instance"></a></h3>
+<p>Use this information to upgrade a single instance of Alfresco Content Services.</p>
+<p>The main stages involved in upgrading and configuring are shown in the diagram. These include preparing your system for upgrade, installing as an out-of-box application, configuring it based on your requirements, restoring production data, and finally, testing and getting familiar with Alfresco Content Services.</p>
+<p>Each of these main stages consist of sub-steps, as shown in the diagram, which displays the sub-steps that need to be performed in order to complete each main stage.</p>
+<blockquote>
+<p><strong>Note:</strong> Note that the steps shown in the diagrams have a colour code. For example, Restoring production data stage consists of three sub-steps: Stop the Alfresco Content Services server, restore production data, and start the server.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you upgrade in a test environment before you upgrade it in your production environment. This allows you to address any problems during the upgrade process more effectively. You can also verify that applications and scripts work properly before upgrading your production environment. In addition, you can assess the time that it takes to upgrade the database, to finalize your upgrade plan.</p>
+</blockquote>
+<p>To get started quickly with upgrading a single instance, follow the process shown.</p>
+<p></p>
+<h3 class="is-collected" data-originalid="upgrading-in-a-distributed-environment"><a class="is-hidden" data-header="H3" id="upgrading-in-a-distributed-environment"></a>Upgrading in a distributed environment<a class="button" href="#upgrading-in-a-distributed-environment"></a></h3>
+<p>Use this information to understand how to upgrade Alfresco Content Services in a distributed environment.</p>
+<p>The main stages involved in installing Alfresco Content Services in a cluster are shown in the diagram. You must upgrade and configure your data on a single node first and then on the second node, and so on.</p>
+<p>The main steps involved in the upgrading process include preparing your system for upgrade, <a href="#upgrading-on-a-single-instance">Upgrading on a single instance</a>, installing on node 2, restoring production data, and finally, testing and getting familiar with Alfresco Content Services. Repeat the last three steps on all the other nodes in your system in series.</p>
+<p>Each of these main stages consist of sub-steps, as shown in the diagram, which displays the sub-steps that need to be performed in order to complete each main stage.</p>
+<blockquote>
+<p><strong>Note:</strong> Note that the steps shown in the diagrams have a colour code. For example, Restoring production data stage consists of three sub-steps: Stop the Alfresco Content Services server, restore production data, and start the server.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> Make sure you do not install and configure all the nodes in parallel. Follow in the installation process in series for all the nodes in your system.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you upgrade in a test environment before you upgrade it in your production environment. This allows you to address any problems during the upgrade process more effectively. You can also verify that applications and scripts work properly before upgrading your production environment. In addition, you can assess the time that it takes to upgrade the database, to finalize your upgrade plan.</p>
+</blockquote>
+<p>To get started quickly with upgrading Alfresco Content Services in a distributed environment, follow this process:</p>
+<p></p>
+<h2 class="is-collected" data-originalid="upgrade-prerequisites-checklist"><a class="is-hidden" data-header="H2" id="upgrade-prerequisites-checklist"></a>Upgrade prerequisites checklist<a class="button" href="#upgrade-prerequisites-checklist"></a></h2>
+<p>This checklist describes the requirements and prerequisites necessary to begin planning for upgrading an existing version to Alfresco Content Services 5.2.7.</p>
+<p>Before starting an upgrade:</p>
+<ul>
+<li>Validate your requirements.
+    <ul>
+<li>Validate your platform is still on the supported stacks for the new version of Alfresco Content Services. See <a href="https://www.alfresco.com/services/subscription/supported-platforms" target="_blank">Supported stacks</a>.</li>
+<li>Validate the <a href="/content-services/5.2/install/#software-requirements">software requirements</a>.</li>
+<li>Validate the <a href="/content-services/5.2/install/#language-support">language support</a>.</li>
+<li>Validate the <a href="/content-services/5.2/install/#validating-the-architecture">architecture</a>.</li>
+<li>Validate the <a href="/content-services/5.2/install/#validating the environment">environment</a>.</li>
+<li>Validate the <a href="#applying-a-service-pack">application of Service Pack</a>.</li>
+</ul>
+</li>
+<li><a href="/content-services/5.2/admin/backup-restore/#backing-up-and-restoring-the-repository">Backup your production data</a>.
+    <ul>
+<li>You must perform a test upgrade using a backup copy of the repository before attempting to upgrade your production environment. Therefore, it is important that your backups are up-to-date.</li>
+<li>Ensure that you have backed up your production environment, for example, back up your database and content store (alf_data directory).</li>
+</ul>
+</li>
+<li>If you are upgrading to Alfresco Content Services 5.2.7, migrating from your existing search subsystem to the Solr 4 search subsystem ensures that you have access to the full search capabilities. For more information, see the <a href="/content-services/5.2/upgrade/#upgrading search">Solr 4 migration documentation</a>.</li>
+<li>If you have any customizations (for example, AMPs) in your existing installation, recompile all Java code against the new version of Alfresco Content Services and regression test against this new version.</li>
+<li>When you upgrade Alfresco Content Services with Oracle, the user needs more privileges than connect and resource. At minimum, the user should have permission to delete objects. A safer option is to give a <code>sysdba</code> role for the upgrade process only. After the upgrade, this role should be removed.</li>
+</ul>
+<h3 class="is-collected" data-originalid="database-considerations"><a class="is-hidden" data-header="H3" id="database-considerations"></a>Database considerations<a class="button" href="#database-considerations"></a></h3>
+<p>Large repositories require some additional consideration during an upgrade, such as optimization of the database and adding optional indices to the database for metadata queries.</p>
+<p>Two important aspects to consider when upgrading a large repository are:</p>
+<ol>
+<li>Transactional metadata query is a feature that requires the creation of new indices. For large repositories, this process may take a long time. See <a href="/content-services/5.2/admin/search/#transactional-metadata-query">Transactional metadata query</a> for more details.</li>
+<li>
+<p>After restoring the production data of large repositories and creating the indices, refer to <a href="/content-services/5.2/config/databases/#validating-your-database">Database validation - Maintenance and Tuning</a> to ensure optimal performance.</p>
+<p>After applying the patches, check that the logs show no warnings or issues with the database. If the indices could not be created, some queries may run very slow.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="upgrading-alfresco-content-services"><a class="is-hidden" data-header="H2" id="upgrading-alfresco-content-services"></a>Upgrading Alfresco Content Services<a class="button" href="#upgrading-alfresco-content-services"></a></h2>
+<p>Use this procedure to upgrade from a previous version of Alfresco Content Services. The process involves a new installation of the Alfresco Content Services binaries and configuration, and an in-place upgrade of a copy of the repository. Use this procedure to upgrade from a previous version of Alfresco Content Services.</p>
+<p>In-place upgrade of the binaries and configuration is not recommended. Creating a new installation ensures that if anything goes wrong during the upgrade, the original (not upgraded) system is still intact and available for immediate restart.</p>
+<p>These steps assume that you have an existing Alfresco Content Services installation (alfresco-v.1) with the following settings:</p>
+<div class="content-table-wrapper"><table>
+<thead>
+<tr>
+<th>File Name</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>alfresco-global.properties</td>
+<td><code>dir.root=/alfresco-v.1/alf_data db.url=url&lt;v.1&gt;</code></td>
+</tr>
+<tr>
+<td>solrcore.properties</td>
+<td><code>data.dir.root=/alfresco-v.1/solr/myindexes</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>
+<p>Install the new version of Alfresco Content Services.</p>
+<ol>
+<li>
+<p>Shut down your existing instance.</p>
+</li>
+<li>
+<p>Back up your existing repository (alfresco-v.1) and the database. See <a href="/content-services/5.2/admin/backup-restore/#backing-up-and-restoring-the-repository">Backing up and restoring the repository</a>.</p>
+<blockquote>
+<p><strong>Note:</strong> Back up any configuration overrides from the <code>&lt;extension&gt;</code> directory.</p>
+</blockquote>
+</li>
+<li>
+<p>Use the setup wizard/installer to install the new version (alfresco-v.2) into a different directory from the existing installation. See <a href="/content-services/5.2/install/#installing-using-setup-wizards">Installing using setup wizards</a>.</p>
+<p>For example, the new Alfresco installation will have the following settings:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">In alfresco-global.properties:
+dir.root=/alfresco-v.2/alf_data
+db.url=url&lt;v.2&gt;
+        
+In solrcore.properties:
+data.dir.root:/alfresco-v.2/solr/myindexes
+</code></pre>
+</li>
+</ol>
+</li>
+<li>
+<p>Validate the new 5.2.7 installation to check that it is working correctly.</p>
+<ol>
+<li>
+<p>Configure the new installation with a new repository and database (not the existing one).</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/admin/#starting-the-alfresco-content-services-server">Start the server</a> and validate that the system works correctly.</p>
+</li>
+</ol>
+<p>For more information, see <a href="/content-services/5.2/upgrade/#validating-the-upgrade">Validating the upgrade</a>.</p>
+</li>
+<li>
+<p>Apply all customizations to the new 5.2.7 installation.</p>
+<ol>
+<li>
+<p><a href="/content-services/5.2/upgrade/#upgrading-on-a-single-instance">Stop</a> the server.</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/install/#tailoring-your-installation">Remove</a> any unwanted applications.</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/config/#customizing-applications">Modify</a> applications.</p>
+</li>
+<li>
+<p>Install the required AMP files. See <a href="/content-services/5.2/install/#installing-an-alfresco-module-package">Installing an Alfresco Module Package</a>.</p>
+</li>
+<li>
+<p>Do not copy the files. Copy only the override settings so that you will not overwrite the new extension files in the upgraded version.</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/admin/#starting-the-alfresco-content-services-server">Start</a> the Alfresco server.</p>
+<p>Monitor the startup log messages for information on the status of the upgrade. If any issue(s) occur in the logs during startup, you need to rollback the whole repository to fix the issue(s) and then try again.</p>
+</li>
+<li>
+<p>Fully <a href="#testing-an-upgrade">test</a> the working and configuration of your customizations.</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/admin/#stopping-the-alfresco-content-services-server">Stop</a> the server.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Restore production data.</p>
+<ol>
+<li>
+<p>Remove all the files and directories under the <code>contentstore</code> directory of the new installation. Also, delete the database.</p>
+</li>
+<li>
+<p>Delete the files in the two Solr <code>alfrescoModels</code> directories, and the indexes in the two directories (<code>solr/workspace/</code> and <code>solr/archive/</code>) of the new installation.</p>
+</li>
+<li>
+<p>Restore the backup of the indexes, <code>contentstore</code> directory, files, and database from your previous installation into the new installation. See <a href="#restoring-production-data">restoring production data</a>.</p>
+</li>
+<li>
+<p><a href="/content-services/5.2/admin/#starting-the-alfresco-content-services-server">Start</a> the server.</p>
+<p>If any issue(s) occur in the logs during startup, you need to rollback the whole repository to fix the issue(s) and then try again.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>If you are happy with the upgraded system, remove the old installation and repository.</p>
+</li>
+<li>
+<p>[Optional] Perform this additional step only if you have configured multi-tenancy and are upgrading.</p>
+<p>If upgrading to the latest version, your existing MT sample extension files are no longer relevant and must be deleted. It is also recommended that you backup your existing MT files.</p>
+<ol>
+<li>
+<p>Take a backup of the following three existing MT extension files and delete them from the existing MT extension directory:</p>
+<ul>
+<li><code>alfresco/extension/mt/mt-context.xml</code> to <code>alfresco/extension/mt/mt-context.xml</code></li>
+<li><code>alfresco/extension/mt/mt-admin-context.xml</code> to <code>alfresco/extension/mt/mt-admin-context.xml</code></li>
+<li><code>alfresco/extension/mt/mt-contentstore-context.xml</code> to <code>alfresco/extension/mt/mt-contentstore-context.xml</code></li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p>[Optional] Perform this step if you are working in a clustered environment:</p>
+<ol>
+<li>
+<p>Shut down all nodes in the cluster.</p>
+</li>
+<li>
+<p>Perform steps 1 to 5 on each additional node in turn, ensuring that each node starts fully before restarting the next one.</p>
+<p>You need to copy the database once only as it is upgraded by the first node that is upgraded. The other nodes detect it has been upgraded and skip the database upgrade step.</p>
+<blockquote>
+<p><strong>CAUTION:</strong></p>
+<p>In a clustered environment, when the cloned nodes are restarted with a cluster license, the nodes may try to join the existing production cluster and point to a cloned database instead of the production cluster database. This can lead to corrupted data.</p>
+<p><strong>Cause</strong>: It occurs because the cloned node contains the cluster id from production and tries to join that cluster.</p>
+<p><strong>Solution</strong>: To avoid the problem you should ensure any cloned nodes required for upgrade testing are network isolated from the production nodes.</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="applying-a-service-pack"><a class="is-hidden" data-header="H2" id="applying-a-service-pack"></a>Applying a Service Pack<a class="button" href="#applying-a-service-pack"></a></h2>
+<p>Service packs of Alfresco Content Services are constrained in what they can contain in order to make the application process as safe as possible.</p>
+<p>When applying a Service Pack, it is recommended you follow the <a href="#upgrading-alfresco-content-services">repository upgrade process</a>. This ensures a consistent environment after the upgrade and provides a clean method of roll-back, if necessary. For some service packs, administrators might prefer to upgrade each component of the repository manually. This information explains how to do that in a supported manner.</p>
+<p>You can selectively upgrade the components of your installation to match the versions listed in the <code>VERSIONS.md</code> file. This file is contained in the Alfresco Content Services distribution zip for the Service Pack.</p>
+<p>The <code>VERSION.md</code> file lists the following recommended components for Alfresco Content Services:</p>
+<ul>
+<li>Alfresco applications</li>
+<li>Alfresco modules and integrations</li>
+<li>Microsoft Office Suite</li>
+<li>Utility applications</li>
+<li>Operating Systems</li>
+<li>Databases</li>
+<li>Database Connectors</li>
+<li>Applications Servers</li>
+<li>Client Operating Systems</li>
+<li>Client browsers</li>
+<li>Java</li>
+</ul>
+<h3 class="is-collected" data-originalid="best-practices-for-applying-service-packs"><a class="is-hidden" data-header="H3" id="best-practices-for-applying-service-packs"></a>Best practices for applying service packs<a class="button" href="#best-practices-for-applying-service-packs"></a></h3>
+<ul>
+<li>
+<p>Read all related documentation</p>
+<p>Use the VERSION.md file along with the <a href="/content-services/5.2/support/">Supported Platforms Matrix</a> and <a href="#upgrading-alfresco-content-services">Upgrading Alfresco Content Services</a> to apply selective component upgrades.</p>
+</li>
+<li>
+<p>Create a backup of your system</p>
+<p>Make sure that you have a working backup of your system. Backups help you to restore the server to a previous working installation.</p>
+</li>
+<li>
+<p>Apply all the recommended updates</p>
+<p>You should use supported versions for each of the components in use and upgrade all items in a service pack, whenever possible.</p>
+</li>
+<li>
+<p>Update the test installation for various components (for example, the Operating Systems, Databases, Applications, Java, Alfresco applications, modules, and applications)</p>
+<p>Service packs must be tested on a non-production environment prior to being deployed to production. This will help to gauge the impact of such changes.</p>
+</li>
+<li>
+<p>Apply the update to production environment and deploy.</p>
+</li>
+</ul>
+<h2 class="is-collected" data-originalid="new-alfresco-content-services-configuration-properties"><a class="is-hidden" data-header="H2" id="new-alfresco-content-services-configuration-properties"></a>New Alfresco Content Services configuration properties<a class="button" href="#new-alfresco-content-services-configuration-properties"></a></h2>
+<p>Alfresco Content Services 5.2.7 provides a range of new properties for configuring your installation, along with their default settings. These properties can be set in the <code>alfresco-global.properties</code> file.</p>
+<ul>
+<li>
+<p><strong>authentication.protection.enabled=true</strong></p>
+<p>Specifies if the login protection feature is enabled or disabled.</p>
+</li>
+<li>
+<p><strong>authentication.protection.limit=10</strong></p>
+<p>Specifies the number of attempts after which the user id becomes protected.</p>
+</li>
+<li>
+<p><strong>authentication.protection.periodSeconds=6</strong></p>
+<p>Specifies the protection period after which a valid login attempt can be done.</p>
+</li>
+<li>
+<p><strong>content.metadataExtracter.pdf.overwritePolicy=PRAGMATIC</strong></p>
+<p>Specifies the default overwrite policy for <code>PdfBoxMetadataExtracter</code>.</p>
+</li>
+<li>
+<p><strong>content.transformer.retryOn.different.mimetype=true</strong></p>
+<p>Enables transformation retrying if the file mimetype differs the file extension. This property is ignored if <code>transformer.strict.mimetype.check</code> is true as these transformations will not take place.</p>
+</li>
+<li>
+<p><strong>dir.contentstore.bucketsPerMinute=0</strong></p>
+<p>Splits the data into a maximum number of buckets within the minute. The default value is zero, which means all the content created within the same minute will live in the same folder in the content store. If a value is specified, the content will be distributed into sub folders based on the second in which it was created. For example, dir.contentstore.bucketsPerMinute=6.</p>
+</li>
+<li>
+<p><strong>system.api.discovery.enabled=true</strong></p>
+<p>Specifies if the detailed version information about the repository should be returned from the Discovery REST API. The default value is true and it returns a successful response. If this property is set to false, Discovery is disabled for the system and the server returns a <code>501 Not Implemented</code> error code.</p>
+</li>
+<li>
+<p><strong>transformer.strict.mimetype.check=true</strong></p>
+<p>Checks that the declared mimetype (of the node) is the same as the derived mimetype of the content before a transformation takes place. Only files in the repository (not intermediate files in a transformer pipeline) are checked.</p>
+</li>
+<li>
+<p><strong>system.workflow.comment.property.max.length=4000</strong></p>
+<p>Specifies the max length that a comment on a task can have. It replaces the <code>system.workflow.jbpm.comment.property.max.length</code> property, which has been deprecated in Alfresco Content Services 5.2.7.</p>
+</li>
+<li>
+<p><strong>spaces.quickshare.link_expiry_actions.childname=app:quick_share_link_expiry_actions</strong></p>
+<p>Specifies the name of the folder which will be created (if it doesn’t already exist) under the Data Dictionary in Alfresco Share to serve as a container for all the expiry actions nodes.</p>
+</li>
+<li>
+<p><strong>system.quickshare.expiry_date.enforce.minimum.period=DAYS</strong></p>
+<p>By default, the difference between the quick share expiry date and the current time must be at least 1 day (24 hours). This can be changed to at least 1 hour or 1 minute for testing purposes. For example, if you set the value to <code>MINUTES</code>, the service will calculate the difference between NOW and the given expiry date in terms of minutes, and check for the difference to be greater than 1 minute.</p>
+</li>
+<li>
+<p><strong>system.remove-jbpm-tables-from-db.ignored=true</strong></p>
+<p>Removes all jBPM tables from the database. If set to false, it runs the script to delete the tables.</p>
+<blockquote>
+<p><strong>Note:</strong> The jBPM workflow engine was deprecated and all associated workflows were removed in Alfresco One 5.0. Any unused data will be removed when the <code>jbpm_</code> tables are removed. The Activiti BPM engine data in the <code>act_</code> tables is completely unaffected.</p>
+</blockquote>
+<p>In Alfresco Content Services 5.2.7, by default, the tables and the unused data still remains. In the future releases of Alfresco Content Services, the tables will be removed.</p>
+</li>
+</ul>
+<p>The properties to dynamically map Alfresco stores to a Solr 6 instance where the index for a store resides are:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">solr6.store.mappings=solrMappingAlfresco,solrMappingArchive
+solr6.store.mappings.value.solrMappingAlfresco.httpClientFactory=solrHttpClientFactory
+solr6.store.mappings.value.solrMappingAlfresco.baseUrl=/solr/alfresco
+solr6.store.mappings.value.solrMappingAlfresco.protocol=workspace
+solr6.store.mappings.value.solrMappingAlfresco.identifier=SpacesStore
+solr6.store.mappings.value.solrMappingArchive.httpClientFactory=solrHttpClientFactory
+solr6.store.mappings.value.solrMappingArchive.baseUrl=/solr/archive
+solr6.store.mappings.value.solrMappingArchive.protocol=archive
+solr6.store.mappings.value.solrMappingArchive.identifier=SpacesStore
+</code></pre>
+<h2 class="is-collected" data-originalid="upgrading-search"><a class="is-hidden" data-header="H2" id="upgrading-search"></a>Upgrading search<a class="button" href="#upgrading-search"></a></h2>
+<p>Use this information to migrate the search subsystem during an upgrade to 5.2.7.</p>
+<blockquote>
+<p><strong>Important:</strong> The Lucene search subsystem is not available in 5.2.7.</p>
+</blockquote>
+<blockquote>
+<p><strong>Important:</strong> During an upgrade, Solr 4 needs to reindex the entire repository. While reindexing is in progress, you may use Solr 1 for basic search functionality - new functionality enabled by Solr 4 (such as filtered searches) will not be available, and you may encounter other issues with search capabilities.</p>
+</blockquote>
+<p>This information describes the migration path of the following two examples:</p>
+<ul>
+<li>Upgrading from Alfresco Content Services 4.x with Lucene to Alfresco Content Services 5.2.7 with Solr 4</li>
+<li>
+<p>Upgrading from Alfresco Content Services 4.x with Solr 1.4 to Alfresco Content Services 5.2.7 with Solr 4</p>
+</li>
+<li><strong><a href="#issues-to-consider-before-upgrading-search">Issues to consider before upgrading search</a></strong><br/>
+Before beginning an upgrade of the search subsystems, there are some important issues you should consider.</li>
+<li><strong><a href="#upgrading-from-lucene-to-solr-4-search">Upgrading from Lucene to Solr 4 search</a></strong><br/>
+Older versions of Alfresco Content Services use the Lucene search server. You can upgrade from Alfresco Content Services 4.x with the Lucene search server to Alfresco Content Services 5.2.7 with the Solr 4 search server.</li>
+<li><strong><a href="#upgrading-from-solr-1.4-to-solr-4-search">Upgrading from Solr 1.4 to Solr 4 search</a></strong><br/>
+Use this information to upgrade from Alfresco Content Services 4.x with the Solr 1.4 search server to Alfresco Content Services 5.2.7 with the Solr 4 search server.</li>
+</ul>
+<h3 class="is-collected" data-originalid="issues-to-consider-before-upgrading-search"><a class="is-hidden" data-header="H3" id="issues-to-consider-before-upgrading-search"></a>Issues to consider before upgrading search<a class="button" href="#issues-to-consider-before-upgrading-search"></a></h3>
+<p>Before beginning an upgrade of the search subsystems, there are some important issues you should consider.</p>
+<p><strong>Setup wizard installation</strong></p>
+<p>Alfresco Content Services uses the Solr 1 search subsystem only during the upgrade process. When upgrading to using the setup wizards, you should install both the Solr 1 and Solr 4 search subsystems. If you wish to minimize the necessary downtime of the search subsystem while the Solr 4 indexes are being build, you must run Solr 1. Once the Solr 4 indexes are up to date, you must enable the Solr 4 subsystem and disable the Solr 1 subsystem.</p>
+<blockquote>
+<p><strong>Note:</strong> Note that when you have both the subsystems, you will need more memory. So, you might consider installing them as separate web applications on separate Tomcat instances.</p>
+</blockquote>
+<blockquote>
+<p><strong>Note:</strong> You do not have to use the Solr 1 search service during the upgrade process. Instead, you can let Solr 4 build its indexes, but during this time, any search carried out might return incomplete results. This is because only those documents that have been indexed are available for searching. Set the <code>NoIndex</code> option to avoid incomplete and/or misleading results. For more information, see <a href="/content-services/5.2/admin/search/#transactional-metadata-query">transactional metadata query</a>.</p>
+</blockquote>
+<p><strong>Solr 4 suggester configuration</strong></p>
+<p>Alfresco Content Services uses the suggester component in Solr to provide users with automatic suggestions for query terms.</p>
+<ul>
+<li>With new Alfresco Content Services 5.2.7 installations, the suggester is enabled for the workspace store, by default.</li>
+<li>
+<p>If you are upgrading to Alfresco Content Services 5.2.7 with Solr 4, before building the new index, we recommend that you disable the suggester property in the <code>&lt;solrRootDir&gt;/workspace-SpacesStore/conf/solrcore.properties</code> file:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">solr.suggester.enabled=false
+</code></pre>
+<p>This is because on a low specification system, building the suggester can cause CPU and IO load issues, which can affect other operations. When the Solr 4 index is up to date, the <code>solr.suggester.enabled</code> property can be reset to <code>true</code>.</p>
+<p>The Solr 4 suggester holds a view of the index. Normally, there is only one live view of the index. An old view can exist for a few seconds or minutes until all the running queries are complete. If there are two or more live views of the index, index tracking will not run. This only happens while the suggester is being build and if the process of building the suggester is slow. To solve this issue, you can configure how often the suggester will run, if it is enabled.</p>
+</li>
+</ul>
+<p>An out-of-the-box Alfresco Content Services application allows you to use three word phrase suggestions across the repository. Suggestions are not limited by permissions. To limit the scope, you can configure the suggester to use single words or two word phrases by changing schema.xml before you rebuild the index.</p>
+<h3 class="is-collected" data-originalid="upgrading-from-lucene-to-solr-4-search"><a class="is-hidden" data-header="H3" id="upgrading-from-lucene-to-solr-4-search"></a>Upgrading from Lucene to Solr 4 search<a class="button" href="#upgrading-from-lucene-to-solr-4-search"></a></h3>
+<p>Older versions of Alfresco Content Services use the Lucene search server. You can upgrade from Alfresco Content Services 4.x with the Lucene search server to Alfresco Content Services 5.2.7 with the Solr 4 search server.</p>
+<blockquote>
+<p><strong>Note:</strong> This documentation refers to <strong>Solr 1.4</strong> search subsystem as <strong>Solr</strong>.</p>
+</blockquote>
+<ol>
+<li>
+<p>For versions prior to Alfresco Content Services 4.x, upgrade to 4.x and continue to use the Lucene search subsystem as before.</p>
+</li>
+<li>
+<p>Install and configure Solr on Alfresco Content Services 4.x to track the repository.</p>
+<p>For more information, see <a href="/content-services/5.2/admin/search/#installing-and-configuring-solr">Installing and configuring Solr</a>.</p>
+</li>
+<li>
+<p>Monitor progress using the <code>SUMMARY</code> report.</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs">[http://localhost:8080/solr/admin/cores?action=SUMMARY&amp;wt=xml](http://localhost:8080/solr/admin/cores?action=SUMMARY&amp;wt=xml) 
+</code></pre>
+</li>
+<li>
+<p>When the Solr index is updated as reported by the <code>SUMMARY</code> report, enable the Solr subsystem and disable the Lucene subsystem.</p>
+</li>
+<li>
+<p>Follow the instructions for <a href="#upgrading-from-solr-1.4-to-solr-4-search">upgrading from Solr to Solr 4 search</a>.</p>
+</li>
+</ol>
+<h3 class="is-collected" data-originalid="upgrading-from-solr-14-to-solr-4-search"><a class="is-hidden" data-header="H3" id="upgrading-from-solr-14-to-solr-4-search"></a>Upgrading from Solr 1.4 to Solr 4 search<a class="button" href="#upgrading-from-solr-14-to-solr-4-search"></a></h3>
+<p>Use this information to upgrade from Alfresco Content Services 4.x with the Solr 1.4 search server to Alfresco Content Services 5.2.7 with the Solr 4 search server.</p>
+<p>To determine the current search server, navigate to the Search Manager page at <strong>Alfresco Share Admin Console &gt; Repository Services &gt; Search Service</strong>. Select the search subsystem from the <strong>Search Service In Use</strong> list.</p>
+<p>Follow the steps to migrate from Alfresco Content Services 4.x with Solr 1.4 search service to Alfresco Content Services 5.2.7 with Solr 4 search service.</p>
+<ol>
+<li>
+<p>Upgrade to Alfresco Content Services 5.2.7 and continue to use the Solr 1.4 search service as before.</p>
+<p>For information on migrating the Solr 1.4 indexes with Alfresco Content Services 4.x to Solr 1.4 with Alfresco Content Services 5.2.7, see <a href="#upgrading-the-solr-1.4-search-service">Upgrading Solr 1.4 search service</a>.</p>
+</li>
+<li>
+<p>Configure Solr 4 to track the repository. For details, see <a href="/content-services/5.2/admin/search/#installing-and-configuring-solr">Installing and Configuring Solr 4</a>.</p>
+</li>
+<li>
+<p>While Solr 4 builds its indexes, you can monitor progress using the <code>SUMMARY</code> report.</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs">[http://localhost:8080/solr4/admin/cores?action=SUMMARY&amp;wt=xml](http://localhost:8080/solr4/admin/cores?action=SUMMARY&amp;wt=xml) 
+</code></pre>
+<p>For details, see the <a href="/content-services/5.2/admin/search/#unindexed-solr-transactions">Unindexed Solr Transactions</a> topic.</p>
+</li>
+<li>
+<p>Optionally, you can use the Solr Admin Web interface to view Solr configuration details, run queries, and analyze document fields.</p>
+<ol>
+<li>
+<p>Open the FireFox <strong>Certificate Manager</strong> by selecting <strong>Firefox &gt; Preferences… &gt; Advanced &gt; Certificates &gt; View Certificates &gt; Your Certificates</strong>.</p>
+</li>
+<li>
+<p>Import the browser keystore <code>browser.p12</code> that is located in your <code>&lt;ALFRESCO_HOME&gt;/alf_data/keystore</code> directory.</p>
+</li>
+<li>
+<p>Enter the password <code>alfresco</code>.</p>
+<p>A window displays showing that the keystore has been imported successfully. The <strong>Certificate Manager</strong> now contains the imported keystore with the repository certificate under the <strong>Your Certificates</strong> tab.</p>
+</li>
+<li>
+<p>Close the <strong>Certificate Manager</strong> by clicking <strong>OK</strong>.</p>
+</li>
+<li>
+<p>In the browser, navigate to a Solr URL.</p>
+<p>For example, use <a href="http://localhost:8080/solr">http://localhost:8080/solr</a> for Solr and <a href="http://localhost:8080/solr">http://localhost:8080/solr4</a> for Solr 4.</p>
+<p>The browser displays an error message window to indicate that the connection is untrusted. This is due to the Alfresco certificate not being tied to the server IP address. In this case, view the certificate and confirm that it is signed by the Alfresco Certificate Authority.</p>
+</li>
+<li>
+<p>Expand <strong>I understand the risks</strong>.</p>
+</li>
+<li>
+<p>Select <strong>Add Exception</strong>.</p>
+</li>
+<li>
+<p>Click <strong>View</strong>.</p>
+<p>This displays the certificate.</p>
+</li>
+<li>
+<p>Confirm that the certificate was issued by Alfresco Certificate Authority, and then confirm the <strong>Security Exception</strong>.</p>
+</li>
+</ol>
+<p>Access to Solr 1.4/Solr 4 is then granted. The Solr Admin page is displayed. It is divided into two parts.</p>
+<p>The left-side of the screen is a menu under the Solr logo that provides navigation through various screens. The first set of links are for system-level information and configuration and provide access to Logging, Core Admin and Java Properties. At the end of this information is a list of Solr cores configured for this instance of Alfresco Content Services.</p>
+<p>The center of the screen shows the detail of the Solr core selected, such as statistics, summary report, and so on.</p>
+</li>
+<li>
+<p>Monitor the progress of both the Solr 1.4 and Solr 4.0 subsystems via the JMX client or the <code>SUMMARY</code> report.</p>
+<blockquote>
+<p><strong>Important:</strong> Do not use the Alfresco Share <strong>Admin Console</strong> tool to monitor the status of the subsystems as it will change the subsystem used for query. Only use the JMX client.</p>
+</blockquote>
+</li>
+<li>
+<p>When the index is updated as reported by the <code>SUMMARY</code> report, you can use the <code>REPORT</code> option and check the following:</p>
+<ul>
+<li>In the <code>REPORT</code> option, node count should match the number of live nodes in the repository (assuming nothing is changing and the index is updated). The index contains a document for failed nodes, so failures need to be considered separately.</li>
+<li>
+<p>Any missing transactions; if there are issues, use the <code>FIX</code> option.</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs">[http://localhost:8080/solr4/admin/cores?action=FIX](http://localhost:8080/solr4/admin/cores?action=FIX)
+</code></pre>
+<p>For more information, see the <a href="/content-services/5.2/admin/search/#troubleshooting-solr-index">Troubleshooting Solr Index</a> topic.</p>
+</li>
+<li>
+<p>Find errors with specific nodes using <code>DOC_TYPE:ErrorNode</code> option.</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs">[https://localhost:8446/solr4/alfresco/afts?q=DOC_TYPE:ErrorNode](https://localhost:8446/solr4/alfresco/afts?q=DOC_TYPE:ErrorNode) 
+</code></pre>
+</li>
+<li>
+<p>If there are any issues, use the <code>REINDEX</code> option with the relevant node id.</p>
+<pre><div class="copy-pane"></div><code class="language-http hljs">[http://localhost:8080/solr4/admin/cores?action=REINDEX&amp;txid=1&amp;acltxid=2&amp;nodeid=3&amp;aclid=4](http://localhost:8080/solr4/admin/cores?action=REINDEX&amp;txid=1&amp;acltxid=2&amp;nodeid=3&amp;aclid=4) 
+</code></pre>
+<p>For more information, see the <a href="/content-services/5.2/admin/search/#troubleshooting-solr-index">Troubleshooting Solr Index</a> topic.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>When the Solr 4 index is updated, you must enable the Solr 4 subsystem and disable the Solr 1.4 subsystem.</p>
+</li>
+<li>
+<p><em>(Optional)</em> To decommission (now redundant) Solr 1.4, follow the steps below:</p>
+<ol>
+<li>
+<p>Stop the Solr 1.4 search service.</p>
+</li>
+<li>
+<p>Delete the solr directory from <code>&lt;ALFRESCO_HOME&gt;/tomcat/webapps</code>.</p>
+</li>
+<li>
+<p>Delete the solr.xml file from <code>&lt;ALFRESCO_HOME&gt;tomcat/conf/Catalina/localhost</code>.</p>
+</li>
+<li>
+<p>Delete the solr directory from <code>&lt;ALFRESCO_HOME&gt;/alf_data</code>.</p>
+</li>
+</ol>
+</li>
+</ol>
+<h4 class="is-collected" data-originalid="upgrading-the-solr-1.4-search-service"><a class="is-hidden" data-header="H4" id="upgrading-the-solr-1.4-search-service"></a>Upgrading the Solr 1.4 search service<a class="button" href="#upgrading-the-solr-1.4-search-service"></a></h4>
+<p>To upgrade to the Solr 1.4 search service, whilst the Solr 4 indexes are being built, you must transition from a previous version of Alfresco Content Services (for example, version 4.2.x) with the Solr 1.4 search service to Alfresco Content Services 5.2.7 with the Solr 1.4 search service.</p>
+<ol>
+<li>
+<p>Install Alfresco Content Services 5.2.7 with both the Solr 1.4 and Solr 4 search services.</p>
+</li>
+<li>
+<p>From your old Solr 1.4 installation, copy all the indexes to the new Solr 1.4 installation.</p>
+<ol>
+<li>
+<p>Copy the alf_data/solr/workspace/SpacesStore/index directory from the old Solr 1.4 installation to the alf_data/solr/workspace/SpacesStore/index directory of the new Solr 1.4 installation.</p>
+</li>
+<li>
+<p>Copy the alf_data/solr/archive/SpacesStore/index directory from the old Solr 1.4 installation to the alf_data/solr/archive/SpacesStore/index directory of the new Solr 1.4 installation.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Reapply the configuration changes made to the <code>solrcore.properties</code> file of the old Solr 1.4 installation to the solrcore.properties file of the new Solr 1.4 installation.</p>
+<ol>
+<li>
+<p>Reapply the changes made to the <code>alf_data/solr/workspace-SpacesStore/conf/solrcore.properties</code> file from the old Solr 1.4 installation to the <code>alf_data/solr/workspace-SpacesStore/conf/solrcore.properties</code> file of the new Solr 1.4 installation.</p>
+</li>
+<li>
+<p>Reapply the changes made to the <code>alf_data/solr/archive-SpacesStore/conf/solrcore.properties</code> file from the old Solr 1.4 installation to the <code>alf_data/solr/archive-SpacesStore/conf/solrcore.properties</code> file of the new Solr 1.4 installation.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>Ensure that your Alfresco Content Services 5.2.7 instance is set to use Solr 1.4 search service during this process.</p>
+</li>
+</ol>
+<p>To validate that your old Solr 1.4 indexes and configuration changes are correctly copied over to the new Solr 1.4 installation, follow these steps:</p>
+<ol>
+<li>Run Alfresco Content Services 4.x with the old Solr 1.4 installation, and then run Alfresco Content Services 5.2.7 with the new Solr 1.4 installation.</li>
+<li>Generate and save the SUMMARY report for both the old and the new Solr indexes.</li>
+<li>Compare the two SUMMARY reports to ensure that both have the same number of nodes, transactions, and ACLs.</li>
+</ol>
+<h2 class="is-collected" data-originalid="validating-an-upgrade"><a class="is-hidden" data-header="H2" id="validating-an-upgrade"></a>Validating an upgrade<a class="button" href="#validating-an-upgrade"></a></h2>
+<p>Once you have upgraded, follow these steps to validate the new installation.</p>
+<ol>
+<li>
+<p>Restart the Alfresco Content Services server.</p>
+<p>The configuration overrides ensure the server immediately directs data to the appropriate locations.</p>
+</li>
+<li>
+<p>Monitor the startup log messages for information on the status of the upgrade.</p>
+</li>
+<li>
+<p>Validate the new installation using a blank repository.</p>
+</li>
+<li>
+<p>Configure the new installation with a new repository (not the existing one).</p>
+</li>
+<li>
+<p>Verify the database connection details and data folder locations are set according to the environment in which the server is running.</p>
+</li>
+<li>
+<p>Start Alfresco Content Services and validate the system works correctly.</p>
+</li>
+<li>
+<p>Shut down Alfresco Content Services.</p>
+</li>
+<li>
+<p>When you are certain the new installation is thoroughly validated, remove the old installation and repository.</p>
+</li>
+</ol>
+<h2 class="is-collected" data-originalid="testing-an-upgrade"><a class="is-hidden" data-header="H2" id="testing-an-upgrade"></a>Testing an upgrade<a class="button" href="#testing-an-upgrade"></a></h2>
+<p>Testing an upgrade checks that Alfresco Content Services is successfully upgraded and is working as expected after the upgrade.</p>
+<h3 class="is-collected" data-originalid="test-and-familiarize-after-upgrading"><a class="is-hidden" data-header="H3" id="test-and-familiarize-after-upgrading"></a>Test and familiarize after upgrading<a class="button" href="#test-and-familiarize-after-upgrading"></a></h3>
+<p>You have successfully upgraded. Now test that the core features and functionalities that you intend to use work as expected.</p>
+<p>Here are some of the tips to help you familiarize yourself.</p>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you create one or two test sites for testing purpose and put all your test data in those sites. After finishing the tests, you can delete the test sites in order to clear your database.</p>
+</blockquote>
+<ul>
+<li>Check if the roles users had in the previous version are still valid in the new upgraded version.</li>
+<li>Check if your data or document in the previous version are available in the new upgraded version.</li>
+</ul>
+<h3 class="is-collected" data-originalid="test-the-alfresco-content-services-server-after-customizing-an-upgrade"><a class="is-hidden" data-header="H3" id="test-the-alfresco-content-services-server-after-customizing-an-upgrade"></a>Test the Alfresco Content Services server after customizing an upgrade<a class="button" href="#test-the-alfresco-content-services-server-after-customizing-an-upgrade"></a></h3>
+<p>There are a number of tests that you can perform after customizing an upgrade.</p>
+<ul>
+<li>Make sure that the server is up and running.</li>
+<li>Make sure that the errors in the alfresco.log file. are checked and understood.</li>
+</ul>
+<h3 class="is-collected" data-originalid="test-and-familiarize-after-upgrading-and-configuring"><a class="is-hidden" data-header="H3" id="test-and-familiarize-after-upgrading-and-configuring"></a>Test and familiarize after upgrading and configuring<a class="button" href="#test-and-familiarize-after-upgrading-and-configuring"></a></h3>
+<p>You have successfully upgraded and configured Alfresco Content Services. Now make sure that the features and customizations you have added are operational.</p>
+<p>Here are some of the tips to help you test your customizations.</p>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you create one or two test sites for testing purpose and put all your test data in those sites. After finishing the tests, you can delete the test sites in order to clear your database.</p>
+</blockquote>
+<ul>
+<li>Check if the users or groups created previously, still exist.</li>
+<li>Check if all the dashboards created previously, still exist.</li>
+<li>Check if the folders in the document library that were created prior to the upgrade, still exist.</li>
+</ul>
+<h3 class="is-collected" data-originalid="test-and-familiarize-after-upgrading-in-a-cluster"><a class="is-hidden" data-header="H3" id="test-and-familiarize-after-upgrading-in-a-cluster"></a>Test and familiarize after upgrading in a cluster<a class="button" href="#test-and-familiarize-after-upgrading-in-a-cluster"></a></h3>
+<p>You have successfully upgraded and configured Alfresco Content Services in a distributed/clustered environment. Now make sure that the features and customizations you have added are operational.</p>
+<p>Here are some of the tips to help you test your customizations.</p>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you create one or two test sites for testing purpose and put all your test data in those sites. After finishing the tests, you can delete the test sites in order to clear your database.</p>
+</blockquote>
+<ul>
+<li>Check that various components are communicating with each other.</li>
+<li>For a clustered upgrade, check if one node is down, check if the request is forwarded to the next available node.</li>
+</ul>
+<h3 class="is-collected" data-originalid="test-and-familiarize-after-upgrading-and-configuring-in-a-cluster"><a class="is-hidden" data-header="H3" id="test-and-familiarize-after-upgrading-and-configuring-in-a-cluster"></a>Test and familiarize after upgrading and configuring in a cluster<a class="button" href="#test-and-familiarize-after-upgrading-and-configuring-in-a-cluster"></a></h3>
+<p>You have successfully upgraded and configured Alfresco Content Services in a distributed/clustered environment. Now make sure that the features and customizations you have added are operational.</p>
+<p>Here are some of the tips to help you test your customizations.</p>
+<blockquote>
+<p><strong>Note:</strong> We recommend that you create one or two test sites for testing purpose and put all your test data in those sites. After finishing the tests, you can delete the test sites in order to clear your database.</p>
+</blockquote>
+<ul>
+<li>Check if the users or groups created previously, still exist.</li>
+<li>Check if all the dashboards created previously, still exist.</li>
+<li>Check if the folders in the document library that were created prior to the upgrade, still exist.</li>
+<li>Check if clustering is working properly by running the <a href="/content-services/5.2/admin/cluster/#managing-members-of-a-cluster">cluster validation tool</a> in the Admin Console.</li>
+</ul>
+<h2 class="is-collected" data-originalid="restoring-production-data"><a class="is-hidden" data-header="H2" id="restoring-production-data"></a>Restoring production data<a class="button" href="#restoring-production-data"></a></h2>
+<p>Use this information to restore production data.</p>
+<p>The <code>dir.root</code> directory is defined in the <code>alfresco-global.properties</code> file. By default, this directory is named <code>alf_data</code> and is located within the directory where Alfresco Content Services is installed.</p>
+<ol>
+<li>
+<p>Restore the backup into the new repository.</p>
+<p>If Solr is being used, put the following directories from your backup to the dir.root directory on a new instance.</p>
+<ul>
+<li>contentstore directory</li>
+<li>solr/workspace directory (optional)</li>
+<li>solr/archive directory (optional)</li>
+<li>contentstore.deleted directory</li>
+</ul>
+<p>Some of the above mentioned directories are optional. This is because if the indexes are not copied over from the previous installation, Solr will query Alfresco Content Services and rebuild its index in background after the startup. It may take more time to rebuild indexes on large repositories. Applications will be accessible during reindex process.</p>
+</li>
+<li>
+<p>Point the new deployment to the old database via the <code>db.*</code> properties in <code>alfresco-global.properties</code> by providing the JDBC URL, database name, login credentials, and any other relevant configuration options. Remember to specify the relevant JDBC driver into your application server’s classpath.</p>
+</li>
+</ol>
+</article></body></html>

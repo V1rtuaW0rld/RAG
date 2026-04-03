@@ -1,0 +1,141 @@
+<html><head><title>
+      Alfresco Docs - Aikau Widgets Extension Point
+    </title></head><body><article>
+<p>Aikau pages are built up of widgets. There are two types of widgets, presentation widgets and service widgets. These 
+JavaScript widgets are Dojo classes. A widget can have its own CSS, HTML, and Properties.</p>
+<p>Architecture Information: <a href="/content-services/5.2/develop/software-architecture/#sharearchitecture">Share Architecture</a></p>
+<h2 class="is-collected" data-originalid="description"><a class="is-hidden" data-header="H2" id="description"></a>Description<a class="button" href="#description"></a></h2>
+<p>Aikau menus, pages, and dashlets are all using Aikau widgets to build their user interface. An Aikau Widget contains 
+both JavaScript, HTML, CSS, and resource properties to form a self contained component. Aikau widgets are implemented as 
+Dojo classes and uses classes from the Dijit widget library. Alfresco Share comes with a lot of Aikau widgets out of 
+the box such as for example:</p>
+<ul>
+<li>Charts</li>
+<li>Dialogs</li>
+<li>Document Library Menu, List, Views, Filter, Toolbar</li>
+<li>Document Pickers, Preview, Upload</li>
+<li>Editors</li>
+<li>Event Publish/Subscribe</li>
+<li>Forms with controls - button, text fields, labels, drop downs, date, pickers, radio, etc</li>
+<li>Header</li>
+<li>Layouts - classic window, vertical, horizontal, etc</li>
+<li>Lists</li>
+<li>Menu</li>
+<li>Navigation - links, tree</li>
+<li>Reports</li>
+<li>Search</li>
+<li>Services such as Action Service, Content Service, Navigation Service, Tag Service, etc</li>
+</ul>
+<p>For a full list of widgets, and documentation, see <a href="http://dev.alfresco.com/resource/docs/aikau-jsdoc/" target="_blank">Aikau Widget Library</a>. 
+If there is no widget here that fits your needs then you implement your own custom Aikau widget. Let’s take an example 
+of a simple page with a custom HelloWorld widget, the page JSON looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">model.jsonModel = {
+    <span class="hljs-attr">widgets</span>: [
+        {
+            <span class="hljs-attr">id</span>: <span class="hljs-string">"SET_PAGE_TITLE"</span>,
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"alfresco/header/SetTitle"</span>,
+            <span class="hljs-attr">config</span>: {
+                <span class="hljs-attr">title</span>: <span class="hljs-string">"Hello World"</span>
+            }
+        },
+        {
+            <span class="hljs-attr">id</span>: <span class="hljs-string">"DEMO_SIMPLE_MSG"</span>,
+            <span class="hljs-attr">name</span>: <span class="hljs-string">"example/widgets/HelloWorldTextWidget"</span>
+        }
+    ]
+};      
+</code></pre>
+<p>Here we got a custom widget called <code>HelloWorldTextWidget</code> in the Dojo AMD package <code>exmaple/widgets</code>. To implement this 
+widget we need to create a JavaScript file called <code>HelloWorldTextWidget.js</code> and put it in the <code>/js/example/widgets</code> directory. 
+The implementation of the widget looks like this:</p>
+<pre><div class="copy-pane"></div><code class="language-javascript hljs">define([<span class="hljs-string">"dojo/_base/declare"</span>,
+        <span class="hljs-string">"dijit/_WidgetBase"</span>,
+        <span class="hljs-string">"alfresco/core/Core"</span>,
+        <span class="hljs-string">"dijit/_TemplatedMixin"</span>,
+        <span class="hljs-string">"dojo/text!./HelloWorldTextWidget.html"</span>
+    ],
+    <span class="hljs-function"><span class="hljs-keyword">function</span>(<span class="hljs-params">declare, _Widget, Core, _Templated, template</span>) </span>{
+        <span class="hljs-keyword">return</span> declare([_Widget, Core, _Templated], {
+            <span class="hljs-attr">templateString</span>: template,
+            <span class="hljs-attr">i18nRequirements</span>: [ {<span class="hljs-attr">i18nFile</span>: <span class="hljs-string">"./HelloWorldTextWidget.properties"</span>} ],
+            <span class="hljs-attr">cssRequirements</span>: [{<span class="hljs-attr">cssFile</span>:<span class="hljs-string">"./HelloWorldTextWidget.css"</span>}],
+            
+            <span class="hljs-attr">buildRendering</span>: <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">example_widgets_HelloWorldTextWidget__buildRendering</span>(<span class="hljs-params"></span>) </span>{
+                <span class="hljs-built_in">this</span>.helloWorldMsg = <span class="hljs-built_in">this</span>.message(<span class="hljs-string">'hello.world'</span>);
+                <span class="hljs-built_in">this</span>.inherited(<span class="hljs-built_in">arguments</span>);
+
+            }
+        });
+});      
+</code></pre>
+<p>This widget is based on an HTML template defined in a file called <code>HelloWorldTextWidget.html</code>, this file should be 
+placed in the same place as the Widget class:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"helloWorldMsgStyle"</span>&gt;</span>${helloWorldMsg}<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+</code></pre>
+<p>The widget also uses a property called <code>hello.world</code> that needs to be available in a resource file called 
+<code>HelloWorldTextWidget.properties</code>, it also needs to be located in the same place as the Widget class:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">hello.world=This is just a test page. Hello World! (Aikau)
+</code></pre>
+<p>Finally the widget template uses a CSS style called <code>helloWorldMsgStyle</code> that needs to be available in a resource file 
+called <code>HelloWorldTextWidget.css</code>, located in the same place as the Widget class:</p>
+<pre><div class="copy-pane"></div><code class="language-text hljs plaintext">.helloWorldMsgStyle {
+    border: 1px #000000 solid;
+    padding: 1em;
+    width: 100px;
+    background-color:lightgrey;
+}      
+</code></pre>
+<p>Before this widget can be loaded by the Dojo AMD loader the package that it is located in must be registered. This is 
+done via a Surf Extension Module as follows:</p>
+<pre><div class="copy-pane"></div><code class="language-xml hljs"><span class="hljs-tag">&lt;<span class="hljs-name">extension</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">modules</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">module</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">id</span>&gt;</span>Example Aikau Widgets<span class="hljs-tag">&lt;/<span class="hljs-name">id</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">auto-deploy</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">auto-deploy</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">configurations</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">config</span> <span class="hljs-attr">evaluator</span>=<span class="hljs-string">"string-compare"</span> <span class="hljs-attr">condition</span>=<span class="hljs-string">"WebFramework"</span> <span class="hljs-attr">replace</span>=<span class="hljs-string">"false"</span>&gt;</span>
+          <span class="hljs-tag">&lt;<span class="hljs-name">web-framework</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">dojo-pages</span>&gt;</span>
+              <span class="hljs-tag">&lt;<span class="hljs-name">packages</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">package</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"example"</span> <span class="hljs-attr">location</span>=<span class="hljs-string">"js/example"</span>/&gt;</span>
+              <span class="hljs-tag">&lt;/<span class="hljs-name">packages</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">dojo-pages</span>&gt;</span>
+          <span class="hljs-tag">&lt;/<span class="hljs-name">web-framework</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">config</span>&gt;</span>
+      <span class="hljs-tag">&lt;/<span class="hljs-name">configurations</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">module</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">modules</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">extension</span>&gt;</span>
+</code></pre>
+<h2 class="is-collected" data-originalid="deployment---app-server"><a class="is-hidden" data-header="H2" id="deployment---app-server"></a>Deployment - App Server<a class="button" href="#deployment---app-server"></a></h2>
+<ul>
+<li><code>tomcat/shared/classes/alfresco/web-extension/site-webscripts</code> (Untouched by re-deployments and upgrades)</li>
+</ul>
+<p>Best practice is to put the file in a directory that explains what the file is for, such as for example:</p>
+<ul>
+<li>tomcat/shared/classes/alfresco/web-extension/site-webscripts/org/alfresco/training/components/form/controls</li>
+</ul>
+<h2 class="is-collected" data-originalid="deployment-all-in-one-sdk-project"><a class="is-hidden" data-header="H2" id="deployment-all-in-one-sdk-project"></a>Deployment All-in-One SDK project<a class="button" href="#deployment-all-in-one-sdk-project"></a></h2>
+<ul>
+<li><code>aio/share-jar/src/main/resources/alfresco/web-extension/site-data/extensions</code> - Extension modules with Dojo package definitions (i.e. the JavaScript packages where the Widgets live)</li>
+<li><code>aio/share-jar/src/main/resources/META-INF/resources/share-jar/js/&lt;dojo package&gt;</code> - web resources, such as Aikau Widgets</li>
+</ul>
+<h2 class="is-collected" data-originalid="more-information"><a class="is-hidden" data-header="H2" id="more-information"></a>More Information<a class="button" href="#more-information"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/develop/reference/aikau-intro-ref/">Introduction to Aikau</a></li>
+<li><a href="http://dev.alfresco.com/resource/docs/aikau-jsdoc/" target="_blank">Aikau Widget Reference</a> - Look here before you start creating widgets, one might exist that does what you want.</li>
+</ul>
+<h2 class="is-collected" data-originalid="tutorials"><a class="is-hidden" data-header="H2" id="tutorials"></a>Tutorials<a class="button" href="#tutorials"></a></h2>
+<ul>
+<li><a href="/content-services/5.2/tutorial/share/amd/">Adding new AMD packages for Aikau Widgets</a></li>
+<li><a href="https://github.com/Alfresco/Aikau/blob/master/tutorial/chapters" target="_blank">Aikau Tutorials on GitHub</a></li>
+</ul>
+<h2 class="is-collected" data-originalid="developer-blogs"><a class="is-hidden" data-header="H2" id="developer-blogs"></a>Developer Blogs<a class="button" href="#developer-blogs"></a></h2>
+<ul>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/latest-updates-to-share-and-surf/ba-p/289014" target="_blank">Aikau background and concepts</a></li>
+<li><a href="https://hub.alfresco.com/t5/alfresco-content-services-blog/creating-custom-share-widgets/ba-p/289040" target="_blank">Creating custom Aikau Widgets</a></li>
+<li><a href="https://docs.google.com/document/d/1q25jA5EQ5PRYekr8tpM3ELlwOQ8Ht3Ng6D4VWsKoZtY/pub" target="_blank">Deep dive into Dojo, Dijit, and Aikau development.</a> - lots of information around creating Aikau widgets</li>
+<li><a href="http://ohej.github.io/alfresco-tutorials/tutorial/aikau/tutorial.html" target="_blank">Aikau Tutorial</a></li>
+</ul>
+</article></body></html>

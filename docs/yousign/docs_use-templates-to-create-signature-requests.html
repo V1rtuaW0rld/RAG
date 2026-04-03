@@ -1,0 +1,162 @@
+<html><head><title>Use templates to create Signature Requests</title></head><body><main class="SuperHubDoc3Z-1XSVTg-Q1 rm-Guides" id="content"><div class="SuperHubDoc-container2RY1FPE4Ewze rm-Container rm-Container_flex"><article class="SuperHubDoc-article3ArTrEavUTKg rm-Article rm-Guides-SuperHub"><header id="content-head"><div class="row clearfix"><div class="col-xs-9"><h1>Use templates to create Signature Requests</h1><div class="excerpt"><div class="rm-Markdown markdown-body" data-testid="RDMD"><p>On this page, you will learn how to leverage templates to create Signature Requests, from the API or the Application</p></div></div></div></div></header><div class="grid-container-fluid" id="content-container"><section class="content-body grid-75"><div class="rm-Markdown markdown-body rm-Markdown markdown-body ng-non-bindable" data-testid="RDMD" style="margin-left: 31px;"><h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="create-a-signature-request-from-a-template"></div><div class="heading-text">Create a Signature Request from a Template</div><a aria-label="Skip link to Create a Signature Request from a Template" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-a-signature-request-from-a-template"></a></h1>
+<p>Go on the <a href="https://yousign.app/auth/workspace/templates/list" target="_self">Template page</a> of your Yousign app, select the Template of your choice, then copy its <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">template ID</span></code>.</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/5c67dfd4383328bf65c1cec943b7e9f89d3a18725a44d61ced09d1c5a7f2b4e3-image.png" title="" width="80% "/></span></span>
+<br/>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="template-status"></div><div class="heading-text">Template status</div><a aria-label="Skip link to Template status" class="heading-anchor-icon fa fa-regular fa-anchor" href="#template-status"></a></h3><p>Make sure that the Template status is set to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">active</span></code> and not <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">draft</span></code>.</p></blockquote>
+<p>Then, initiate a new Signature Request with the usual <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">POST /signature_requests</span></code> endpoint (see <a href="/reference/post-signature_requests-1" target="_self">API Reference</a>), and specify a value for the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">template_id</span></code> property.</p>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>
+}</div></code></pre></div></div>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="workspaces-scope"></div><div class="heading-text">Workspaces scope</div><a aria-label="Skip link to Workspaces scope" class="heading-anchor-icon fa fa-regular fa-anchor" href="#workspaces-scope"></a></h3><p>In the app, we can choose to restrict the use of a Template to a specific <strong>Workspace</strong>.<br/>
+When creating a new Signature Request from a Template, you should make sure to either:</p><ul>
+<li><strong>not</strong> specify a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">workspace_id</span></code> for the new Signature Request, it will automatically be created in the Template’s Workspace.</li>
+<li>specify a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">workspace_id</span></code> for the new Signature Request that correspond to the Template’s Workspace. If both Workspaces are different, it will generate an error.</li>
+</ul></blockquote>
+<p>The Signature Request that has been initiated will inherit all the pre-configured elements from the Template.<br/>
+From that point, you can <strong>keep editing</strong> your Signature Request as usual (add Signers, Approvers, modify settings, etc.).<br/>
+Once you are done, you must <strong>activate</strong> the Signature Request (see <a href="/reference/post-signature_requests-signaturerequestid-activate-1" target="_self">API reference</a>).</p>
+<ul>
+<li>Case 1: only the document has been pre-configured on the Template. Then you must add at least one Signer to the Signature Request after initiation before being able to activate it.</li>
+<li>Case 2: a document and at least one Signer has been pre-configured on the Template. Then you can activate the Signature Request right after the initiation.</li>
+</ul>
+<blockquote class="callout callout_info" theme="📘"><span class="callout-icon">📘</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="environment-scope"></div><div class="heading-text">Environment scope</div><a aria-label="Skip link to Environment scope" class="heading-anchor-icon fa fa-regular fa-anchor" href="#environment-scope"></a></h3><p>To test your template in the <strong>Sandbox environment</strong>, you need to set the Templates page of your app to <strong>Sandbox mode</strong>.</p><ul>
+<li>Templates created in <strong>Sandbox mode</strong> can only be used to create a Signature Requests in the <strong>Sandbox environment</strong>.</li>
+<li>Templates created in <strong>Production</strong> mode can only be used to create a Signature Requests in the <strong>Production environment</strong>.</li>
+</ul><p>Learn more about environments in <a href="/docs/environments-new" target="_self">this guide</a>.</p></blockquote>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="create-a-signature-request-from-a-template-with-placeholder-signers"></div><div class="heading-text">Create a Signature Request from a Template with Placeholder Signers</div><a aria-label="Skip link to Create a Signature Request from a Template with Placeholder Signers" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-a-signature-request-from-a-template-with-placeholder-signers"></a></h1>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="add-a-placeholder-signer"></div><div class="heading-text">Add a Placeholder Signer</div><a aria-label="Skip link to Add a Placeholder Signer" class="heading-anchor-icon fa fa-regular fa-anchor" href="#add-a-placeholder-signer"></a></h3>
+<p>When adding a Signer to a Template in your Yousign app, you must choose between two options:</p>
+<ul>
+<li><strong>Recurring Signer</strong>: use this option to assign a person who will be consistent across all  requests created from the Template. You must add the person’s details directly in the Template.</li>
+<li><strong>Placeholder Signer</strong>: this option is ideal if a different person will sign each time a request is created.</li>
+</ul>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/b8b1521cfca4f7892f7867e7c56fcac5f800953c5746301e150b49a218e3bd3c-image.png" title="" width="70% "/></span></span>
+<p>The Placeholder Signer is given a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> (e.g. seller, buyer...).</p>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/9a384c1c2a7fdcce295eec14b9767cf606799b9aa7d6d69454fc93caa2a415de-image.png" title="" width="-19px"/></span></span>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="create-the-signature-request-from-api"></div><div class="heading-text">Create the Signature Request from API</div><a aria-label="Skip link to Create the Signature Request from API" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-the-signature-request-from-api"></a></h3>
+<ol>
+<li>Go to the <a href="https://yousign.app/auth/workspace/templates/list" target="_self">Template page</a> of your Yousign app, select the Template of your choice, then go to <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">Edit template</span></code>.</li>
+</ol>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/d08963edd19099b6ad683c708a09a4dba368a5794788b753aeb73c36eb4d1526-image.png" title="" width="70% "/></span></span>
+<ol start="2">
+<li>Retrieve the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> of each Placeholder Signer on the right panel. In this example, the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> is <em>seller</em>.</li>
+</ol>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/4994a71e48e971a2e3346e91b1d52ac2ffc04e6b0fc582eeb0c4cbe9bf40aba4-image.png" title="" width="70% "/></span></span>
+<ol start="3">
+<li>When you initiate a new Signature Request from the API, you must replace each Placeholder Signer with a real Signer.<br/>
+Use the usual <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">POST /signature_requests</span></code> endpoint (see <a href="/reference/post-signature_requests-1" target="_self">API Reference</a>), and specify values for the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">template_placeholders</span></code> object. Each placeholder Signer is identified thanks to its <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> property.<br/>
+⚠️ The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> is case sensitive, so make sure to use the exact copy (i.e. <em>"Seller"</em> is different from <em>"seller"</em>).<br/>
+As usual, you can either create a Signer from scratch or use an existing Contact or User (see <a href="/docs/signer-1" target="_self">Signer page</a>).</li>
+</ol>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+  <span class="cm-property">"template_placeholders"</span>: {
+    <span class="cm-property">"signers"</span>: [
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"seller"</span>,
+        <span class="cm-property">"info"</span>: {
+          <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+          <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+          <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+          <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+        }
+      }
+    ]
+  }
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+  <span class="cm-property">"template_placeholders"</span>: {
+    <span class="cm-property">"signers"</span>: [
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"seller"</span>,
+        <span class="cm-property">"info"</span>: {
+          <span class="cm-property">"first_name"</span>: <span class="cm-string">"John"</span>,
+          <span class="cm-property">"last_name"</span>: <span class="cm-string">"Doe"</span>,
+          <span class="cm-property">"email"</span>: <span class="cm-string">"john.doe@example.com"</span>,
+          <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+        }
+      },
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"buyer"</span>,
+        <span class="cm-property">"info"</span>: {
+          <span class="cm-property">"first_name"</span>: <span class="cm-string">"Maria"</span>,
+          <span class="cm-property">"last_name"</span>: <span class="cm-string">"Smith"</span>,
+          <span class="cm-property">"email"</span>: <span class="cm-string">"maria.smith@example.com"</span>,
+          <span class="cm-property">"locale"</span>: <span class="cm-string">"en"</span>
+        }
+      }
+    ]
+  }
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+  <span class="cm-property">"template_placeholders"</span>: {
+    <span class="cm-property">"signers"</span>: [
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"seller"</span>,
+        <span class="cm-property">"info"</span>: {
+          <span class="cm-property">"contact_id"</span>: <span class="cm-string">"9b6ed2f3-244f-487a-baa1-bbe4f51c8748"</span>
+        }
+      }
+    ]
+  }
+}</div></code></pre><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+  <span class="cm-property">"template_placeholders"</span>: {
+    <span class="cm-property">"signers"</span>: [
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"seller"</span>,
+        <span class="cm-property">"info"</span>: {
+          <span class="cm-property">"user_id"</span>: <span class="cm-string">"9b6ed2f3-244f-487a-baa1-bbe4f51c8748"</span>
+        }
+      }
+    ]
+  }
+}</div></code></pre></div></div>
+<h1 class="heading heading-1 header-scroll"><div class="heading-anchor anchor waypoint" id="create-a-signature-request-from-a-template-with-empty-read-only-text-fields"></div><div class="heading-text">Create a Signature Request from a Template with empty Read-Only Text Fields</div><a aria-label="Skip link to Create a Signature Request from a Template with empty Read-Only Text Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-a-signature-request-from-a-template-with-empty-read-only-text-fields"></a></h1>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="add-an-empty-read-only-text-field-on-a-template"></div><div class="heading-text">Add an empty Read-Only Text Field on a template</div><a aria-label="Skip link to Add an empty Read-Only Text Field on a template" class="heading-anchor-icon fa fa-regular fa-anchor" href="#add-an-empty-read-only-text-field-on-a-template"></a></h3>
+<blockquote class="callout callout_default" theme="💡"><span class="callout-icon">💡</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="read-only-text-fields"></div><div class="heading-text">Read-Only Text Fields</div><a aria-label="Skip link to Read-Only Text Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#read-only-text-fields"></a></h3><p>Read-Only Text Fields allow you to add text on a document that won't be editable by any of the recipients. It's a way to quickly edit the document before sending it for signature.</p></blockquote>
+<p>On a Template, you can choose to let such Field <em>empty</em>, and just assign it a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> that helps identify the Field. Those Fields will have to be populated when a new Signature Request is created from the Template. This feature is particularly useful when certain document details, such as prices or terms, need to be customised for each request.</p>
+<p>For example, on the Template of a sales contract, you can add an empty Read-Only Text Field, and give it a "price" <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code>. Then each time a Signature Request will be created from that Template, you will be able to put a different price in that field (manually on the app or via API).</p>
+<ol>
+<li>Add a Read-Only Text Field</li>
+<li>Select “Fill this field later"</li>
+<li>Give a <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> to the Field</li>
+</ol>
+<span aria-label="Expand image" class="img lightbox closed" role="button" tabindex="0"><span class="lightbox-inner"><img alt="" class="img img-align-center" height="auto" loading="lazy" src="https://files.readme.io/1d8c460c04dc62c5440656b3d8f977fc041e8c01dba10bf4c8f148886054fbd2-image.png" title="" width="70% "/></span></span>
+<ol start="4">
+<li>Your empty Read-Only Text Field has been added to the Template</li>
+</ol>
+<h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="create-a-signature-request-and-populate-the-templates-empty-read-only-text-fields"></div><div class="heading-text">Create a Signature Request and populate the Template's empty Read-Only Text Fields</div><a aria-label="Skip link to Create a Signature Request and populate the Template's empty Read-Only Text Fields" class="heading-anchor-icon fa fa-regular fa-anchor" href="#create-a-signature-request-and-populate-the-templates-empty-read-only-text-fields"></a></h3>
+<p>When you initiate a new Signature Request from the API, you must add a text value to each empty Read-Only Text Field contained in the Template.<br/>
+Use the usual <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">POST /signature_requests</span></code> endpoint (see <a href="post-signature_requests-1" target="_self">API reference</a>), and specify values for the <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">template_placeholders</span></code> object. Each empty Read-only Text Field is identified thanks to its <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> property.</p>
+<blockquote class="callout callout_warn" theme="🚧"><span class="callout-icon">🚧</span><h3 class="heading heading-3 header-scroll"><div class="heading-anchor anchor waypoint" id="formatting-rules"></div><div class="heading-text">Formatting rules</div><a aria-label="Skip link to Formatting rules" class="heading-anchor-icon fa fa-regular fa-anchor" href="#formatting-rules"></a></h3><ul>
+<li>The <code class="rdmd-code lang-undefined theme-light"><span class="cm-s-neo" data-testid="SyntaxHighlighter">label</span></code> is case sensitive, so make sure to use the exact copy (i.e. <em>"price"</em> is different from <em>"Price"</em>).</li>
+<li>The text length must not exceed the size of the empty Read-Only Text Fields on the Template. If you want to allow long text, make sure to extend the field.</li>
+</ul></blockquote>
+<div class="CodeTabs CodeTabs_initial theme-light"><div class="CodeTabs-toolbar"></div><div class="CodeTabs-inner"><pre><code class="rdmd-code lang-json theme-light" data-lang="json"><div class="cm-s-neo" data-testid="SyntaxHighlighter">{
+  <span class="cm-property">"name"</span>: <span class="cm-string">"A new SR from a Template"</span>,
+  <span class="cm-property">"delivery_mode"</span>: <span class="cm-string">"email"</span>,
+  <span class="cm-property">"template_id"</span>: <span class="cm-string">"9a93d3b5-fb3b-4abf-9e70-26315b33506c"</span>,
+  <span class="cm-property">"template_placeholders"</span>: {
+    <span class="cm-property">"read_only_text_fields"</span>: [
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"price"</span>,
+        <span class="cm-property">"text"</span>: <span class="cm-string">"€5,000"</span>
+      },
+      {
+        <span class="cm-property">"label"</span>: <span class="cm-string">"paiement type"</span>,
+        <span class="cm-property">"text"</span>: <span class="cm-string">"bank transfer"</span>
+      }
+    ]
+  }
+}</div></code></pre></div></div></div><div align="center" class="Flex Flex_row" justify="between" style="--flex-gap: var(--md);"><div class="UpdatedAt"><p class="DateLine"><i class="icon icon-watch"></i>Updated 27 days ago </p></div></div><hr class="NextStepsDivider"/></section><section class="content-toc grid-25"><div class="AIDropdownzmvdRdsNayZl rm-AIDropdown" style="display: flex; justify-content: flex-start; width: 100%; margin-bottom: 1rem; z-index: 50;"><div class="Dropdown Dropdown_closed" data-testid="dropdown-container"></div></div></section></div></article></div></main></body></html>
