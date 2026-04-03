@@ -2,13 +2,13 @@ x-common-env: &common-env
   RUNNING_IN_DOCKER: "1"
   OLLAMA_BASE_URL: "http://host.docker.internal:11434"
   OPENSEARCH_URL: "http://opensearch:9200"
-  LANGFLOW_API_KEY: "YOUR_LANGFLOW_API_KEY_HERE"
+  LANGFLOW_API_KEY: "sk-Q4C5x6ZylzEIAI4ADSJxKkJ9UVdxtJ7opTdED737o38"
 
 services:
   # 🔎 Base de données Vectorielle (OpenSearch)
   opensearch:
     image: opensearchproject/opensearch:2.11.1
-    container_name: opensearch
+    container_name: rag-opensearch
     environment:
       - cluster.name=opensearch-cluster
       - node.name=opensearch
@@ -36,11 +36,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.langflow
-    container_name: langflow
+    image: rag-langflow:public
+    container_name: rag-langflow
     ports:
       - "7860:7860"
     environment:
-      - LANGFLOW_SECRET_KEY=rag-industrial-secret-key-template
+      - LANGFLOW_SECRET_KEY=rag-industrial-secret-key-2026
       - LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true
       - LANGFLOW_DATABASE_URL=sqlite:////var/lib/langflow/langflow.db
       - LANGFLOW_HOST=0.0.0.0
@@ -57,6 +58,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: rag-app:public
     container_name: rag-master
     environment:
       <<: *common-env
@@ -81,6 +83,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    image: rag-app:public
     container_name: rag-lpp
     environment:
       <<: *common-env

@@ -3,7 +3,7 @@
     "page_icon": "🔬",
     "page_title": "🔬 Master RAG Admin - Comparateur",
     "loading_message": "Analyse en cours...",
-    "api_url": "http://langflow:7860/api/v1/run/YOUR_FLOW_ID_HERE",
+    "api_url": "http://langflow:7860/api/v1/run/0bafef1f-6794-4a00-afd0-2ffbc6562b4b",
     "api_key": "YOUR_LANGFLOW_API_KEY_HERE",
     "db_path": "master_chat_history.db",
     "opensearch_url": "http://localhost:9200",
